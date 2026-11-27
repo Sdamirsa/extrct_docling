@@ -13,14 +13,14 @@ recommended settings. The conversion is not in them and keeps its defaults.
 On bundles that are already converted:
 
 ```bash
-uv run amir-figdata step samples/my-papers_out --config configs/figure-to-data/recommended-cloud.toml
-uv run amir-figdata step samples/my-papers_out --config configs/figure-to-data/recommended-local.toml
+uv run amir-figdata step data/my-papers_out --config configs/figure-to-data/recommended-cloud.toml
+uv run amir-figdata step data/my-papers_out --config configs/figure-to-data/recommended-local.toml
 ```
 
 With the conversion, in one command:
 
 ```bash
-uv run amir-batch samples/my-papers -o samples/my-papers_out \
+uv run amir-batch data/my-papers -o data/my-papers_out \
     --figure-data-config configs/figure-to-data/recommended-cloud.toml
 ```
 

@@ -8,7 +8,7 @@ a reproducer, root-cause hypothesis, and tested workarounds (if any).
 
 - One markdown file per issue, kebab-case filename.
 - Front-matter as a header table: `Severity`, `Status`, `First-seen`, `Upstream-issue`.
-- Reproducer must be a concrete file in this repo (e.g. under `samples/` or
+- Reproducer must be a concrete file in this repo (e.g. under `data/` or
   `tests/data/`) — no "I once saw this".
 - Workarounds must say whether they were *tested* or *hypothesised*.
 

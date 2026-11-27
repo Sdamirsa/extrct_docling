@@ -141,7 +141,7 @@ def public_source_path(path: Path) -> str:
     """*path* relative to the current directory, or its file name when it is
     outside it: absolute paths leak usernames and machine layout into shared
     bundles. A path given under the current directory stays as given when a
-    link in it leads elsewhere (a worktree whose ``samples/`` links to the
+    link in it leads elsewhere (a worktree whose ``data/`` links to the
     main checkout), so the bundle names the PDF from where it was run."""
     cwd = Path.cwd()
     for candidate in (path.absolute(), path.resolve()):

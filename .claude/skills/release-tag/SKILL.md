@@ -39,7 +39,7 @@ ride along.
    **Smoke conversion** (LESSONS L-1: 1.0.0 was tagged untested and its
    build hung 75+ min). Convert the slowest / most table-dense PDF of the
    latest batch from the working tree into a scratch folder (never a user's
-   `samples/` folder):
+   `data/` folder):
    `uv run --no-sync amir-batch <that.pdf> -o <scratch-dir>`. It must finish.
    If nothing finishes within 15 min, sample the process's GPU memory twice a
    minute apart: climbing memory is runaway generation, so stop it and do not
@@ -57,7 +57,8 @@ ride along.
    It scans the commits a push would publish plus the notes:
    - **FAIL** (must fix before pushing): never-push files (`.env`,
      `.mcp.json`, `settings.local.json`, `.claude/private-hand-off/`,
-     `.claude/worktrees/`, `samples/` except its README, `*.log`, keys);
+     `.claude/worktrees/`, `data/` (also under its old name) except its
+     README, `.gitignore` and `test/`, `*.log`, keys);
      token patterns (GitHub, Hugging Face, OpenAI/Anthropic, AWS, Slack,
      private keys, `api_key = "…"`); this machine's home path, username,
      hostname, `/tmp/claude…` scratch paths, private IPs.

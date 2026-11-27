@@ -1,5 +1,9 @@
 # Chart-to-data mini bench
 
+> 2026-11-27: `samples/` was renamed `data/`; paths recorded below and in this
+> folder's configs and timing files say `samples/...`, the same files are now
+> under `data/...`.
+
 Which local vision model should read the numbers behind chart figures, and
 is any of them good enough to publish those numbers in a bundle?
 

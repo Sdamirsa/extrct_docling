@@ -1,0 +1,11 @@
+# Local working sets: most papers here are not ours to publish.
+/*
+!/.gitignore
+!/README.md
+!/test/
+# Rebuilt from the release tag and the PDF: page renders and the files that inline them.
+/test/release-set/conversions/**/images/page_*.png
+/test/release-set/conversions/**/preview.html
+/test/release-set/conversions/**/preview.embedded.html
+/test/release-set/conversions/**/*.embedded.md
+/test/release-set/conversions/**/document.json

@@ -15,7 +15,7 @@ images. Both sides address the same underlying nodes by the same ID
 
 ## What to share — the whole per-document folder, not the `.html` file alone
 
-Share `samples/out/<pdf-stem>/` as a unit (zip it if needed). `preview.html`
+Share `data/out/<pdf-stem>/` as a unit (zip it if needed). `preview.html`
 references `images/page_NNNN.png` and `images/{picture,table}_NNN.png` by
 relative path — copied out on its own it renders a blank page. Verified: copying
 just `preview.html` to an empty directory and opening it shows no page images.

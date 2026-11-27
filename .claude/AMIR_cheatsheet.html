@@ -60,26 +60,26 @@ uv pip install -e .          # reinstall after editing pyproject scripts/entries
   <p>Runs <code>PdfEngine</code> over one or more PDFs (or every <code>*.pdf</code> in a directory) and prints a rich summary table.</p>
 
   <h3>Most useful invocations</h3>
-<pre><code># Process every PDF under samples/ → samples/out/&lt;stem&gt;/...
-uv run amir-batch samples/
+<pre><code># Process every PDF under data/ → data/out/&lt;stem&gt;/...
+uv run amir-batch data/
 
 # Custom output root
-uv run amir-batch samples/ -o samples/out
+uv run amir-batch data/ -o data/out
 
 # Specific PDFs
-uv run amir-batch samples/test-case-report1.pdf samples/test-pdf-ai-manuscript.pdf
+uv run amir-batch data/test-case-report1.pdf data/test-pdf-ai-manuscript.pdf
 
 # Skip the HTML preview (faster, no preview.html)
-uv run amir-batch samples/ --no-preview
+uv run amir-batch data/ --no-preview
 
 # Full standard-vs-full-page-VLM A/B per PDF (heavy: pulls GraniteDocling)
-uv run amir-batch samples/ --compare
+uv run amir-batch data/ --compare
 
 # Add Qwen2.5-VL-3B picture captions (heavy: vLLM + model download)
-uv run amir-batch samples/ --picture-description qwen25_vl_3b
+uv run amir-batch data/ --picture-description qwen25_vl_3b
 
 # Swap TableFormer for Granite-Vision VLM tables (heavy: 2B model)
-uv run amir-batch samples/ --granite-vision-tables
+uv run amir-batch data/ --granite-vision-tables
 
 # All flags
 uv run amir-batch --help</code></pre>
@@ -87,7 +87,7 @@ uv run amir-batch --help</code></pre>
   <h3>Flag reference</h3>
 <table>
 <tr><th>Flag</th><th>Default</th><th>What it does</th></tr>
-<tr><td><code>-o / --output-dir</code></td><td><code>samples/out</code></td><td>Root output directory. One subfolder per PDF.</td></tr>
+<tr><td><code>-o / --output-dir</code></td><td><code>data/out</code></td><td>Root output directory. One subfolder per PDF.</td></tr>
 <tr><td><code>-c / --compare</code></td><td>off</td><td>Run <code>run_comparison()</code>: standard pipeline + full-page VLM, plus a <code>comparison.md</code>.</td></tr>
 <tr><td><code>--vlm-preset</code></td><td><code>granite_docling</code></td><td>Full-page VLM preset for compare mode. DocTags-emitting presets keep the comparison apples-to-apples.</td></tr>
 <tr><td><code>--preview / --no-preview</code></td><td><code>--preview</code></td><td>Render <code>preview.html</code> (clickable bbox viewer).</td></tr>
@@ -107,12 +107,12 @@ uv run amir-batch --help</code></pre>
 from docling.engines import PdfEngine
 
 out = PdfEngine(images_scale=1.5).convert(
-    Path("samples/my-paper.pdf"),
-    output_dir=Path("samples/out"),
+    Path("data/my-paper.pdf"),
+    output_dir=Path("data/out"),
     make_html_preview=True,
 )
 print(out.status, out.output_dir)
-# samples/out/my-paper/{
+# data/out/my-paper/{
 #   my-paper.md, my-paper.embedded.md,
 #   document.json, nodes.jsonl, chunks.jsonl,
 #   tables.jsonl, figures.jsonl, structure.json,
@@ -127,11 +127,11 @@ print(out.status, out.output_dir)
 from docling.engines import run_comparison
 
 res = run_comparison(
-    Path("samples/my-paper.pdf"),
-    Path("samples/out"),
+    Path("data/my-paper.pdf"),
+    Path("data/out"),
     vlm_preset="granite_docling",  # default
 )
-# samples/out/my-paper/{
+# data/out/my-paper/{
 #   standard/, full_page_vlm/, comparison.md
 # }</code></pre>
     </div>
@@ -188,19 +188,19 @@ uv run pytest tests/test_engines/test_pdf_engine.py::test_pdf_engine_writes_arti
 <section>
   <h2>6 · Inspecting outputs (jq one-liners)</h2>
 <pre><code># How many chunks and what's the longest one?
-jq -s 'length, (map(.token_count) | max)' samples/out/my-paper/chunks.jsonl
+jq -s 'length, (map(.token_count) | max)' data/out/my-paper/chunks.jsonl
 
 # Section hierarchy of all chunks
-jq -r '.headings | join(" / ")' samples/out/my-paper/chunks.jsonl | sort -u
+jq -r '.headings | join(" / ")' data/out/my-paper/chunks.jsonl | sort -u
 
 # Tables: dims + caption
-jq -r '[.index, .num_rows, .num_cols, .caption_text] | @tsv' samples/out/my-paper/tables.jsonl
+jq -r '[.index, .num_rows, .num_cols, .caption_text] | @tsv' data/out/my-paper/tables.jsonl
 
 # Figures: which ones are noise + why
-jq -r 'select(.is_noise) | [.index, .generic_classifier_label, .noise_reason] | @tsv' samples/out/my-paper/figures.jsonl
+jq -r 'select(.is_noise) | [.index, .generic_classifier_label, .noise_reason] | @tsv' data/out/my-paper/figures.jsonl
 
 # run.json highlights
-jq '.timing.duration_seconds, .models.layout.model_spec.name, .output_summary' samples/out/my-paper/run.json</code></pre>
+jq '.timing.duration_seconds, .models.layout.model_spec.name, .output_summary' data/out/my-paper/run.json</code></pre>
 </section>
 
 <section>
@@ -215,9 +215,9 @@ git add &lt;files&gt; &amp;&amp; git commit -m "..."   # user pushes themselves;
   <h2>8 · Tell Claude later</h2>
   <p>Phrases the agent already knows how to act on:</p>
   <ul>
-    <li>"<i>run amir-batch on samples/</i>" → executes <code>uv run amir-batch samples/</code></li>
-    <li>"<i>run the full-page VLM comparison on samples/foo.pdf</i>" → calls <code>run_comparison(...)</code></li>
-    <li>"<i>refresh the preview for samples/test-pdf-ai-manuscript.pdf</i>" → re-renders <code>preview.html</code></li>
+    <li>"<i>run amir-batch on data/</i>" → executes <code>uv run amir-batch data/</code></li>
+    <li>"<i>run the full-page VLM comparison on data/foo.pdf</i>" → calls <code>run_comparison(...)</code></li>
+    <li>"<i>refresh the preview for data/test-pdf-ai-manuscript.pdf</i>" → re-renders <code>preview.html</code></li>
     <li>"<i>swap to Qwen3-VL</i>" → changes <code>repo_id</code> in <a href="../docling/engines/vlm_specs.py">vlm_specs.py</a></li>
   </ul>
 </section>

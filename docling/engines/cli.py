@@ -5,13 +5,13 @@
 
 Usage:
 
-    uv run amir-batch samples/              # every *.pdf in samples/
-    uv run amir-batch samples/foo.pdf bar.pdf
-    uv run amir-batch samples/ -o out/      # custom output root
-    uv run amir-batch samples/ --compare    # full-page VLM A/B per PDF
-    uv run amir-batch samples/ --check-only # re-check existing bundles
+    uv run amir-batch data/                 # every *.pdf in data/
+    uv run amir-batch data/foo.pdf bar.pdf
+    uv run amir-batch data/ -o out/         # custom output root
+    uv run amir-batch data/ --compare       # full-page VLM A/B per PDF
+    uv run amir-batch data/ --check-only    # re-check existing bundles
     uv run amir-batch supplement.docx supplements.zip   # Word files, archives
-    uv run amir-batch samples/ --figure-data ollama   # + the numbers behind the charts
+    uv run amir-batch data/ --figure-data ollama   # + the numbers behind the charts
 
 ``--figure-data`` adds the figure-to-data step
 (:mod:`docling.engines.figure_data.step`) on the finished bundles: once the
@@ -211,7 +211,7 @@ def main(
     output_dir: Annotated[
         Path,
         typer.Option("--output-dir", "-o", help="Root output directory."),
-    ] = Path("samples/out"),
+    ] = Path("data/out"),
     compare: Annotated[
         bool,
         typer.Option(

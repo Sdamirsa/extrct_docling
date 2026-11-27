@@ -25,7 +25,7 @@ range="$base..HEAD"
 echo "Scanning $range ($(git rev-list --count "$range") commits)${extra_files[*]:+ + ${extra_files[*]}}"
 
 # 1. Files that must never be published.
-never='(^|/)\.env($|\.)|(^|/)\.mcp\.json$|settings\.local\.json$|^\.claude/private-hand-off/|^\.claude/worktrees/|^samples/(?!README\.md$)|\.log$|\.(pem|key|p12|pfx)$|(^|/)id_(rsa|ed25519)|credentials'
+never='(^|/)\.env($|\.)|(^|/)\.mcp\.json$|settings\.local\.json$|^\.claude/private-hand-off/|^\.claude/worktrees/|^(samples|data)/(?!README\.md$|\.gitignore$|test/)|\.log$|\.(pem|key|p12|pfx)$|(^|/)id_(rsa|ed25519)|credentials'
 while IFS= read -r path; do
   [ -z "$path" ] && continue
   [[ "$path" == ".env.example" || "$path" == */.env.example ]] && continue

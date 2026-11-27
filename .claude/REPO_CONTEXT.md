@@ -119,11 +119,11 @@ from pathlib import Path
 from docling.engines import PdfEngine
 
 out = PdfEngine(images_scale=1.5).convert(
-    Path("samples/archived/test-pdf-ai-manuscript.pdf"),
-    output_dir=Path("samples/out"),
+    Path("data/archived/test-pdf-ai-manuscript.pdf"),
+    output_dir=Path("data/out"),
     make_html_preview=True,
 )
-# samples/out/<pdf-stem>/{<pdf-stem>.md, document.json, nodes.jsonl, structure.json,
+# data/out/<pdf-stem>/{<pdf-stem>.md, document.json, nodes.jsonl, structure.json,
 #   run.json, check.json, provenance.html, methods.md,
 #   images/page_*.png, images/picture_*.png, images/table_*.png, preview.html}
 ```
@@ -145,11 +145,11 @@ Compare standard vs. full-page VLM:
 from pathlib import Path
 from docling.engines import run_comparison
 run_comparison(
-    Path("samples/my-paper.pdf"),
-    Path("samples/out"),
+    Path("data/my-paper.pdf"),
+    Path("data/out"),
     vlm_preset="granite_docling",   # DocTags → comparable bundles
 )
-# writes samples/out/my-paper/{standard,full_page_vlm,comparison.md}
+# writes data/out/my-paper/{standard,full_page_vlm,comparison.md}
 ```
 
 ## External docs

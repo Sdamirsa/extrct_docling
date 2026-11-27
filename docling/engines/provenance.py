@@ -28,6 +28,7 @@ from __future__ import annotations
 import functools
 import html
 import json
+import logging
 import re
 import string
 from collections import Counter
@@ -39,6 +40,12 @@ from typing import Any
 
 from docling.engines.export_check import CHECK_FILENAME
 from docling.engines.figure_data.evidence import FIGURES_FILENAME
+from docling.engines.pipeline_template.overlay import (
+    build_overlay,
+    figure_run_record,
+    reading_effort,
+    render_overlay,
+)
 from docling.engines.pipeline_template.template import load_catalogue
 from docling.engines.run_snapshot import (
     ENGINE_VERSION,
@@ -47,12 +54,15 @@ from docling.engines.run_snapshot import (
 )
 from docling.engines.schemas import (
     BundleProvenance,
+    ConfigOverlay,
     PipelineStep,
     ProvenanceOwner,
     ProvenancePhase,
     ProvenanceStep,
 )
 from docling.engines.structure import STRUCTURE_FILENAME
+
+_log = logging.getLogger(__name__)
 
 PROVENANCE_FILENAME = "provenance.html"
 METHODS_FILENAME = "methods.md"
@@ -133,6 +143,8 @@ class _Bundle:
     structure: dict[str, Any] | None
     figures: list[dict[str, Any]] | None
     tables: list[dict[str, Any]] | None
+    # The figure-to-data run whose readings the exports hold.
+    figure_run: dict[str, Any] | None = None
     files: list[str] = field(default_factory=list)
     images: Counter[str] = field(default_factory=Counter)
 
@@ -151,6 +163,7 @@ class _Bundle:
             figures=_read_rows(pdf_dir / FIGURES_FILENAME),
             # Read for the table models only when check.json does not count them.
             tables=_read_rows(pdf_dir / "tables.jsonl") if check is None else None,
+            figure_run=figure_run_record(pdf_dir, run or {}),
             files=sorted(
                 p.name if p.is_file() else f"{p.name}/"
                 for p in pdf_dir.iterdir()
@@ -865,12 +878,22 @@ def _figure_to_data(b: _Bundle) -> ProvenanceStep | None:
         cost = block.get("cost_usd")
         spent = f", {cost:.2f} USD" if cost is not None else ""
         outcome.append(f"{seconds:.0f} s{spent}")
+    if block.get("stopped"):
+        outcome.append(f"stopped: {block['stopped']}")
+    if resumed := block.get("resumed"):
+        outcome.append(f"resumed {_count(len(resumed), 'time')}: {', '.join(resumed)}")
+    # A login by its folder's name and auth method: never a path or an email.
+    accounts = ", ".join(
+        f"{a.get('label')}" + (f" ({a['auth_method']})" if a.get("auth_method") else "")
+        for a in block.get("accounts") or []
+    )
     return _step(
         "figure_to_data",
         model=block.get("model"),
         settings=_shown(
-            ("method", block.get("method")),
-            ("backend", block.get("backend")),
+            ("route", f"{block.get('method')} on {block.get('backend')}"),
+            ("effort", reading_effort((b.figure_run or {}).get("options"))),
+            ("Claude Code login", accounts or None),
             ("step version", block.get("step_version")),
             ("ran at", block.get("ran_at")),
         ),
@@ -905,8 +928,20 @@ _ENGINE_STEPS: tuple[_Builder, ...] = (
 )
 
 
+def _configuration(b: _Bundle) -> tuple[ConfigOverlay | None, str | None]:
+    """The bundle against its release's template; a template the running
+    code cannot build costs the section, not the page."""
+    try:
+        options = (b.figure_run or {}).get("options")
+        return build_overlay(b.run, figure_options=options), None
+    except Exception as exc:
+        _log.warning("provenance: no configuration for %s: %s", b.name, exc)
+        return None, f"{type(exc).__name__}: {exc}"[:300]
+
+
 def _provenance(b: _Bundle) -> BundleProvenance:
     docling = _DOCLING_STEPS if b.options else (_docling_unrecorded,)
+    configuration, configuration_error = _configuration(b)
     status = b.run.get("status")
     duration = b.at("timing", "duration_seconds")
     timed = f" ({_duration(duration)})" if duration is not None else ""
@@ -927,6 +962,8 @@ def _provenance(b: _Bundle) -> BundleProvenance:
         steps=[
             s for build in (*docling, *_ENGINE_STEPS) if (s := build(b)) is not None
         ],
+        configuration=configuration,
+        configuration_error=configuration_error,
         not_recorded=[
             "How long each step took: run.json times the Docling conversion as a "
             f"whole{timed}, model loading included for the first PDF of a process; "
@@ -1138,9 +1175,21 @@ def _render_page(p: BundleProvenance) -> str:
         data=data.replace("</", "<\\/"),
         header=_header(p),
         overview=_overview(groups),
+        configuration=render_overlay(p.configuration)
+        if p.configuration is not None
+        else _no_configuration(p.configuration_error),
         sections="".join(_section(i, g) for i, g in enumerate(groups, start=1)),
         notes="".join(f"<li>{html.escape(n)}</li>" for n in p.not_recorded),
         written_by=html.escape(f"extrct_docling {ENGINE_VERSION}"),
+    )
+
+
+def _no_configuration(error: str | None) -> str:
+    if error is None:
+        return ""
+    return (
+        '<p class="none">The configuration could not be compared with a '
+        f"template: {html.escape(error)}</p>"
     )
 
 

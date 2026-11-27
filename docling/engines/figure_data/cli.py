@@ -28,7 +28,11 @@ trying a method); without it they sit inside each bundle.
 
 When the agent's login reaches a usage limit, ``step`` and ``read`` stop
 with exit code 75 (EX_TEMPFAIL) and print when the limit resets; the same
-command run again after that continues where it stopped.
+command run again after that continues where it stopped. ``step`` exits 1
+when the step failed on a bundle (reported, the other bundles go on), 75
+winning when the run also stopped at a limit; after it, each output folder
+it read in gets its pipeline page again
+(:mod:`docling.engines.pipeline_template.set_page`).
 """
 
 from __future__ import annotations
@@ -74,6 +78,7 @@ from docling.engines.figure_data.step import (
     read_step,
     stopped_run,
 )
+from docling.engines.pipeline_template.set_page import refresh_set_pages
 from docling.engines.run_snapshot import read_run_record
 
 _log = logging.getLogger(__name__)
@@ -245,8 +250,9 @@ def _reader(options: FigureDataOptions, console: Console) -> FigureReader:
     return reader
 
 
-def _check_login(options: FigureDataOptions, console: Console) -> None:
-    """Before any bundle: the login of ``--claude-config-dir`` is there."""
+def check_step_login(options: FigureDataOptions, console: Console) -> None:
+    """Before any bundle: the login of ``--claude-config-dir`` is there;
+    exit code 1 when it is not."""
     login = options.claude_login
     if login is None:
         return
@@ -261,23 +267,26 @@ def _check_login(options: FigureDataOptions, console: Console) -> None:
     )
 
 
+def limit_message(stopped: list[StepRun]) -> str:
+    """What to tell when usage limits stopped the runs *stopped*."""
+    accounts = sorted({a.label for run in stopped for a in run.accounts})
+    who = f"the Claude Code login {', '.join(accounts)}" if accounts else "the login"
+    return (
+        f"Stopped: {who} reached a usage limit ({stopped[0].stopped or ''}). The "
+        "figure it was reading is not recorded, and a bundle it had not finished "
+        "is not embedded. Run the same command again after the reset: bundles "
+        "already read are left alone and a stopped one continues where it "
+        f"stopped (exit code {EXIT_USAGE_LIMIT})."
+    )
+
+
 def _exit_on_limit(runs: list[StepRun], console: Console) -> None:
     """A run a usage limit stopped ends the command with
     :data:`EXIT_USAGE_LIMIT`, saying when the limit resets."""
     stopped = [run for run in runs if run.stopped is not None]
     if not stopped:
         return
-    accounts = sorted({a.label for run in stopped for a in run.accounts})
-    who = f"the Claude Code login {', '.join(accounts)}" if accounts else "the login"
-    console.print(
-        f"[yellow]Stopped: {escape(who)} reached a usage limit[/yellow] "
-        f"({escape(stopped[0].stopped or '')}). The figure it was reading is not "
-        "recorded, and a bundle it had not finished is not embedded. Run the "
-        "same command again after the reset: bundles already read are left "
-        "alone and a stopped one continues where it stopped "
-        f"(exit code {EXIT_USAGE_LIMIT}).",
-        soft_wrap=True,
-    )
+    console.print(f"[yellow]{escape(limit_message(stopped))}[/yellow]", soft_wrap=True)
     raise typer.Exit(code=EXIT_USAGE_LIMIT)
 
 
@@ -526,18 +535,43 @@ def step(
                     f"{len(stopped.figures)} figure(s) of it already read"
                 )
     if bundles:
-        _check_login(options, console)
-    runs = run_on_bundles(
-        [(bundle, find_source_pdf(bundle, pdf_dir)) for bundle in bundles],
-        options,
-        console,
-        embed=embed_readings,
-        force=force,
-        unload_after=unload_after,
-        workers=workers,
-    )
+        check_step_login(options, console)
+    failed: list[Path] = []
+    try:
+        runs = run_on_bundles(
+            [(bundle, find_source_pdf(bundle, pdf_dir)) for bundle in bundles],
+            options,
+            console,
+            embed=embed_readings,
+            force=force,
+            unload_after=unload_after,
+            workers=workers,
+            failed=failed,
+        )
+    finally:
+        # The readings belong on the folder's page, however the run ended.
+        _refresh_pages(bundles, console)
     console.print(runs_table(runs))
     _exit_on_limit(runs, console)
+    if failed:
+        console.print(
+            f"[red]figure-to-data failed on {len(failed)} of {len(bundles)} "
+            f"bundle(s)[/red]: {escape(', '.join(b.name for b in failed[:10]))}"
+            + (" ..." if len(failed) > 10 else ""),
+            soft_wrap=True,
+        )
+        raise typer.Exit(code=1)
+
+
+def _refresh_pages(bundles: list[Path], console: Console) -> None:
+    """The pipeline page of each folder that holds one of *bundles*."""
+
+    def warn(message: str) -> None:
+        console.print(f"[yellow]{escape(message)}[/yellow]", soft_wrap=True)
+
+    roots = [bundle.parent for bundle in bundles]
+    for page in refresh_set_pages(roots, warn=warn):
+        console.print(f"pipeline page: {escape(str(page))}", soft_wrap=True)
 
 
 def _needs_reading(bundle: Path, options: FigureDataOptions) -> bool:
@@ -559,12 +593,13 @@ def run_in_processes(
     workers: int,
     embed: bool = True,
     force: bool = False,
+    failed: list[Path] | None = None,
 ) -> list[StepRun]:
     """The step on each (bundle, PDF), *workers* bundles at a time, each in
     a process of its own: pdfium, which renders the crops, is not
-    thread-safe. A bundle the step fails on is reported and left as it was.
-    Once a usage limit stops a bundle, no bundle that has not started is
-    started."""
+    thread-safe. A bundle the step fails on is reported, left as it was and
+    added to *failed*. Once a usage limit stops a bundle, no bundle that has
+    not started is started."""
     runs: list[StepRun] = []
     settings = options.model_dump_json()
     with ProcessPoolExecutor(
@@ -588,17 +623,25 @@ def run_in_processes(
             try:
                 run = future.result()
             except Exception as exc:
-                _log.exception("figure-to-data failed on %s", bundle)
-                console.print(
-                    f"[red]figure-to-data failed[/red] on {escape(bundle.name)}: "
-                    f"{escape(type(exc).__name__)}: {escape(str(exc)[:200])}"
-                )
+                _failed(bundle, exc, console, failed)
                 continue
             runs.append(run)
             if run.stopped is not None:
                 for waiting in futures:
                     waiting.cancel()
     return runs
+
+
+def _failed(
+    bundle: Path, exc: Exception, console: Console, failed: list[Path] | None
+) -> None:
+    _log.exception("figure-to-data failed on %s", bundle, exc_info=exc)
+    console.print(
+        f"[red]figure-to-data failed[/red] on {escape(bundle.name)}: "
+        f"{escape(type(exc).__name__)}: {escape(str(exc)[:200])}"
+    )
+    if failed is not None:
+        failed.append(bundle)
 
 
 def _one_bundle(
@@ -630,32 +673,47 @@ def run_on_bundles(
     force: bool = False,
     unload_after: bool = False,
     workers: int = 1,
+    failed: list[Path] | None = None,
 ) -> list[StepRun]:
     """The step on each (bundle, PDF) with one reader, so that a local
     model is loaded once for all of them; with several *workers* (not for
-    ollama) each bundle in a process of its own."""
+    ollama) each bundle in a process of its own. A bundle the step fails on
+    is reported, left as it was and added to *failed*."""
     if workers > 1 and options.method != "ollama" and len(bundles) > 1:
         return run_in_processes(
-            bundles, options, console, workers=workers, embed=embed, force=force
+            bundles,
+            options,
+            console,
+            workers=workers,
+            embed=embed,
+            force=force,
+            failed=failed,
         )
     reader = build_reader(options)
     runs: list[StepRun] = []
     try:
         for bundle, pdf in bundles:
-            manifest = prepare_step(bundle, pdf, options, force=force)
-            console.print(_prepared_line(bundle, pdf, manifest), soft_wrap=True)
-            run, _ = read_step(
-                bundle / STEP_DIRNAME,
-                options,
-                reader=reader,
-                on_result=outcome_printer(console, bundle.name),
-                resume=not force,
-            )
+            try:
+                manifest = prepare_step(bundle, pdf, options, force=force)
+                console.print(_prepared_line(bundle, pdf, manifest), soft_wrap=True)
+                run, _ = read_step(
+                    bundle / STEP_DIRNAME,
+                    options,
+                    reader=reader,
+                    on_result=outcome_printer(console, bundle.name),
+                    resume=not force,
+                )
+            except Exception as exc:
+                _failed(bundle, exc, console, failed)
+                continue
             runs.append(run)
             if run.stopped is not None:
                 break
             if embed:
-                run.embedded = embed_step(bundle, options, pdf_path=pdf)
+                try:
+                    run.embedded = embed_step(bundle, options, pdf_path=pdf)
+                except Exception as exc:
+                    _failed(bundle, exc, console, failed)
         if unload_after and isinstance(reader, OllamaReader):
             reader.unload()
     finally:

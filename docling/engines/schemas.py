@@ -271,6 +271,16 @@ class BundleProvenance(BaseModel):
     not_recorded: list[str] = Field(
         default_factory=list, description="What the bundle's files do not tell."
     )
+    configuration: ConfigOverlay | None = Field(
+        None,
+        description=(
+            "Every knob against the template of the release that converted "
+            "it (:mod:`docling.engines.pipeline_template.overlay`)."
+        ),
+    )
+    configuration_error: str | None = Field(
+        None, description="Why the configuration could not be drawn."
+    )
 
 
 # --- pipeline template (docling.engines.pipeline_template) --------------------
@@ -630,12 +640,21 @@ class OneTimeFix(_Strict):
 
 
 class OverlayTemplate(_Strict):
-    version: str
-    origin: TemplateOrigin
+    """The template a bundle is compared with: that of the release that
+    converted it (``origin``), or none (``origin`` None, ``note`` says so)."""
+
+    version: str | None
+    origin: TemplateOrigin | None = None
+    note: str = ""
+
+
+OverlayKnobState = Literal["default", "changed", "not_recorded", "not_used", "unknown"]
 
 
 class OverlayKnob(_Strict):
     id: str
+    title: str = ""
+    step: str | None = None
     effective: Any = None
     default: Any = None
     changed: bool = False
@@ -644,6 +663,19 @@ class OverlayKnob(_Strict):
     implied_by: str | None = Field(
         None, description="The knob whose change set this value."
     )
+    state: OverlayKnobState = Field(
+        "default",
+        description=(
+            "``unknown``: recorded, but no template gives the default; "
+            "``not_used``: recorded only while another knob's condition holds."
+        ),
+    )
+    note: str | None = None
+
+    @property
+    def hidden_default(self) -> bool:
+        """A default no option shows: Docling's own, or the code's."""
+        return self.exposure in ("docling_option", "constant") and not self.changed
 
 
 class OverlayHiddenChange(_Strict):
@@ -657,6 +689,7 @@ class OverlayReproduce(_Strict):
     command: str
     python: str | None = None
     checkout: str | None = None
+    notes: list[str] = Field(default_factory=list)
 
 
 class ConfigOverlay(_Strict):
@@ -668,3 +701,169 @@ class ConfigOverlay(_Strict):
     knobs: list[OverlayKnob] = Field(default_factory=list)
     hidden_changes: list[OverlayHiddenChange] = Field(default_factory=list)
     reproduce: OverlayReproduce
+
+    def knob(self, knob_id: str) -> OverlayKnob:
+        for knob in self.knobs:
+            if knob.id == knob_id:
+                return knob
+        raise KeyError(knob_id)
+
+
+# --- the page of an output root (docling.engines.pipeline_template.set_page) --
+
+SET_PROVENANCE_SCHEMA = "extrct.set-provenance/1"
+
+
+class SetDrawer(_Strict):
+    """The code that drew the page, and whether it is a tagged release."""
+
+    version: str
+    release: str | None = None
+    git_commit: str | None = None
+    git_dirty: bool | None = None
+    note: str
+
+
+class SetRelease(_Strict):
+    """The bundles one release converted."""
+
+    version: str | None
+    release: str | None = None
+    commits: list[str] = Field(default_factory=list)
+    dirty: int = Field(0, description="Bundles converted with uncommitted changes.")
+    template: str | None = Field(
+        None, description="Origin of its template; None: no template."
+    )
+    bundles: list[str] = Field(default_factory=list)
+    pages: int = 0
+    first: str | None = Field(None, description="Earliest conversion (UTC).")
+    last: str | None = None
+    statuses: dict[str, int] = Field(default_factory=dict)
+
+
+class SetStepCount(_Strict):
+    """A step of the page's template with what the bundles record of it."""
+
+    key: str
+    phase: ProvenancePhase
+    title: str
+    owner: ProvenanceOwner
+    default_state: StepDefaultState
+    ran: int = 0
+    skipped: int = 0
+    not_recorded: int = 0
+    not_run: int = Field(
+        0, description="Bundles without the step that runs only on request."
+    )
+    by_release: dict[str, dict[str, int]] = Field(default_factory=dict)
+
+
+class SetValueCount(_Strict):
+    value: Any = None
+    count: int
+
+
+class SetKnobValues(_Strict):
+    """One knob over the bundles: the values they record and how often."""
+
+    id: str
+    title: str
+    exposure: KnobExposure
+    step: str | None = None
+    values: list[SetValueCount] = Field(default_factory=list)
+    defaults: dict[str, Any] = Field(
+        default_factory=dict, description="Release -> its template's default."
+    )
+    changed: int = Field(0, description="Bundles where it differs from the default.")
+    not_recorded: int = 0
+    not_used: int = 0
+    hidden_default: bool = False
+
+
+class SetChecks(_Strict):
+    bundles: int = 0
+    ok: int = 0
+    with_issues: int = 0
+    missing: int = 0
+    issue_codes: dict[str, int] = Field(
+        default_factory=dict, description="Bundles with an issue of each check."
+    )
+    checked_by: dict[str, int] = Field(default_factory=dict)
+
+
+class SetAccount(_Strict):
+    """A Claude Code login by its folder's name, never its path or email."""
+
+    label: str
+    auth_method: str | None = None
+
+
+class SetReadingRoute(_Strict):
+    """The figure-to-data runs of one route (method, backend, model, effort,
+    login) over the bundles; figures counted from each bundle's latest run."""
+
+    method: str
+    backend: str | None = None
+    model: str | None = None
+    effort: str | None = None
+    accounts: list[SetAccount] = Field(default_factory=list)
+    step_version: str | None = None
+    first: str | None = Field(None, description="First run started (local time).")
+    last: str | None = None
+    runs: int = 0
+    bundles: list[str] = Field(default_factory=list)
+    embedded_in: int = Field(0, description="Bundles whose exports hold it now.")
+    carried_over: int = Field(
+        0, description="Of those, read before the bundle was converted."
+    )
+    figures: dict[str, int] = Field(default_factory=dict)
+    values: int = 0
+    cost_usd: float | None = None
+    stopped: int = Field(0, description="Bundles whose latest run a limit stopped.")
+    stop_reasons: list[str] = Field(default_factory=list)
+    resumed: int = 0
+
+
+class SetBundle(_Strict):
+    name: str
+    version: str | None = None
+    pages: int | None = None
+    status: str | None = None
+    check_ok: bool | None = None
+    changed: list[str] = Field(
+        default_factory=list, description="Knobs it changed from its defaults."
+    )
+    reading: str | None = Field(None, description="The reading its exports hold.")
+    provenance: bool = Field(False, description="Whether it has provenance.html.")
+
+
+class SetProvenance(_Strict):
+    """What made the bundles of one output root and what was done to them
+    since: the page ``pipeline_extrct_docling-<version>.html`` shows it and
+    embeds it as JSON (``extrct-set-provenance``)."""
+
+    schema_version: Literal["extrct.set-provenance/1"] = SET_PROVENANCE_SCHEMA
+    folder: str
+    version: str | None = Field(
+        ..., description="The newest release whose code touched the set."
+    )
+    touched_by: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description="conversion / check / one_time_fix -> the releases.",
+    )
+    drawn_by: SetDrawer
+    template: OverlayTemplate
+    site_url: str
+    releases: list[SetRelease] = Field(default_factory=list)
+    steps: list[SetStepCount] = Field(default_factory=list)
+    one_time_fixes: list[OneTimeFix] = Field(default_factory=list)
+    settings: list[SetKnobValues] = Field(default_factory=list)
+    checks: SetChecks = Field(default_factory=SetChecks)
+    readings: list[SetReadingRoute] = Field(default_factory=list)
+    unsolved: list[NoteItem] = Field(default_factory=list)
+    bundles: list[SetBundle] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+# Defined before the overlay it holds.
+BundleProvenance.model_rebuild()

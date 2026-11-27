@@ -114,14 +114,18 @@ def _bundle(tmp_path: Path, run: dict[str, Any], check: dict[str, Any] | None) -
     return pdf_dir
 
 
-def _embedded_steps(page: str) -> list[dict[str, Any]]:
+def _embedded(page: str) -> dict[str, Any]:
     script = re.search(
         rf'<script type="application/json" id="{PROVENANCE_SCRIPT_ID}">(.*?)</script>',
         page,
         re.S,
     )
     assert script is not None
-    return json.loads(script.group(1))["steps"]
+    return json.loads(script.group(1))
+
+
+def _embedded_steps(page: str) -> list[dict[str, Any]]:
+    return _embedded(page)["steps"]
 
 
 def test_provenance_follows_what_the_bundle_records(tmp_path: Path) -> None:
@@ -198,6 +202,12 @@ def test_provenance_follows_what_the_bundle_records(tmp_path: Path) -> None:
     ]
     assert steps["self_check"]["outcome"][0] == "1 issue: page_recall 1"
     assert steps["figure_to_data"]["phase"] == "figure_data"
+    # The options the engine was built with, against its release's defaults.
+    configuration = _embedded(page)["configuration"]
+    assert configuration["template"]["version"] == run["engine"]["version"]
+    changed = {knob["id"] for knob in configuration["knobs"] if knob["changed"]}
+    assert {"picture_description", "granite_vision_tables", "figure_types"} <= changed
+    assert 'id="configuration"' in page
 
     methods = (pdf_dir / METHODS_FILENAME).read_text(encoding="utf-8")
     assert "$" not in methods

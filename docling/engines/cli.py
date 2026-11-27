@@ -26,8 +26,15 @@ The terminal report shows one row per PDF: status, duration, page count,
 extracted figures (with noise count), tables, chunks, the components of the
 engine errors, the bundle check (``check.json``) and the per-PDF output
 folder. Exit code: 1 when a row failed (FAILURE, PARTIAL_SUCCESS, EXCEPTION,
-SUCCESS* with failed steps, a MISSING or INCOMPLETE bundle), else 3 when only
-bundle checks found issues, else 0; 130 on Ctrl-C.
+SUCCESS* with failed steps, a MISSING or INCOMPLETE bundle), else 75 when the
+figure-to-data step stopped at a usage limit of the agent's login (the same
+command after the reset continues it), else 3 when only bundle checks found
+issues, else 0; 130 on Ctrl-C.
+
+At the end (and with ``--check-only``) the output folder gets its pipeline
+page, ``pipeline_extrct_docling-<version>.html``
+(:mod:`docling.engines.pipeline_template.set_page`); the page it replaces is
+removed. A page that cannot be written is a warning.
 """
 
 from __future__ import annotations
@@ -44,7 +51,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import typer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from rich.console import Console
 from rich.markup import escape
 from rich.progress import (
@@ -69,7 +76,10 @@ from docling.engines.export_check import (
     write_bundle_check,
 )
 from docling.engines.figure_data.cli import (
+    EXIT_USAGE_LIMIT,
     STEP_CONFIG_KEYS,
+    check_step_login,
+    limit_message,
     load_step_config,
     outcome_printer,
     run_in_processes,
@@ -84,6 +94,7 @@ from docling.engines.figure_data.schema import (
 )
 from docling.engines.figure_data.step import StepRun, needs_step, run_step
 from docling.engines.pdf_engine import PdfEngine, bundle_dir_name, resolve_pdf_dir
+from docling.engines.pipeline_template.set_page import refresh_set_pages
 from docling.engines.provenance import write_provenance
 from docling.engines.run_snapshot import ENGINE_VERSION, RunRecord, read_run_record
 from docling.engines.schemas import PdfConversionOutput, RelatedDocument
@@ -179,24 +190,39 @@ class PlannedPdf(BaseModel):
 _DONE_STATUSES = {ConversionStatus.SUCCESS, ConversionStatus.PARTIAL_SUCCESS}
 
 
+# Step config keys amir-batch has no option for: the figure step's own
+# setting (FigureDataOptions field) they go to, through ``ctx.meta``.
+_CONFIG_ONLY = {"figure_data_claude_config_dir": "claude_config_dir"}
+
+
 def _figure_data_config(ctx: typer.Context, value: Path | None) -> Path | None:
     """``--figure-data-config``: a step config (the file of ``amir-figdata
     step --config``) as the defaults of the ``--figure-data*`` options, so
-    one given on the command line wins. The conversion's options are not in
-    it."""
-    if value is not None:
-        ctx.default_map = {
-            **(ctx.default_map or {}),
-            **{
-                STEP_CONFIG_KEYS[key]: setting
-                for key, setting in load_step_config(value).items()
-            },
-        }
+    one given on the command line wins; a key with no option here
+    (``claude_config_dir``) goes to the step as it is. The conversion's
+    options are not in it."""
+    if value is None:
+        return value
+    names = {param.name for param in ctx.command.params}
+    defaults: dict[str, Any] = {}
+    for key, setting in load_step_config(value).items():
+        name = STEP_CONFIG_KEYS[key]
+        if name in names:
+            defaults[name] = setting
+        elif name in _CONFIG_ONLY:
+            ctx.meta[name] = setting
+        else:
+            raise typer.BadParameter(
+                f"{value.name}: amir-batch does not take {key}; give the file to "
+                "amir-figdata step --config"
+            )
+    ctx.default_map = {**(ctx.default_map or {}), **defaults}
     return value
 
 
 @app.command()
 def main(
+    ctx: typer.Context,
     inputs: Annotated[
         list[Path],
         typer.Argument(
@@ -506,6 +532,7 @@ def main(
 
     if check_only:
         rows = [*unprepared, *(_check_row(item.path, item.pdf_dir) for item in plan)]
+        _write_set_page(output_dir, console)
         _render_summary(console, rows, mode=mode)
         _exit(rows)
         return
@@ -521,33 +548,34 @@ def main(
         picture_area_threshold=picture_area_threshold,
         figure_types=figure_types,
     )
-    figure_step = (
-        _FigureStep(
-            # Model and backend left out take the method's own.
-            FigureDataOptions.model_validate(
-                {
-                    "method": figure_data,
-                    "model": figure_data_model,
-                    "backend": figure_data_backend,
-                    "cloud_base_url": figure_data_base_url,
-                    "cloud_api_key_env": figure_data_key_env,
-                    "ollama_url": figure_data_ollama_url,
-                    **(
-                        {
-                            "cloud_reasoning_effort": figure_data_effort,
-                            "claude_effort": figure_data_effort,
-                        }
-                        if figure_data_effort is not None
-                        else {}
-                    ),
-                }
-            ),
-            console,
-            workers=figure_data_workers,
-        )
-        if figure_data != "off" and not compare
-        else None
-    )
+    figure_step = None
+    if figure_data != "off" and not compare:
+        # Model and backend left out take the method's own.
+        settings: dict[str, Any] = {
+            "method": figure_data,
+            "model": figure_data_model,
+            "backend": figure_data_backend,
+            "cloud_base_url": figure_data_base_url,
+            "cloud_api_key_env": figure_data_key_env,
+            "ollama_url": figure_data_ollama_url,
+            **{
+                field: ctx.meta[name]
+                for name, field in _CONFIG_ONLY.items()
+                if ctx.meta.get(name) is not None
+            },
+        }
+        if figure_data_effort is not None:
+            settings["cloud_reasoning_effort"] = figure_data_effort
+            settings["claude_effort"] = figure_data_effort
+        try:
+            options = FigureDataOptions.model_validate(settings)
+        except ValidationError as exc:
+            errors = "; ".join(str(error["msg"]) for error in exc.errors())
+            console.print(f"[red]--figure-data: {escape(errors)}[/red]")
+            raise typer.Exit(code=2) from None
+        # Another Claude Code login is checked before hours of conversion.
+        check_step_login(options, console)
+        figure_step = _FigureStep(options, console, workers=figure_data_workers)
     if figure_data != "off" and compare:
         console.print(
             "[yellow]--figure-data is skipped with --compare; run "
@@ -641,8 +669,23 @@ def main(
         if figure_step.runs:
             console.print(runs_table(figure_step.runs))
             _refresh_rows(rows, figure_step.bundles)
+    _write_set_page(output_dir, console)
     _render_summary(console, rows, mode=mode)
-    _exit(rows)
+    stopped = figure_step.stopped if figure_step is not None else []
+    if stopped:
+        console.print(
+            f"[yellow]{escape(limit_message(stopped))}[/yellow]", soft_wrap=True
+        )
+    _exit(rows, usage_limit=bool(stopped))
+
+
+def _write_set_page(output_dir: Path, console: Console) -> None:
+    """The output folder's pipeline page; never the end of a batch."""
+    for page in refresh_set_pages(
+        [output_dir],
+        warn=lambda message: console.print(f"[yellow]{escape(message)}[/yellow]"),
+    ):
+        console.print(f"pipeline page: [green]{escape(str(page))}[/green]")
 
 
 def _release_gpu_memory() -> None:
@@ -669,8 +712,14 @@ class _FigureStep:
         self.bundles: list[Path] = []
         self._reader: FigureReader | None = None
 
+    @property
+    def stopped(self) -> list[StepRun]:
+        """The runs a usage limit stopped: once one is, no bundle is started,
+        since every call would meet the same limit until it resets."""
+        return [run for run in self.runs if run.stopped is not None]
+
     def run(self, bundle: Path, pdf_path: Path) -> None:
-        if not (bundle / "document.json").is_file():
+        if self.stopped or not (bundle / "document.json").is_file():
             return
         if not needs_step(bundle, self.options):
             return
@@ -708,6 +757,8 @@ class _FigureStep:
         if self.workers == 1 or len(todo) < 2:
             for bundle, pdf in todo:
                 self.run(bundle, pdf)
+                if self.stopped:
+                    break
             return
         for run in run_in_processes(
             todo, self.options, self.console, workers=self.workers
@@ -736,11 +787,15 @@ def _refresh_rows(rows: list[BatchRow], bundles: list[Path]) -> None:
             row.check_summary, row.check_ok = check.summary_line(), check.ok
 
 
-def _exit(rows: list[BatchRow]) -> None:
-    """1 when a row failed, else 3 when a bundle check found issues; a batch
-    of ordinary papers often has a few, which must not stop ``&& next``."""
+def _exit(rows: list[BatchRow], *, usage_limit: bool = False) -> None:
+    """1 when a row failed, else 75 when the figure step stopped at a usage
+    limit (rerun after the reset), else 3 when a bundle check found issues;
+    a batch of ordinary papers often has a few, which must not stop
+    ``&& next``."""
     if any(row.failed for row in rows):
         raise typer.Exit(code=1)
+    if usage_limit:
+        raise typer.Exit(code=EXIT_USAGE_LIMIT)
     if any(row.check_ok is False for row in rows):
         raise typer.Exit(code=3)
 

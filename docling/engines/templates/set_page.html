@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>${title}</title>
+<style>
+:root{--bg:#f5f6f8;--paper:#fff;--ink:#1c2230;--muted:#5c6577;--line:#d3d9e2;
+--docling:#2a6bb0;--docling-bg:#eaf2fb;--docling_patched:#b25d0b;--docling_patched-bg:#fcf1e4;
+--amir_engine:#0f7a6e;--amir_engine-bg:#e6f4f1;--fix:#6b4fa8;--fix-bg:#f1edf9;--skip:#8d94a1;
+--good:#17803d;--bad:#b42318;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--paper:#1a1f28;--ink:#e5e8ee;
+--muted:#9aa2b1;--line:#343c49;--docling:#82b4ec;--docling-bg:#1b2a3c;--docling_patched:#efa75e;
+--docling_patched-bg:#33271a;--amir_engine:#5ec7ba;--amir_engine-bg:#15302c;--fix:#b9a2ee;
+--fix-bg:#2a2340;--skip:#7c8492;--good:#4cc27a;--bad:#f2766b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+a{color:var(--docling)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;word-break:break-word}
+.muted,.note{color:var(--muted)}.note{font-size:.8rem}
+.eyebrow{margin:0;color:var(--muted);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.top h1{margin:2px 0 6px;font-size:1.6rem;line-height:1.25;word-break:break-word}
+.lead{margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 18px;margin:0 0 16px}
+.facts div{min-width:0}
+.facts dt{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.facts dd{margin:0;word-break:break-word}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:10px 0 0;
+border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:2px solid var(--c);background:var(--cb)}
+.o-docling{--c:var(--docling);--cb:var(--docling-bg)}
+.o-docling_patched{--c:var(--docling_patched);--cb:var(--docling_patched-bg)}
+.o-amir_engine{--c:var(--amir_engine);--cb:var(--amir_engine-bg)}
+.o-fix{--c:var(--fix);--cb:var(--fix-bg)}
+.legend .st-off .sw{--c:var(--skip);--cb:transparent;border-style:dashed}
+.graph{margin:20px 0 28px}
+.graph>ol{display:flex;flex-wrap:wrap;gap:14px 28px;list-style:none;margin:0;padding:0}
+.ph{position:relative;flex:1 1 170px;min-width:0}
+.ph+.ph::before{content:"\2192";position:absolute;left:-21px;top:-6px;color:var(--muted);font-size:1.15rem}
+.ph>p{margin:0 0 6px;font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ph ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.chip{display:grid;grid-template-columns:auto 1fr;column-gap:6px;padding:3px 9px;border-radius:9px;
+border:1.5px solid var(--c);background:var(--cb);font-size:.8rem}
+.chip .no{color:var(--c);font-weight:700;font-variant-numeric:tabular-nums}
+.chip .t{color:var(--ink);text-decoration:none}
+.chip .cnt{grid-column:2;color:var(--muted);font-size:.74rem}
+.chip.st-off{border-style:dashed}
+.chip.st-none{background:transparent;border-style:dashed}
+section{margin:0 0 30px}
+section h2{margin:0 0 10px;font-size:1.12rem;font-weight:650}
+section h2 small{display:block;font-size:.8rem;font-weight:400;color:var(--muted)}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid var(--line)}
+thead th{color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.cards{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 16px}
+.card p{margin:6px 0}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.head h3{margin:0;font-size:1rem;font-weight:650;flex:1 1 auto}
+.date{color:var(--c);font-weight:700;font-variant-numeric:tabular-nums}
+.tag{font-size:.74rem;padding:1px 8px;border-radius:999px;background:var(--cb);color:var(--c);border:1px solid var(--c);white-space:nowrap}
+.why{font-size:.9rem}.why span{font-weight:600}
+.settings{margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.84rem}
+.settings div{display:flex;gap:5px;min-width:0}
+.settings dt{color:var(--muted)}.settings dd{margin:0;word-break:break-word}
+.outcome{margin:6px 0;padding-left:18px;font-size:.92rem}
+.outcome b{font-variant-numeric:tabular-nums}
+.none{color:var(--muted);font-style:italic}
+details{font-size:.84rem}summary{cursor:pointer;color:var(--muted)}
+.names p{margin:4px 0;word-break:break-word}
+.b{display:inline-block;margin:0 4px 2px 0;padding:0 7px;border-radius:999px;font-size:.72rem;
+border:1px solid var(--c,var(--line));color:var(--c,var(--muted));white-space:nowrap}
+.b-changed{--c:var(--docling_patched)}.b-implied{--c:var(--docling)}.b-unrec{--c:var(--skip);border-style:dashed}
+.unsolved{margin:0;padding-left:18px}.unsolved li{margin:4px 0}
+.bundles{columns:16rem;margin:0;padding-left:22px;font-size:.86rem}
+.bundles li{break-inside:avoid}
+footer{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer h2{font-size:.9rem;margin:0 0 4px;color:var(--ink)}
+@media (max-width:760px){.graph>ol{flex-direction:column;gap:22px}.ph{flex:none}
+.ph+.ph::before{content:"\2193";left:0;top:-23px}.top h1{font-size:1.3rem}}
+</style>
+<script type="application/json" id="${script_id}">${data}</script>
+</head>
+<body>
+<div class="wrap">
+${header}
+${legend}
+${graph}
+<main>${sections}</main>
+<footer><h2>Notes</h2><ul>${notes}</ul>
+<p>This page was ${drawn_by} from the bundles' run.json, check.json, figure-to-data/runs/ and this folder's one-time-fixes.json; it changes no bundle. The same is in <code>&lt;script id="${script_id}"&gt;</code> as JSON for agents. The pipeline of every release: <a href="${site_url}">${site_url}</a>.</p></footer>
+</div>
+</body>
+</html>

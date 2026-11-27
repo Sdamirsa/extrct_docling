@@ -86,6 +86,24 @@ max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
 .notes{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
 .notes h2{font-size:.9rem;margin:0 0 4px;color:var(--ink)}
 .notes a{color:inherit}
+.config{margin:0 0 30px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:.9rem}
+.config>summary{font-size:1rem;color:var(--ink)}
+.cfg-body{margin-top:8px}
+.cfg-about{margin:4px 0 10px;color:var(--muted)}
+.cfg-scroll{overflow-x:auto;margin:6px 0 10px}
+table.cfg{border-collapse:collapse;width:100%;font-size:.84rem}
+.cfg th,.cfg td{text-align:left;vertical-align:top;padding:4px 8px;border-bottom:1px solid var(--line)}
+.cfg thead th{color:var(--muted);font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em}
+.cfg tbody th{font-weight:400;min-width:150px}
+.cfg td code{word-break:break-word}
+.cfg-note{color:var(--muted);font-size:.78rem}
+.cfg-notes{margin:4px 0;padding-left:18px;color:var(--muted);font-size:.84rem}
+.cfg-more{margin:6px 0}
+.config h4{margin:14px 0 2px;font-size:.92rem}
+.b{display:inline-block;margin:0 4px 2px 0;padding:0 7px;border-radius:999px;font-size:.72rem;
+border:1px solid var(--c,var(--line));color:var(--c,var(--muted));white-space:nowrap}
+.b-changed{--c:var(--docling_patched)}.b-implied{--c:var(--docling)}.b-hidden{--c:var(--amir_engine)}
+.b-unrec,.b-unused,.b-unknown{--c:var(--skip);border-style:dashed}.b-default{--c:var(--muted)}
 @media (max-width:760px){.body{grid-template-columns:1fr}.phase{padding-left:0}
 .phase::before{display:none}.badge{position:static;display:inline-grid;width:26px;height:26px;
 margin-right:8px;font-size:.8rem;vertical-align:1px}.phase h2 small{margin-top:2px}
@@ -99,6 +117,7 @@ margin-right:8px;font-size:.8rem;vertical-align:1px}.phase h2 small{margin-top:2
 <div class="wrap">
 ${header}
 ${overview}
+${configuration}
 <main>${sections}</main>
 <footer class="notes"><h2>Not recorded</h2><ul>${notes}</ul>
 <p>Drawn by ${written_by} from this bundle's run.json, check.json, structure.json and figures.jsonl; nothing here is assumed from the code. The same steps are in <code>&lt;script id="${script_id}"&gt;</code> as JSON for agents. <a href="methods.md">methods.md</a> is a methods paragraph for a paper.</p></footer>

@@ -1,0 +1,359 @@
+{
+  "schema_version": "extrct.release-notes/1",
+  "version": "2.131.0-r3",
+  "tag": "extrct_docling-v2.131.0-r3",
+  "date": "2026-11-05",
+  "docling_base": "2.131.0",
+  "written": "reconstructed 2026-11-27",
+  "headline": "Every bundle checks itself in `check.json`, batches skip finished bundles and retry, and looping Granite-Vision tables are redone by TableFormer.",
+  "faced": [
+    {
+      "id": "bug-hunt",
+      "text": "A bug hunt by sub-agents found 15 defects, a read-only evaluation went over 52 bundles, and a fresh-eyes review of the fixes found 13 more.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-04",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "vlm-stop-token",
+      "text": "40 of 46 bundles had Granite-Vision's `<|end_of_text|>` token in the figure descriptions.",
+      "steps": [
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-04",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "granite-table-loops",
+      "text": "Two tables hit their generation budget by looping, not by length: AMIE-Mx p37 generated 8,054 tokens (a 175 × 9 grid, cell recall 0.22) for a box printing 365 words, and EchoAgent-Guideline p3 a 1 × 679 grid (recall 0.06) for a 49-word block.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, Granite-Vision budget",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "export-step-aborts",
+      "text": "A failing export step aborted the whole bundle, and on cropped or rotated pages a table's PDF-text recall was read from the wrong region.",
+      "steps": [
+        "exports",
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "README at r3, release row",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r3/README.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "solved": [
+    {
+      "id": "bundle-self-check",
+      "text": "Every bundle gets `check.json` (every item once in the HTML, PDF text-layer recall per page, export fidelity, ligature splits, degenerate tables, empty chunks), and `amir-batch --check-only` re-checks existing bundles. Against the evaluation on 23 bundles it tags 12,692 of 12,692 items once, with per-page recall and fidelity identical.",
+      "steps": [
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-04",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        },
+        {
+          "label": "export_check.py at r3",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r3/docling/engines/export_check.py"
+        }
+      ],
+      "resolves": [
+        "2.131.0-r2:no-self-check"
+      ]
+    },
+    {
+      "id": "batch-skip-retry",
+      "text": "`amir-batch` skips complete bundles (same file, release and options), retries engine exceptions, builds one engine per batch, suffixes colliding folder names, and exits 1 / 3 / 0 for failures / check issues / clean.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "README at r3, release row",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r3/README.md"
+        }
+      ],
+      "resolves": [
+        "2.131.0-r2:batch-reruns-everything"
+      ]
+    },
+    {
+      "id": "stop-token-and-marks",
+      "text": "Descriptions no longer end in `<|end_of_text|>` (0 in the smoke run), the markdown and the chunks mark VLM descriptions and carry a table's printed PDF text when the table model dropped words, and heading-only chunks are dropped.",
+      "steps": [
+        "text_repairs",
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-04",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "tableformer-fallback",
+      "text": "A Granite-Vision table that hits its budget or has a degenerate grid is redone by TableFormer matched to the PDF's text cells: EchoAgent p3 1 × 679 → 8 × 6, recall 0.06 → 1.00; AMIE-Mx p37 175 × 9 → 37 × 9, recall 0.22 → 1.00. The floor stays 2048, since Granite loops for 92 s to a 2,048 budget and 188 s to 4,096 before TableFormer (0.2 s) replaces it either way.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-04",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        },
+        {
+          "label": "Hand-off, Granite-Vision budget",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "run-record-last",
+      "text": "A failed export step is recorded in `run.json`, written last with `complete: true`, instead of aborting the bundle; `run.json` adds `engine.release`, `source.binary_hash` and the torch CUDA build, and `picture_area_threshold` is 0.03 (was 0.05).",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "README at r3, release row",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r3/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "table-recall-region",
+      "text": "Table PDF-text recall maps the page's CropBox and `/Rotate`, and crops and noise flags are matched to their item by `self_ref`. Before tagging, AMIE-Mx Supplementary converted in 965 s and EchoAgent-Guideline Supplementary in 115 s, both SUCCESS.",
+      "steps": [
+        "self_check",
+        "noise_filter"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-04",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        },
+        {
+          "label": "Code at extrct_docling-v2.131.0-r3",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r3"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "unsolved": [
+    {
+      "id": "granite-vision-table-cells",
+      "text": "Granite-Vision, the default table model, retypes the cells from the page image: on the showcase paper table 3 comes out 14 × 10 against a true 8 × 11, which TableFormer gets right.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, table accuracy",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Stage log, 2026-10-02",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "ssrn-watermark-collapse",
+      "text": "A 20-page SSRN paper comes out as 5 text blocks with no headings and status SUCCESS, its text complete (99.8 % of the PDF words); put down to the layout model at the time.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items and 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-segfault",
+      "text": "An intermittent segmentation fault in RapidOCR's `cv2.resize` (OpenCV 5.0.0, Linux aarch64) kills a whole `amir-batch` run with exit 139; running the same command again skips the bundles already complete.",
+      "steps": [
+        "ocr"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: OpenCV segfault",
+          "path": ".claude/issues-with-docling/opencv5-resize-segfault-aarch64.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "reading-order-column-flip",
+      "text": "On a page with a full-width region above a two-column body, Docling's reading order puts the right column before the left; not filed upstream.",
+      "steps": [
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: reading order",
+          "path": ".claude/issues-with-docling/reading-order-mixed-layout-page.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-text-leaks",
+      "text": "Text printed inside a figure (axis labels, panel text) leaks into the body text of the markdown and the chunks when the layout model misses the figure.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-typer-mislabels",
+      "text": "BiomedCLIP types 13 of the 15 figures of the showcase paper right; the two misses are line charts typed `kaplan_meier` (confidence 0.49) and `box_plot` (0.66), so a low confidence is the hint to check.",
+      "steps": [
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure types",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "vlm-descriptions-misstate-numbers",
+      "text": "Granite-Vision's figure descriptions read well but can misstate numbers: on the showcase paper one calls GPT-4's 73.7 % \"near-perfect\".",
+      "steps": [
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure descriptions",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "captions-not-detected",
+      "text": "Some supplementary figures and tables have no detected caption.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "README at r1, known rough edges",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/README.md"
+        },
+        {
+          "label": "README, known rough edges",
+          "path": "README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upstream-reports-not-filed",
+      "text": "The fork's fix of Granite-Vision's unbounded table generation, a bug of upstream Docling's code, is not reported upstream.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, what to do next",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "tableformer-weak-spots",
+      "text": "TableFormer, the fallback for looping tables, gives the dense URL list of AMIE-Mx p37 a coarse row structure: 20 cells hold two or more rows' URLs.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, Granite-Vision budget",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "reconvert": null
+}

@@ -1,0 +1,47 @@
+name: "Deploy the pipeline site"
+
+# Publishes website/ (built and committed locally by
+# scripts/pipeline/build_site.py: importing the engine needs the full stack)
+# to GitHub Pages. Only on the fork, only from dgx.
+
+on:
+  push:
+    branches:
+      - "dgx"
+    paths:
+      - "website/**"
+      - ".github/workflows/extrct-pages.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: extrct-pages
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  deploy:
+    if: github.repository == 'Sdamirsa/extrct_docling'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # The site only: the repository holds large example bundles.
+          sparse-checkout: website
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0

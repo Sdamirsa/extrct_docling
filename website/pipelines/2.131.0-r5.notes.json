@@ -1,0 +1,437 @@
+{
+  "schema_version": "extrct.release-notes/1",
+  "version": "2.131.0-r5",
+  "tag": "extrct_docling-v2.131.0-r5",
+  "date": "2026-11-19",
+  "docling_base": "2.131.0",
+  "written": "reconstructed 2026-11-27",
+  "headline": "A step of its own reads the numbers behind chart figures with a local model, a cloud model or an agent, and `amir-batch` takes Word files and ZIP archives.",
+  "faced": [
+    {
+      "id": "local-models-fail-alike",
+      "text": "On 15 figures of 11 papers (round 1 of the chart-to-data bench) the best of 8 local models made 4 of the 10 data charts usable, and every model failed the same three ways: panels merged or lost, bar heights measured inside the bar, figures without data sent to the model.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 1",
+          "path": "docs/mini-bench/chart-to-data/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "engine-call-path",
+      "text": "Round 2 traced most of it to our call path: panels cut only at white gaps 1 % of the image wide (20 of 33 found), the OCR dropped when the PDF held a few words in the figure, and a reply that reached the token limit thrown away whole.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 2",
+          "path": "docs/mini-bench/chart-to-data/round-2/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "splitter-wrong",
+      "text": "Run end to end on the 68-page showcase paper (round 4), the chart splitter was wrong on 6 of its 11 chart figures: one chart of 37 bars cut in two, four panels cut in six, a grid of eleven panels found as seven.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 4",
+          "path": "docs/mini-bench/chart-to-data/round-4/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-mask-lost",
+      "text": "A figure's embedded image was taken without its transparency mask: Figure 6 of the showcase paper reached every reader black where the page is white, its axis labels gone.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 4",
+          "path": "docs/mini-bench/chart-to-data/round-4/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "step-defects",
+      "text": "Round 5 on three papers and an independent review found eight defects in the step, the costliest a cloud reply that put a sentence before its JSON and was thrown away whole (153 s of reading).",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 5",
+          "path": "docs/mini-bench/chart-to-data/round-5/README.md",
+          "url": null
+        },
+        {
+          "label": "Stage log, 2026-11-19",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "word-zip-supplements",
+      "text": "Trial papers bring supplements as Word files and ZIP archives, which `amir-batch` did not take.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "README at r5, release row",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r5/README.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "solved": [
+    {
+      "id": "figure-data-step",
+      "text": "Figure-to-data is a step of its own on finished bundles with three reading methods (`ollama`, `cloud`, `agent`; `amir-batch --figure-data`, `amir-figdata`), writing the values at the figure in every export, marked as a model's reading. On 15 figures (10 data charts, 560 values) one Sonnet 5.5 call per figure made all 10 usable with 560 values for 0.70 USD, the agent 10 with 470 for 1.12 USD, the local Gemma 4 26B 6 with 2 that would mislead.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 3",
+          "path": "docs/mini-bench/chart-to-data/round-3/README.md",
+          "url": null
+        },
+        {
+          "label": "Code at extrct_docling-v2.131.0-r5",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r5"
+        }
+      ],
+      "resolves": [
+        "2.131.0-r4:figure-data-v1-pointing"
+      ]
+    },
+    {
+      "id": "chart-list-cut",
+      "text": "The model that reads a figure lists its charts and the rules cut the figure by that list: 37 of 51 figures cut right locally and 46 with a cloud model, against 24 by rules alone (Docling's layout detector, FigEx2, the caption and a ruling call were tested and left out). Through the pipeline on three papers the cut is right on 14 (local) and 15 (cloud) of 18 figures, against 6.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, split check",
+          "path": "docs/mini-bench/chart-to-data/round-4-plus-splitter/README.md",
+          "url": null
+        },
+        {
+          "label": "Chart-to-data bench, round 5",
+          "path": "docs/mini-bench/chart-to-data/round-5/README.md",
+          "url": null
+        },
+        {
+          "label": "panels.py at r5",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r5/docling/engines/figure_data/panels.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "step-defects-fixed",
+      "text": "The eight defects are fixed, each with a test (the JSON is looked for inside a reply); on the three papers every command exits 0, every bundle check is OK and the readings are in every export.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 5",
+          "path": "docs/mini-bench/chart-to-data/round-5/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-mask-kept",
+      "text": "An embedded figure bitmap is captured with its transparency mask; read again, all four methods have all 13 valued points of Figure 6 right.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 4",
+          "path": "docs/mini-bench/chart-to-data/round-4/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "word-zip-inputs",
+      "text": "`amir-batch` takes a `.docx` (made a PDF through Docling's LibreOffice helper, then converted like any PDF) and a `.zip` (the PDF and Word files in it); `run.json` → `source.converted_from` names the original.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "sources.py at r5",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r5/docling/engines/sources.py"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "unsolved": [
+    {
+      "id": "granite-vision-table-cells",
+      "text": "Granite-Vision, the default table model, retypes the cells from the page image: on the showcase paper table 3 comes out 14 × 10 against a true 8 × 11, which TableFormer gets right.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, table accuracy",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Stage log, 2026-10-02",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-segfault",
+      "text": "An intermittent segmentation fault in RapidOCR's `cv2.resize` (OpenCV 5.0.0, Linux aarch64) kills a whole `amir-batch` run with exit 139; running the same command again skips the bundles already complete.",
+      "steps": [
+        "ocr"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: OpenCV segfault",
+          "path": ".claude/issues-with-docling/opencv5-resize-segfault-aarch64.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "reading-order-column-flip",
+      "text": "On a page with a full-width region above a two-column body, Docling's reading order puts the right column before the left; not filed upstream.",
+      "steps": [
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: reading order",
+          "path": ".claude/issues-with-docling/reading-order-mixed-layout-page.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-text-leaks",
+      "text": "Text printed inside a figure (axis labels, panel text) leaks into the body text of the markdown and the chunks when the layout model misses the figure.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items",
+          "path": ".claude/AMIR_STAGE.md",
+          "url": null
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-typer-mislabels",
+      "text": "BiomedCLIP types 13 of the 15 figures of the showcase paper right; the two misses are line charts typed `kaplan_meier` (confidence 0.49) and `box_plot` (0.66), so a low confidence is the hint to check.",
+      "steps": [
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure types",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "vlm-descriptions-misstate-numbers",
+      "text": "Granite-Vision's figure descriptions read well but can misstate numbers: on the showcase paper one calls GPT-4's 73.7 % \"near-perfect\".",
+      "steps": [
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure descriptions",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "captions-not-detected",
+      "text": "Some supplementary figures and tables have no detected caption, although caption-like headings such as \"Table S11\" or \"Algorithm 1\" now become captions.",
+      "steps": [
+        "layout",
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "README at r1, known rough edges",
+          "path": null,
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/README.md"
+        },
+        {
+          "label": "README, known rough edges",
+          "path": "README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upstream-reports-not-filed",
+      "text": "Fork patches of bugs in upstream Docling's code are not reported upstream: Granite-Vision's unbounded table generation, the box of a cross-page continuation and the diagonal watermark.",
+      "steps": [
+        "table_structure",
+        "layout_cleanup",
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue drafts",
+          "path": ".claude/issues-with-docling/README.md",
+          "url": null
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "tableformer-weak-spots",
+      "text": "TableFormer, the fallback for looping tables, gives the dense URL list of AMIE-Mx p37 a coarse row structure: 20 cells hold two or more rows' URLs.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, Granite-Vision budget",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "heading-levels-without-pdf",
+      "text": "Levels of unnumbered, unnamed headings are ranked by the type read from the PDF; a URL source or a rebuilt old bundle falls back to box sizes, which vary ±10 % between headings set alike.",
+      "steps": [
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "Structure rules",
+          "path": ".claude/reference/structure/RULES.md",
+          "url": null
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upright-watermark",
+      "text": "An upright watermark in large type across the text (\"DRAFT\") is still assigned to the paragraph it overlaps; no sample at hand, and `few_text_blocks` flags the collapse it would cause.",
+      "steps": [
+        "layout_cleanup"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: watermark",
+          "path": ".claude/issues-with-docling/watermark-cell-swallows-page.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-data-needs-review",
+      "text": "Figure readings are a model's and need review: the local method made 6 of 10 bench charts usable with 2 that would mislead, and had 148 of 573 values of the showcase paper's six main figures right (one Sonnet 5.5 call: 378). Values inside one dense chart and grids of 14 to 18 small charts stay open for every method.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 3",
+          "path": "docs/mini-bench/chart-to-data/round-3/README.md",
+          "url": null
+        },
+        {
+          "label": "Chart-to-data bench, round 5",
+          "path": "docs/mini-bench/chart-to-data/round-5/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "cloud-read-effort",
+      "text": "The cloud method's read call runs at high reasoning effort: on the showcase paper 1.06 USD and 421 s of reading.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 5",
+          "path": "docs/mini-bench/chart-to-data/round-5/README.md",
+          "url": null
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "reconvert": null
+}

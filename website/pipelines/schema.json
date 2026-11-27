@@ -1,0 +1,1237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "pipelines/<version>.json is a PipelineTemplate, pipelines/<version>.notes.json a ReleaseNotes, pipelines/index.json a SiteIndex.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/PipelineTemplate"
+    },
+    {
+      "$ref": "#/$defs/ReleaseNotes"
+    },
+    {
+      "$ref": "#/$defs/SiteIndex"
+    }
+  ],
+  "$defs": {
+    "Condition": {
+      "additionalProperties": false,
+      "description": "A knob's value: ``eq`` / ``ne`` *value*, or ``in`` the list *value*.",
+      "properties": {
+        "knob": {
+          "title": "Knob",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "in"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "knob",
+        "op",
+        "value"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "Where a claim is shown: a repository-relative ``path`` or a ``url``.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "GpuPreset": {
+      "additionalProperties": false,
+      "description": "A configuration for a GPU size, with what was measured for it.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "min_gpu_gb": {
+          "title": "Min Gpu Gb",
+          "type": "integer"
+        },
+        "knob_values": {
+          "additionalProperties": true,
+          "description": "Knob id -> value (as on the command line).",
+          "title": "Knob Values",
+          "type": "object"
+        },
+        "flags": {
+          "description": "``amir-batch`` options it adds.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MeasuredRun"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "untested"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "tested_on_discrete_card": {
+          "default": false,
+          "title": "Tested On Discrete Card",
+          "type": "boolean"
+        },
+        "figure_data_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Figure Data Note"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "min_gpu_gb",
+        "knob_values",
+        "flags",
+        "status"
+      ],
+      "title": "GpuPreset",
+      "type": "object"
+    },
+    "HiddenDefaults": {
+      "additionalProperties": false,
+      "description": "What run.json records under the defaults, beyond the knobs.",
+      "properties": {
+        "engine_config": {
+          "additionalProperties": true,
+          "description": "``run.json`` -> ``engine_config`` of a default ``amir-batch``.",
+          "title": "Engine Config",
+          "type": "object"
+        },
+        "pipeline_options": {
+          "additionalProperties": true,
+          "description": "``run.json`` -> ``pipeline_options`` of a default run.",
+          "title": "Pipeline Options",
+          "type": "object"
+        },
+        "figure_data": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "description": "``FigureDataOptions`` of each method, at its defaults.",
+          "title": "Figure Data",
+          "type": "object"
+        },
+        "unordered_paths": {
+          "description": "Lists that are sets in the code, sorted here; run.json writes them in any order, so compare them as sets.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unordered Paths",
+          "type": "array"
+        }
+      },
+      "required": [
+        "engine_config",
+        "pipeline_options",
+        "figure_data"
+      ],
+      "title": "HiddenDefaults",
+      "type": "object"
+    },
+    "IndexEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "tag": {
+          "title": "Tag",
+          "type": "string"
+        },
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "headline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Headline"
+        },
+        "template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Template"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "version",
+        "tag",
+        "date",
+        "headline",
+        "template",
+        "notes"
+      ],
+      "title": "IndexEntry",
+      "type": "object"
+    },
+    "Knob": {
+      "additionalProperties": false,
+      "description": "A setting of the pipeline: where it is set, where run.json records\nit, its default and the other records it changes.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "does": {
+          "title": "Does",
+          "type": "string"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Since"
+        },
+        "exposure": {
+          "enum": [
+            "cli",
+            "engine_kwarg",
+            "docling_option",
+            "figure_data_config",
+            "constant"
+          ],
+          "title": "Exposure",
+          "type": "string"
+        },
+        "cli": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KnobCli"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "engine_kwarg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The ``PdfEngine`` keyword argument that sets it.",
+          "title": "Engine Kwarg"
+        },
+        "config_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Its key in a figure-to-data step config (TOML).",
+          "title": "Config Key"
+        },
+        "option_field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The ``FigureDataOptions`` field it sets, recorded in ``figure-to-data/runs/<run>.json`` -> ``options``.",
+          "title": "Option Field"
+        },
+        "record_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Dotted ``run.json`` path of its value; None: not recorded.",
+          "title": "Record Path"
+        },
+        "recorded_when": {
+          "description": "``record_path`` holds its value when any of these holds; empty: always.",
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "title": "Recorded When",
+          "type": "array"
+        },
+        "recorded_values": {
+          "items": {
+            "$ref": "#/$defs/RecordedValue"
+          },
+          "title": "Recorded Values",
+          "type": "array"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type"
+        },
+        "default": {
+          "default": null,
+          "title": "Default"
+        },
+        "choices": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Choices"
+        },
+        "implies": {
+          "description": "Prefixes of the other run.json paths a change of it changes.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Implies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "does",
+        "exposure"
+      ],
+      "title": "Knob",
+      "type": "object"
+    },
+    "KnobCli": {
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "default": "amir-batch",
+          "title": "App",
+          "type": "string"
+        },
+        "flag": {
+          "title": "Flag",
+          "type": "string"
+        },
+        "off_flag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Off Flag"
+        }
+      },
+      "required": [
+        "flag"
+      ],
+      "title": "KnobCli",
+      "type": "object"
+    },
+    "MeasuredRun": {
+      "additionalProperties": false,
+      "description": "What a preset was measured at; the peak and the time come from\ndifferent runs, each named with its own date or release.",
+      "properties": {
+        "peak_gib": {
+          "description": "GPU memory of the conversion process.",
+          "title": "Peak Gib",
+          "type": "number"
+        },
+        "peak_measured": {
+          "description": "When and on what code.",
+          "title": "Peak Measured",
+          "type": "string"
+        },
+        "machine": {
+          "title": "Machine",
+          "type": "string"
+        },
+        "minutes": {
+          "title": "Minutes",
+          "type": "number"
+        },
+        "minutes_release": {
+          "title": "Minutes Release",
+          "type": "string"
+        },
+        "minutes_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minutes Note"
+        },
+        "pages": {
+          "title": "Pages",
+          "type": "integer"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "peak_gib",
+        "peak_measured",
+        "machine",
+        "minutes",
+        "minutes_release",
+        "pages"
+      ],
+      "title": "MeasuredRun",
+      "type": "object"
+    },
+    "ModelRef": {
+      "additionalProperties": false,
+      "description": "A model a step runs. ``record_path`` is where its record is: a dotted\n``run.json`` path, or ``figure_data.<method>.model`` in the template's\n``hidden_defaults`` for the figure-to-data step.",
+      "properties": {
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "repo_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repo Id"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "record_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Path"
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "title": "ModelRef",
+      "type": "object"
+    },
+    "NoteItem": {
+      "additionalProperties": false,
+      "description": "One item of release notes. ``steps`` are step keys of the catalogue;\n``resolves`` names earlier items as ``<version>:<id>``.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "resolves": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Resolves",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "NoteItem",
+      "type": "object"
+    },
+    "OwnerStyle": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "color": {
+          "pattern": "^#[0-9a-f]{6}$",
+          "title": "Color",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "color"
+      ],
+      "title": "OwnerStyle",
+      "type": "object"
+    },
+    "PipelineConstant": {
+      "additionalProperties": false,
+      "description": "A value in the code that shapes the output and no option sets.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "does": {
+          "title": "Does",
+          "type": "string"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "code": {
+          "description": "``<file>:<name>`` where it is.",
+          "title": "Code",
+          "type": "string"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "``<module>:<NAME>`` the value is read from when the template is built; None: a literal inside a function, ``value`` copied from it.",
+          "title": "Symbol"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        },
+        "record_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Path"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Since"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "does",
+        "code"
+      ],
+      "title": "PipelineConstant",
+      "type": "object"
+    },
+    "PipelinePhase": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "enum": [
+            "read",
+            "page",
+            "figures",
+            "cleanup",
+            "write",
+            "figure_data"
+          ],
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "subtitle": {
+          "title": "Subtitle",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "subtitle"
+      ],
+      "title": "PipelinePhase",
+      "type": "object"
+    },
+    "PipelineStep": {
+      "additionalProperties": false,
+      "description": "A step of the pipeline as a release runs it.",
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "phase": {
+          "enum": [
+            "read",
+            "page",
+            "figures",
+            "cleanup",
+            "write",
+            "figure_data"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "owner": {
+          "enum": [
+            "docling",
+            "docling_patched",
+            "amir_engine"
+          ],
+          "title": "Owner",
+          "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "does": {
+          "title": "Does",
+          "type": "string"
+        },
+        "patch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What this fork changed in it.",
+          "title": "Patch"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "First release of this fork that ran it; None: Docling's own.",
+          "title": "Since"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/ModelRef"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "runs_when": {
+          "description": "It runs when any of these holds; empty: whenever it is reached.",
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "title": "Runs When",
+          "type": "array"
+        },
+        "default_state": {
+          "default": "ran",
+          "description": "Under the defaults: ``ran``, ``skipped`` (off unless turned on) or ``optional`` (only on request: a step or a converter of its own).",
+          "enum": [
+            "ran",
+            "skipped",
+            "optional"
+          ],
+          "title": "Default State",
+          "type": "string"
+        },
+        "knobs": {
+          "description": "Ids of the knobs of the step.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Knobs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "phase",
+        "title",
+        "owner",
+        "does"
+      ],
+      "title": "PipelineStep",
+      "type": "object"
+    },
+    "PipelineTemplate": {
+      "additionalProperties": false,
+      "description": "Every step, knob, default and constant of one release's pipeline\n(``extrct.pipeline-template/1``): frozen per release under\n``pipeline_template/releases/``, or built live from the running code.",
+      "properties": {
+        "schema_version": {
+          "const": "extrct.pipeline-template/1",
+          "default": "extrct.pipeline-template/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "tag": {
+          "title": "Tag",
+          "type": "string"
+        },
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "docling_base": {
+          "title": "Docling Base",
+          "type": "string"
+        },
+        "packages": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "Versions of the packages that shape the output.",
+          "title": "Packages",
+          "type": "object"
+        },
+        "origin": {
+          "enum": [
+            "frozen_at_release",
+            "from_tag_code",
+            "reconstructed",
+            "live"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "origin_note": {
+          "title": "Origin Note",
+          "type": "string"
+        },
+        "git_commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Live templates only.",
+          "title": "Git Commit"
+        },
+        "phases": {
+          "items": {
+            "$ref": "#/$defs/PipelinePhase"
+          },
+          "title": "Phases",
+          "type": "array"
+        },
+        "owners": {
+          "additionalProperties": {
+            "$ref": "#/$defs/OwnerStyle"
+          },
+          "propertyNames": {
+            "enum": [
+              "docling",
+              "docling_patched",
+              "amir_engine"
+            ]
+          },
+          "title": "Owners",
+          "type": "object"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/PipelineStep"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "knobs": {
+          "items": {
+            "$ref": "#/$defs/Knob"
+          },
+          "title": "Knobs",
+          "type": "array"
+        },
+        "hidden_defaults": {
+          "$ref": "#/$defs/HiddenDefaults"
+        },
+        "constants": {
+          "items": {
+            "$ref": "#/$defs/PipelineConstant"
+          },
+          "title": "Constants",
+          "type": "array"
+        },
+        "presets": {
+          "items": {
+            "$ref": "#/$defs/GpuPreset"
+          },
+          "title": "Presets",
+          "type": "array"
+        },
+        "recommended_configs": {
+          "items": {
+            "$ref": "#/$defs/RecommendedConfig"
+          },
+          "title": "Recommended Configs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "tag",
+        "date",
+        "docling_base",
+        "packages",
+        "origin",
+        "origin_note",
+        "phases",
+        "owners",
+        "steps",
+        "knobs",
+        "hidden_defaults",
+        "constants",
+        "presets",
+        "recommended_configs"
+      ],
+      "title": "PipelineTemplate",
+      "type": "object"
+    },
+    "RecommendedConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "kind": {
+          "const": "figure_data",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "description": "Repository-relative path of the config.",
+          "title": "Path",
+          "type": "string"
+        },
+        "flags": {
+          "description": "``amir-batch`` options that use it.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "needs": {
+          "title": "Needs",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "path",
+        "flags",
+        "needs"
+      ],
+      "title": "RecommendedConfig",
+      "type": "object"
+    },
+    "RecordedValue": {
+      "additionalProperties": false,
+      "description": "How a value of a knob is written at its ``record_path`` when it is\nnot written as itself (``figure_types`` true: the model's repo id).",
+      "properties": {
+        "value": {
+          "title": "Value"
+        },
+        "recorded": {
+          "title": "Recorded"
+        }
+      },
+      "required": [
+        "value",
+        "recorded"
+      ],
+      "title": "RecordedValue",
+      "type": "object"
+    },
+    "ReleaseNotes": {
+      "additionalProperties": false,
+      "description": "What a release faced, solved and left unsolved\n(``pipeline_template/notes/<version>.json``, editorial).",
+      "properties": {
+        "schema_version": {
+          "const": "extrct.release-notes/1",
+          "default": "extrct.release-notes/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "tag": {
+          "title": "Tag",
+          "type": "string"
+        },
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "docling_base": {
+          "title": "Docling Base",
+          "type": "string"
+        },
+        "written": {
+          "title": "Written",
+          "type": "string"
+        },
+        "headline": {
+          "title": "Headline",
+          "type": "string"
+        },
+        "faced": {
+          "items": {
+            "$ref": "#/$defs/NoteItem"
+          },
+          "title": "Faced",
+          "type": "array"
+        },
+        "solved": {
+          "items": {
+            "$ref": "#/$defs/NoteItem"
+          },
+          "title": "Solved",
+          "type": "array"
+        },
+        "unsolved": {
+          "items": {
+            "$ref": "#/$defs/NoteItem"
+          },
+          "title": "Unsolved",
+          "type": "array"
+        },
+        "reconvert": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reconvert"
+        }
+      },
+      "required": [
+        "version",
+        "tag",
+        "date",
+        "docling_base",
+        "written",
+        "headline"
+      ],
+      "title": "ReleaseNotes",
+      "type": "object"
+    },
+    "SiteIndex": {
+      "additionalProperties": false,
+      "description": "``website/pipelines/index.json``: every version, newest first.",
+      "properties": {
+        "schema_version": {
+          "const": "extrct.pipeline-site/1",
+          "default": "extrct.pipeline-site/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "repo": {
+          "title": "Repo",
+          "type": "string"
+        },
+        "latest": {
+          "title": "Latest",
+          "type": "string"
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/$defs/IndexEntry"
+          },
+          "title": "Versions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "repo",
+        "latest",
+        "versions"
+      ],
+      "title": "SiteIndex",
+      "type": "object"
+    }
+  },
+  "title": "extrct_docling pipeline site"
+}

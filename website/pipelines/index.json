@@ -1,0 +1,79 @@
+{
+  "schema_version": "extrct.pipeline-site/1",
+  "repo": "https://github.com/Sdamirsa/extrct_docling",
+  "latest": "2.131.0-r9",
+  "versions": [
+    {
+      "version": "2.131.0-r9",
+      "tag": "extrct_docling-v2.131.0-r9",
+      "date": "2026-11-25",
+      "headline": "docling-parse 7.28 reads the look-alike characters right, the words it still joins are spaced by the gaps between their glyphs, and every bundle draws the steps it went through.",
+      "template": "2.131.0-r9.json",
+      "notes": "2.131.0-r9.notes.json"
+    },
+    {
+      "version": "2.131.0-r8",
+      "tag": "extrct_docling-v2.131.0-r8",
+      "date": "2026-11-25",
+      "headline": "A temporary repair separates words docling-parse 7.20 runs together and corrects its look-alike characters, and the check names pages that still show either.",
+      "template": null,
+      "notes": "2.131.0-r8.notes.json"
+    },
+    {
+      "version": "2.131.0-r7",
+      "tag": "extrct_docling-v2.131.0-r7",
+      "date": "2026-11-20",
+      "headline": "Each table goes to the model that has its text, a printed \"<\" stays in its cell, and the footnotes of tables and figures reach the markdown and the chunks.",
+      "template": null,
+      "notes": "2.131.0-r7.notes.json"
+    },
+    {
+      "version": "2.131.0-r6",
+      "tag": "extrct_docling-v2.131.0-r6",
+      "date": "2026-11-20",
+      "headline": "PDFs whose fonts have no Unicode map are read through their fonts or by OCR, instead of coming out as unreadable text with status SUCCESS.",
+      "template": null,
+      "notes": "2.131.0-r6.notes.json"
+    },
+    {
+      "version": "2.131.0-r5",
+      "tag": "extrct_docling-v2.131.0-r5",
+      "date": "2026-11-19",
+      "headline": "A step of its own reads the numbers behind chart figures with a local model, a cloud model or an agent, and `amir-batch` takes Word files and ZIP archives.",
+      "template": null,
+      "notes": "2.131.0-r5.notes.json"
+    },
+    {
+      "version": "2.131.0-r4",
+      "tag": "extrct_docling-v2.131.0-r4",
+      "date": "2026-11-16",
+      "headline": "A diagonal watermark no longer folds each page into one text block, and every element says where it sits: heading levels, roles and caption links.",
+      "template": null,
+      "notes": "2.131.0-r4.notes.json"
+    },
+    {
+      "version": "2.131.0-r3",
+      "tag": "extrct_docling-v2.131.0-r3",
+      "date": "2026-11-05",
+      "headline": "Every bundle checks itself in `check.json`, batches skip finished bundles and retry, and looping Granite-Vision tables are redone by TableFormer.",
+      "template": null,
+      "notes": "2.131.0-r3.notes.json"
+    },
+    {
+      "version": "2.131.0-r2",
+      "tag": "extrct_docling-v2.131.0-r2",
+      "date": "2026-11-03",
+      "headline": "The HTML keeps the captions and footnotes of code blocks, which Docling's HTML serializer leaves out.",
+      "template": null,
+      "notes": "2.131.0-r2.notes.json"
+    },
+    {
+      "version": "2.131.0-r1",
+      "tag": "extrct_docling-v2.131.0-r1",
+      "date": "2026-11-03",
+      "headline": "The first release of the fork types medical figures, writes an HTML that keeps everything Docling extracted, and caps Granite-Vision's table generation.",
+      "template": null,
+      "notes": "2.131.0-r1.notes.json"
+    }
+  ]
+}

@@ -23,6 +23,7 @@ from pydantic import (
     ConfigDict,
     Field,
     field_serializer,
+    field_validator,
     model_validator,
 )
 
@@ -235,6 +236,12 @@ class FigureDataOptions(BaseModel):
     cloud_list_reasoning_effort: str | None = "low"
     # The Claude Code executable the agent method runs.
     claude_command: str = "claude"
+    # The agent method on another Claude Code login than the one of the
+    # process that starts it: that login's configuration folder (made with
+    # ``CLAUDE_CONFIG_DIR=<folder> claude`` and /login). ``~`` is expanded
+    # and the folder must exist. Never written into a record: the run names
+    # the login by the folder's name (``StepRun.accounts``).
+    claude_config_dir: str | None = None
     # Images sent to a cloud model are scaled down to this long side.
     cloud_max_side_px: int = 2000
     # Set on every session, so that a run does not depend on the effort
@@ -272,10 +279,49 @@ class FigureDataOptions(BaseModel):
             )
         return filled
 
+    @field_validator("claude_config_dir")
+    @classmethod
+    def _login_folder(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        folder = Path(value).expanduser().absolute()
+        if not folder.is_dir():
+            raise ValueError(
+                f"claude_config_dir {value}: no such folder. Make it a Claude "
+                f"Code login first: CLAUDE_CONFIG_DIR={folder} claude, then /login"
+            )
+        return str(folder)
+
+    @model_validator(mode="after")
+    def _login_needs_the_cli(self) -> FigureDataOptions:
+        if self.claude_config_dir is not None and self.backend != "claude-cli":
+            raise ValueError(
+                "claude_config_dir chooses the Claude Code login of the agent "
+                "method on the claude-cli backend, not of backend "
+                f"{self.backend!r}: on the ollama backend the session is pointed "
+                "at Ollama (ANTHROPIC_BASE_URL) and uses no login, and the "
+                "cloud method calls an API endpoint with a key"
+            )
+        return self
+
+    @property
+    def claude_login(self) -> Path | None:
+        """The folder of :attr:`claude_config_dir`, absolute."""
+        return Path(self.claude_config_dir) if self.claude_config_dir else None
+
     @field_serializer("eligible_types")
     def _sorted_types(self, types: frozenset[str]) -> list[str]:
         # run.json configs are compared across processes; set order is not stable.
         return sorted(types)
+
+
+class ClaudeAccount(BaseModel):
+    """The Claude Code login an agent run read on (``claude_config_dir``):
+    the folder's name and how the login authenticates (``claude auth
+    status``), never the folder's path or the account's email."""
+
+    label: str
+    auth_method: str | None = None
 
 
 class Word(BaseModel):

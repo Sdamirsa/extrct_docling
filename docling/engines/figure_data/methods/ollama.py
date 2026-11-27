@@ -26,13 +26,18 @@ from docling.engines.figure_data.readers.vlm import (
     OllamaClient,
     OllamaError,
 )
-from docling.engines.figure_data.schema import FigureDataOptions, FigureDataResult
+from docling.engines.figure_data.schema import (
+    ClaudeAccount,
+    FigureDataOptions,
+    FigureDataResult,
+)
 
 OVERLAY_FILENAME = "overlay.png"
 
 
 class OllamaReader:
     method = "ollama"
+    account: ClaudeAccount | None = None
 
     def __init__(
         self, options: FigureDataOptions, *, client: OllamaClient | None = None

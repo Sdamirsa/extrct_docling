@@ -20,6 +20,13 @@
 # from the environment or from a line `NAME=...` in the repository's .env,
 # and never written into a bundle. Put your own variable's name here.
 #
+# The same model without an API key: method = "agent" (one Claude Code
+# session per figure, model "claude-sonnet-5-5", backend "claude-cli"),
+# on a Claude Code login of its own with claude_config_dir = "~/.claude-other"
+# (a folder logged in with `CLAUDE_CONFIG_DIR=~/.claude-other claude`, then
+# /login). At a usage limit `amir-figdata step` stops with exit code 75;
+# the same command run after the reset continues.
+#
 # Options given on the command line win over this file.
 
 method = "cloud"

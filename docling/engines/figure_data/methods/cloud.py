@@ -60,6 +60,7 @@ from docling.engines.figure_data.schema import (
     Box,
     CallTiming,
     ChartData,
+    ClaudeAccount,
     FigureDataOptions,
     FigureDataResult,
     inline_refs,
@@ -90,6 +91,7 @@ class CloudError(RuntimeError):
 
 class CloudReader:
     method = "cloud"
+    account: ClaudeAccount | None = None
 
     def __init__(
         self, options: FigureDataOptions, *, endpoint: EndpointClient | None = None

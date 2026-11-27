@@ -18,17 +18,32 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from docling.engines.figure_data.prepare import PreparedFigure
-from docling.engines.figure_data.schema import FigureDataOptions, FigureDataResult
+from docling.engines.figure_data.schema import (
+    ClaudeAccount,
+    FigureDataOptions,
+    FigureDataResult,
+)
+
+
+class UsageLimitReached(RuntimeError):
+    """The login the reader runs on has no usage left until its limit
+    resets (the message says when). Not a failed figure: the run stops
+    before it, and a rerun continues there."""
 
 
 class FigureReader(Protocol):
     method: str
+    # The Claude Code login the agent reads on when it is not the one of
+    # this process (``claude_config_dir``); None for every other reader.
+    account: ClaudeAccount | None
 
     def describe(self) -> dict[str, Any]:
         """How the method runs and the prompts it uses, for the run record."""
 
     def read(self, prepared: PreparedFigure, figure_dir: Path) -> FigureDataResult:
-        """Read one prepared figure; never raises for a figure it cannot read."""
+        """Read one prepared figure; never raises for a figure it cannot
+        read. Raises :class:`UsageLimitReached` when no figure can be read
+        until a usage limit resets."""
 
     def close(self) -> None: ...
 

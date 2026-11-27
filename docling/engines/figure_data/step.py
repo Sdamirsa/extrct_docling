@@ -18,6 +18,10 @@ end of a batch, or later on any output folder (``amir-figdata step``).
 
 A figure that fails, or a model that is unreachable, is recorded and does
 not stop the others; nothing here changes the status of the conversion.
+A usage limit of the reader's login does stop the run, before the figure
+it hit (``StepRun.stopped``): that figure is not recorded, the readings
+are not embedded, and the next run with the same options continues the
+stopped one instead of reading its figures again.
 """
 
 from __future__ import annotations
@@ -33,7 +37,11 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from docling.engines.figure_data.evidence import BundleSource, load_bundle
-from docling.engines.figure_data.methods import FigureReader, build_reader
+from docling.engines.figure_data.methods import (
+    FigureReader,
+    UsageLimitReached,
+    build_reader,
+)
 from docling.engines.figure_data.prepare import (
     STEP_DIRNAME,
     STEP_VERSION,
@@ -52,6 +60,7 @@ from docling.engines.figure_data.report import (
 )
 from docling.engines.figure_data.schema import (
     ChartData,
+    ClaudeAccount,
     FigureDataOptions,
     FigureDataResult,
 )
@@ -121,8 +130,16 @@ class StepRun(BaseModel):
     seconds: float = 0.0
     options: dict[str, Any] = Field(default_factory=dict)
     reader: dict[str, Any] = Field(default_factory=dict)
+    # The Claude Code logins the agent read on (``claude_config_dir``), in
+    # the order used; empty when it ran on this process's own.
+    accounts: list[ClaudeAccount] = Field(default_factory=list)
     figures: list[FigureOutcome] = Field(default_factory=list)
     embedded: int | None = None
+    # Why the run ended before its last figure (a usage limit, with its
+    # reset); None once every figure was read.
+    stopped: str | None = None
+    # When a stopped run was continued.
+    resumed: list[str] = Field(default_factory=list)
 
     def counts(self) -> dict[str, int]:
         counts: dict[str, int] = {}
@@ -145,6 +162,9 @@ class StepRun(BaseModel):
             "values": sum(f.values for f in self.figures),
             "cost_usd": round(sum(costs), 4) if costs else None,
             "embedded": self.embedded,
+            "accounts": [account.model_dump() for account in self.accounts],
+            "stopped": self.stopped,
+            "resumed": self.resumed,
             "record": f"{STEP_DIRNAME}/{RUNS_DIRNAME}/{self.run_id}.json",
         }
 
@@ -152,6 +172,12 @@ class StepRun(BaseModel):
 def run_id_for(options: FigureDataOptions) -> str:
     stamp = time.strftime("%Y%m%d-%H%M%S")
     return f"{stamp}_{options.method}_{_UNSAFE.sub('-', options.model)}"
+
+
+def recorded_options(options: FigureDataOptions) -> dict[str, Any]:
+    """*options* as a run record keeps them: the login folder's path is
+    left out (``StepRun.accounts`` names the login)."""
+    return options.model_dump(mode="json", exclude={"claude_config_dir"})
 
 
 def prepare_step(
@@ -182,36 +208,56 @@ def read_step(
     reader: FigureReader | None = None,
     only: list[str] | None = None,
     on_result: Callable[[FigureOutcome, FigureDataResult], None] | None = None,
+    resume: bool = True,
 ) -> tuple[StepRun, list[FigureDataResult]]:
     """Phase 2: read every prepared figure under *step_dir* (or the
     folders *only*) with ``options.method``; each figure's files are written
-    as soon as it is read, the run record at the end."""
+    as soon as it is read, the run record after each figure.
+
+    The run stops before a figure its reader cannot read for a usage limit
+    (``run.stopped``). With *resume*, a run whose latest record is such a
+    stopped run with the same options continues that record: the figures
+    it read are not read again."""
     manifest = load_manifest(step_dir)
     if manifest is None:
         raise FileNotFoundError(f"{step_dir} is not prepared (no prepare.json)")
     own_reader = reader is None
     active = reader if reader is not None else build_reader(options)
-    run = StepRun(
-        run_id=run_id_for(options),
-        bundle=manifest.bundle,
-        method=options.method,
-        backend=options.backend,
-        model=options.model,
-        started=time.strftime("%Y-%m-%dT%H:%M:%S"),
-        options=options.model_dump(mode="json"),
-        reader=active.describe(),
-    )
-    started = time.perf_counter()
+    run = stopped_run(step_dir, options) if resume else None
+    if run is not None:
+        run.stopped = None
+        run.resumed.append(time.strftime("%Y-%m-%dT%H:%M:%S"))
+    else:
+        run = StepRun(
+            run_id=run_id_for(options),
+            bundle=manifest.bundle,
+            method=options.method,
+            backend=options.backend,
+            model=options.model,
+            started=time.strftime("%Y-%m-%dT%H:%M:%S"),
+            options=recorded_options(options),
+            reader=active.describe(),
+        )
+    if active.account is not None and active.account not in run.accounts:
+        run.accounts.append(active.account)
+    done = {outcome.folder for outcome in run.figures}
+    started = time.perf_counter() - run.seconds
     results: list[FigureDataResult] = []
     try:
         for row in manifest.prepared:
             if row.folder is None or (only is not None and row.folder not in only):
                 continue
+            if row.folder in done:
+                continue
             figure_dir = step_dir / row.folder
             # Every run starts from the rule splitter's cut: an earlier run
             # with a cloud model may have cut this folder by its chart list.
             prepared = unlist(PreparedFigure.load(figure_dir), figure_dir)
-            result = _read_one(active, prepared, figure_dir, options)
+            try:
+                result = _read_one(active, prepared, figure_dir, options)
+            except UsageLimitReached as exc:
+                run.stopped = f"usage limit: {exc}"
+                break
             outcome = _outcome(row.folder, result)
             write_reading(
                 figure_dir,
@@ -228,7 +274,9 @@ def read_step(
     finally:
         if own_reader:
             active.close()
-    _write_run(step_dir, run, started)
+    if run.figures or run.stopped is None:
+        # A run stopped before its first figure leaves no record to continue.
+        _write_run(step_dir, run, started)
     return run, results
 
 
@@ -301,11 +349,12 @@ def run_step(
     on_result: Callable[[FigureOutcome, FigureDataResult], None] | None = None,
 ) -> StepRun:
     """The whole step on one bundle: prepare what is not prepared, read it
-    with ``options.method``, embed the readings."""
+    with ``options.method``, embed the readings (not those of a run a usage
+    limit stopped: it is continued first)."""
     step_dir = bundle_dir / STEP_DIRNAME
     prepare_step(bundle_dir, pdf_path, options)
     run, _ = read_step(step_dir, options, reader=reader, on_result=on_result)
-    if embed:
+    if embed and run.stopped is None:
         run.embedded = embed_step(bundle_dir, options, pdf_path=pdf_path)
     return run
 
@@ -327,9 +376,38 @@ def latest_run(step_dir: Path) -> StepRun | None:
     return StepRun.model_validate_json(runs[-1].read_text(encoding="utf-8"))
 
 
+def stopped_run(step_dir: Path, options: FigureDataOptions) -> StepRun | None:
+    """The run a usage limit stopped, when it is the latest under
+    *step_dir* and ran with *options*: what a run with them continues. Its
+    figures whose folder no longer holds its reading (prepared again since)
+    are dropped, so that they are read again."""
+    run = latest_run(step_dir)
+    if (
+        run is None
+        or run.stopped is None
+        or run.step_version != STEP_VERSION
+        or run.options != recorded_options(options)
+    ):
+        return None
+    run.figures = [
+        outcome
+        for outcome in run.figures
+        if _reads_of(step_dir / outcome.folder) == (run.method, run.backend, run.model)
+    ]
+    return run
+
+
+def _reads_of(figure_dir: Path) -> tuple[str, str, str | None] | None:
+    loaded = load_reading(figure_dir)
+    return (loaded.method, loaded.backend, loaded.model) if loaded else None
+
+
 def needs_step(bundle_dir: Path, options: FigureDataOptions) -> bool:
     """Whether the bundle has not had this step with this method and model
-    (its ``run.json`` says which run was embedded last)."""
+    (its ``run.json`` says which run was embedded last), or a usage limit
+    stopped the step with these options."""
+    if stopped_run(bundle_dir / STEP_DIRNAME, options) is not None:
+        return True
     path = bundle_dir / "run.json"
     if not path.is_file():
         return True
@@ -356,6 +434,8 @@ def _read_one(
     started = time.perf_counter()
     try:
         return reader.read(prepared, figure_dir)
+    except UsageLimitReached:
+        raise
     except Exception as exc:
         # One figure a reader chokes on (a reply no code expected, a broken
         # image) must not take the other figures of the batch with it.

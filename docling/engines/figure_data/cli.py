@@ -4,13 +4,15 @@
 """``amir-figdata``: the figure-to-data step on converted papers.
 
     # the whole step on an output folder (every bundle in it) or on bundles
-    amir-figdata step samples/out --pdf-dir samples --method ollama
-    amir-figdata step samples/out/AMIE-Mx --method agent
+    amir-figdata step data/out --pdf-dir data --method ollama
+    amir-figdata step data/out/AMIE-Mx --method agent
+    # the agent on another Claude Code login than this shell's
+    amir-figdata step data/out --method agent --claude-config-dir ~/.claude-other
 
     # or phase by phase
-    amir-figdata prepare samples/out --pdf-dir samples
-    amir-figdata read samples/out --method cloud
-    amir-figdata embed samples/out
+    amir-figdata prepare data/out --pdf-dir data
+    amir-figdata read data/out --method cloud
+    amir-figdata embed data/out
 
     amir-figdata score truth/ runs/
     amir-figdata ps
@@ -23,6 +25,10 @@ figure, through the Claude Code CLI). ``--out DIR`` keeps the step's
 folders under
 ``DIR/<bundle>/figure-to-data`` and leaves the bundles untouched (benchmarks,
 trying a method); without it they sit inside each bundle.
+
+When the agent's login reaches a usage limit, ``step`` and ``read`` stop
+with exit code 75 (EX_TEMPFAIL) and print when the limit resets; the same
+command run again after that continues where it stopped.
 """
 
 from __future__ import annotations
@@ -36,13 +42,14 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import typer
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
 from docling.engines.figure_data.evidence import find_source_pdf
-from docling.engines.figure_data.methods import build_reader
+from docling.engines.figure_data.methods import FigureReader, build_reader
+from docling.engines.figure_data.methods.claude_cli import ClaudeCliError, check_login
 from docling.engines.figure_data.methods.ollama import OllamaReader
 from docling.engines.figure_data.prepare import (
     PREPARE_FILENAME,
@@ -65,10 +72,15 @@ from docling.engines.figure_data.step import (
     needs_step,
     prepare_step,
     read_step,
+    stopped_run,
 )
 from docling.engines.run_snapshot import read_run_record
 
 _log = logging.getLogger(__name__)
+
+# EX_TEMPFAIL (sysexits.h): the reader's login reached a usage limit; the
+# same command run again after the reset continues where it stopped.
+EXIT_USAGE_LIMIT = 75
 
 # The keys of a step config (configs/figure-to-data/*.toml): the options of
 # ``amir-figdata step`` that say how the figures are read. amir-batch takes
@@ -82,6 +94,7 @@ STEP_CONFIG_KEYS = {
     "ollama_url": "figure_data_ollama_url",
     "effort": "figure_data_effort",
     "workers": "figure_data_workers",
+    "claude_config_dir": "figure_data_claude_config_dir",
 }
 
 
@@ -181,6 +194,91 @@ _KeyEnv = Annotated[
         "the endpoint's API key."
     ),
 ]
+_ClaudeConfigDir = Annotated[
+    str | None,
+    typer.Option(
+        help="agent: run the sessions on the Claude Code login kept in this "
+        "folder (made with CLAUDE_CONFIG_DIR=<folder> claude, then /login), "
+        "not on this shell's; no API key or token of this shell reaches them."
+    ),
+]
+_Effort = Annotated[
+    str | None,
+    typer.Option(
+        help="cloud, agent: how hard the model is asked to think "
+        "(low, medium, high). Default: the method's own (cloud medium, "
+        "agent high)."
+    ),
+]
+
+
+def _options(
+    values: dict[str, Any], *, effort: str | None, claude_config_dir: str | None
+) -> FigureDataOptions:
+    """The step's options from the command line: model and backend left
+    out take the method's own, an effort left out each method's own."""
+    if effort is not None:
+        values = {**values, "cloud_reasoning_effort": effort, "claude_effort": effort}
+    if claude_config_dir is not None:
+        values = {**values, "claude_config_dir": claude_config_dir}
+    try:
+        return FigureDataOptions.model_validate(values)
+    except ValidationError as exc:
+        raise typer.BadParameter(
+            "; ".join(str(error["msg"]) for error in exc.errors())
+        ) from exc
+
+
+def _reader(options: FigureDataOptions, console: Console) -> FigureReader:
+    """The method's reader; one on another Claude Code login checks first
+    that the login is there."""
+    try:
+        reader = build_reader(options)
+    except ClaudeCliError as exc:
+        console.print(f"[red]{escape(str(exc))}[/red]", soft_wrap=True)
+        raise typer.Exit(code=1) from exc
+    if reader.account is not None:
+        console.print(
+            f"agent sessions on the Claude Code login {escape(reader.account.label)} "
+            f"({escape(reader.account.auth_method or 'auth method not given')})"
+        )
+    return reader
+
+
+def _check_login(options: FigureDataOptions, console: Console) -> None:
+    """Before any bundle: the login of ``--claude-config-dir`` is there."""
+    login = options.claude_login
+    if login is None:
+        return
+    try:
+        account = check_login(options.claude_command, login)
+    except ClaudeCliError as exc:
+        console.print(f"[red]{escape(str(exc))}[/red]", soft_wrap=True)
+        raise typer.Exit(code=1) from exc
+    console.print(
+        f"agent sessions on the Claude Code login {escape(account.label)} "
+        f"({escape(account.auth_method or 'auth method not given')})"
+    )
+
+
+def _exit_on_limit(runs: list[StepRun], console: Console) -> None:
+    """A run a usage limit stopped ends the command with
+    :data:`EXIT_USAGE_LIMIT`, saying when the limit resets."""
+    stopped = [run for run in runs if run.stopped is not None]
+    if not stopped:
+        return
+    accounts = sorted({a.label for run in stopped for a in run.accounts})
+    who = f"the Claude Code login {', '.join(accounts)}" if accounts else "the login"
+    console.print(
+        f"[yellow]Stopped: {escape(who)} reached a usage limit[/yellow] "
+        f"({escape(stopped[0].stopped or '')}). The figure it was reading is not "
+        "recorded, and a bundle it had not finished is not embedded. Run the "
+        "same command again after the reset: bundles already read are left "
+        "alone and a stopped one continues where it stopped "
+        f"(exit code {EXIT_USAGE_LIMIT}).",
+        soft_wrap=True,
+    )
+    raise typer.Exit(code=EXIT_USAGE_LIMIT)
 
 
 class _TestsetFigure(BaseModel):
@@ -276,21 +374,17 @@ def read(
             "also: gutters, off, vlm."
         ),
     ] = "auto",
-    effort: Annotated[
-        str,
-        typer.Option(
-            help="cloud, agent: how hard the model is asked to think "
-            "(low, medium, high)."
-        ),
-    ] = FigureDataOptions().claude_effort,
+    # Default: each method's own (cloud medium since r6, agent high).
+    effort: _Effort = None,
+    claude_config_dir: _ClaudeConfigDir = None,
     unload_after: Annotated[
         bool, typer.Option(help="ollama: unload the model at the end.")
     ] = False,
 ) -> None:
-    """Phase 2: read every prepared figure with one method."""
+    """Phase 2: read every prepared figure with one method (a run a usage
+    limit stopped is continued, not read again)."""
     console = Console()
-    # Model and backend left out take the method's own.
-    options = FigureDataOptions.model_validate(
+    options = _options(
         {
             "method": method,
             "model": model,
@@ -301,15 +395,15 @@ def read(
             "time_budget_s_per_figure": time_budget,
             "time_budget_s_per_call": call_budget,
             "panel_split": panel_split,
-            "claude_effort": effort,
-            "cloud_reasoning_effort": effort,
-        }
+        },
+        effort=effort,
+        claude_config_dir=claude_config_dir,
     )
     step_dirs = _step_dirs(folders or [])
     if not step_dirs:
         console.print("[red]Nothing prepared here; run amir-figdata prepare.[/red]")
         raise typer.Exit(code=2)
-    reader = build_reader(options)
+    reader = _reader(options, console)
     runs: list[StepRun] = []
     try:
         for step_dir in step_dirs:
@@ -325,11 +419,14 @@ def read(
                 on_result=outcome_printer(console, step_dir.parent.name),
             )
             runs.append(run)
+            if run.stopped is not None:
+                break
         if unload_after and isinstance(reader, OllamaReader):
             reader.unload()
     finally:
         reader.close()
     console.print(runs_table(runs))
+    _exit_on_limit(runs, console)
 
 
 @app.command()
@@ -380,13 +477,7 @@ def step(
             help="Prepare and read again a bundle this method and model already read."
         ),
     ] = False,
-    effort: Annotated[
-        str | None,
-        typer.Option(
-            help="cloud, agent: how hard the model is asked to think "
-            "(low, medium, high). Default: the method's own."
-        ),
-    ] = None,
+    effort: _Effort = None,
     workers: Annotated[
         int,
         typer.Option(
@@ -395,13 +486,14 @@ def step(
             "process of its own (ollama reads one figure at a time).",
         ),
     ] = 1,
+    claude_config_dir: _ClaudeConfigDir = None,
     unload_after: Annotated[
         bool, typer.Option(help="ollama: unload the model at the end.")
     ] = False,
 ) -> None:
     """The whole step on finished bundles: prepare, read, embed."""
     console = Console()
-    options = FigureDataOptions.model_validate(
+    options = _options(
         {
             "method": method,
             "model": model,
@@ -409,12 +501,9 @@ def step(
             "cloud_base_url": base_url,
             "cloud_api_key_env": api_key_env,
             "ollama_url": ollama_url,
-            **(
-                {"cloud_reasoning_effort": effort, "claude_effort": effort}
-                if effort is not None
-                else {}
-            ),
-        }
+        },
+        effort=effort,
+        claude_config_dir=claude_config_dir,
     )
     bundles = _bundles(folders or [])
     if not bundles:
@@ -429,6 +518,15 @@ def step(
                 f"{escape(options.model)}, left alone (--force reads it again)"
             )
         bundles = [bundle for bundle in bundles if bundle not in done]
+        for bundle in bundles:
+            stopped = stopped_run(bundle / STEP_DIRNAME, options)
+            if stopped is not None:
+                console.print(
+                    f"{escape(bundle.name)}: continues run {stopped.run_id}, "
+                    f"{len(stopped.figures)} figure(s) of it already read"
+                )
+    if bundles:
+        _check_login(options, console)
     runs = run_on_bundles(
         [(bundle, find_source_pdf(bundle, pdf_dir)) for bundle in bundles],
         options,
@@ -439,6 +537,7 @@ def step(
         workers=workers,
     )
     console.print(runs_table(runs))
+    _exit_on_limit(runs, console)
 
 
 def _needs_reading(bundle: Path, options: FigureDataOptions) -> bool:
@@ -463,7 +562,9 @@ def run_in_processes(
 ) -> list[StepRun]:
     """The step on each (bundle, PDF), *workers* bundles at a time, each in
     a process of its own: pdfium, which renders the crops, is not
-    thread-safe. A bundle the step fails on is reported and left as it was."""
+    thread-safe. A bundle the step fails on is reported and left as it was.
+    Once a usage limit stops a bundle, no bundle that has not started is
+    started."""
     runs: list[StepRun] = []
     settings = options.model_dump_json()
     with ProcessPoolExecutor(
@@ -482,14 +583,21 @@ def run_in_processes(
         }
         for future in as_completed(futures):
             bundle = futures[future]
+            if future.cancelled():
+                continue
             try:
-                runs.append(future.result())
+                run = future.result()
             except Exception as exc:
                 _log.exception("figure-to-data failed on %s", bundle)
                 console.print(
                     f"[red]figure-to-data failed[/red] on {escape(bundle.name)}: "
                     f"{escape(type(exc).__name__)}: {escape(str(exc)[:200])}"
                 )
+                continue
+            runs.append(run)
+            if run.stopped is not None:
+                for waiting in futures:
+                    waiting.cancel()
     return runs
 
 
@@ -506,8 +614,9 @@ def _one_bundle(
         bundle_dir / STEP_DIRNAME,
         options,
         on_result=outcome_printer(console, bundle_dir.name),
+        resume=not force,
     )
-    if embed:
+    if embed and run.stopped is None:
         run.embedded = embed_step(bundle_dir, options, pdf_path=pdf_path)
     return run
 
@@ -540,10 +649,13 @@ def run_on_bundles(
                 options,
                 reader=reader,
                 on_result=outcome_printer(console, bundle.name),
+                resume=not force,
             )
+            runs.append(run)
+            if run.stopped is not None:
+                break
             if embed:
                 run.embedded = embed_step(bundle, options, pdf_path=pdf)
-            runs.append(run)
         if unload_after and isinstance(reader, OllamaReader):
             reader.unload()
     finally:
@@ -692,7 +804,7 @@ def runs_table(runs: list[StepRun]) -> Table:
         counts = run.counts()
         costs = [f.cost_usd for f in run.figures if f.cost_usd is not None]
         table.add_row(
-            run.bundle,
+            run.bundle + (" (stopped: usage limit)" if run.stopped else ""),
             f"{run.method} ({run.model})",
             str(len(run.figures)),
             str(counts.get("read", 0)),

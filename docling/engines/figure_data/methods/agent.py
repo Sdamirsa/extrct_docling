@@ -13,7 +13,10 @@ read in one figure never sits in the context of the next.
 
 Built and measured with Claude Sonnet. With ``backend="ollama"`` the same
 session runs on a local model through Ollama's Anthropic-compatible
-endpoint.
+endpoint. With ``claude_config_dir`` the sessions run on that Claude Code
+login instead of this process's; the reader checks once that it is logged
+in, and stops the run (:class:`UsageLimitReached`) when its usage limit is
+hit.
 """
 
 from __future__ import annotations
@@ -27,10 +30,12 @@ from typing import Any
 
 from PIL import Image
 
+from docling.engines.figure_data.methods import UsageLimitReached
 from docling.engines.figure_data.methods.claude_cli import (
     ClaudeCliError,
     CliRun,
     Runner,
+    check_login,
     image_block,
     run_claude,
     text_block,
@@ -45,6 +50,7 @@ from docling.engines.figure_data.reading import CONVENTIONS, chart_from_reading
 from docling.engines.figure_data.schema import (
     CallTiming,
     ChartData,
+    ClaudeAccount,
     FigureDataOptions,
     FigureDataResult,
 )
@@ -70,6 +76,7 @@ Work in this order
 
 class AgentReader:
     method = "agent"
+    account: ClaudeAccount | None = None
 
     def __init__(
         self, options: FigureDataOptions, *, runner: Runner = subprocess.run
@@ -81,6 +88,10 @@ class AgentReader:
             )
         self.options = options
         self._runner = runner
+        login = options.claude_login
+        if login is not None:
+            # Before any figure: a folder without a login would fail each one.
+            self.account = check_login(options.claude_command, login, runner=runner)
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -97,7 +108,9 @@ class AgentReader:
     def read(self, prepared: PreparedFigure, figure_dir: Path) -> FigureDataResult:
         options = self.options
         started = time.perf_counter()
-        (figure_dir / AGENT_STATE_FILENAME).unlink(missing_ok=True)
+        state_path = figure_dir / AGENT_STATE_FILENAME
+        earlier = state_path.read_bytes() if state_path.is_file() else None
+        state_path.unlink(missing_ok=True)
         with Image.open(figure_dir / prepared.image) as image:
             content = [
                 image_block(image, options.cloud_max_side_px),
@@ -129,10 +142,17 @@ class AgentReader:
                 effort=options.claude_effort,
                 max_cost_usd=options.max_cost_usd_per_figure,
                 ollama_url=options.ollama_url if options.backend == "ollama" else None,
+                config_dir=options.claude_login,
                 runner=self._runner,
             )
         except ClaudeCliError as exc:
             issues.append(f"agent session failed: {exc}")
+        if run.limit is not None:
+            # Not this figure's failure: its folder stays as it was.
+            state_path.unlink(missing_ok=True)
+            if earlier is not None:
+                state_path.write_bytes(earlier)
+            raise UsageLimitReached(run.limit)
         if run.error is not None:
             issues.append(f"agent session: {run.error}")
         (figure_dir / TRACE_FILENAME).write_text(

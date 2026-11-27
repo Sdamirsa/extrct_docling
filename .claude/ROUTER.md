@@ -19,6 +19,7 @@ The user's intent dictates which artifact handles a request. Consult this first.
 |---|---|---|
 | "update memory", "update memory and log", "log this session", "wrap up" | `/project-memory` (user-typed only) | Ask the user to type it; CHECK, POLISH, PUBLISH, EVOLVE, ROUTE |
 | "tag a release", "cut a release", "make a release version", "tag this version" | `skills/release-tag` | `extrct_docling-v<docling version>-r<n>` tag + sensitive-content scan before push |
+| "write the release notes", "what did this release face / solve / leave open", "freeze the template", "rebuild the pipeline site", "convert the release set", "check the release" | `skills/release-pipeline` | Called by release-tag (step 3, gates, after the tag): `scripts/pipeline/{notes,freeze,release_check}.py`, README row + diagram, `website/`, `data/test/release-set/conversions/<v>/` |
 
 <!-- managed:pack-pr-flow -->
 <!-- /managed:pack-pr-flow -->

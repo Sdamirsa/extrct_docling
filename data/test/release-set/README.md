@@ -45,6 +45,7 @@ release-set/
   conversions/<version>/        what `amir-batch -o` wrote for that release
     _converted/                 the PDF made from the Word file
     <id>/                       one bundle per input (<id> = file stem)
+    pipeline_extrct_docling-<version>.html   the folder's pipeline page
 ```
 
 ## Convert a release
@@ -77,6 +78,17 @@ error) and prints pages, status, minutes, the `check.json` result and the MB
 git tracks and ignores per bundle. Exit 1 if a bundle fails those checks;
 `check.json` issues are printed for reading, not counted as failures.
 
+`amir-batch` also writes the folder's pipeline page,
+`conversions/<version>/pipeline_extrct_docling-<version>.html` (the
+release's pipeline with per-step bundle counts, settings against the
+release's defaults, checks; [RUN.md § The pipeline page of an output
+folder](../../../RUN.md#the-pipeline-page-of-an-output-folder)), at the
+end of every run, also when the bundles were skipped as finished. It is
+tracked with the bundles. r9's code writes no such page: the page of
+`conversions/2.131.0-r9/` is written by the code after r9
+(`write_set_page`), which reads the bundles and changes none of them; the
+page's header says which code drew it.
+
 - The Python environment is the checkout's own (`uv run --no-sync`); it
   must hold the release's dependencies (`uv.lock` at the tag). `run.json` →
   `environment` records the versions used.
@@ -94,7 +106,8 @@ git tracks and ignores per bundle. Exit 1 if a bundle fails those checks;
 Tracked per bundle: `run.json`, `check.json`, `structure.json`,
 `provenance.html`, `methods.md`, `<id>.md`, `<id>.html`, `chunks.jsonl`,
 `figures.jsonl`, `tables.jsonl`, `nodes.jsonl`, the picture and table crops
-(`images/picture_*.png`, `images/table_*.png`), and `_converted/`.
+(`images/picture_*.png`, `images/table_*.png`); per release folder
+`_converted/` and the pipeline page.
 
 Ignored (`data/.gitignore`) and rebuilt by converting again from the tag and
 the inputs: page renders (`images/page_*.png`), `preview.html`,

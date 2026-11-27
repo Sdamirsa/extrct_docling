@@ -1,4 +1,4 @@
-<!-- last-reviewed: 2026-11-19 -->
+<!-- last-reviewed: 2026-11-27 -->
 # The figure-to-data step: design, as built
 
 Status: **built** on 2026-11-18 (step version 3), run through `amir-batch`
@@ -160,7 +160,12 @@ Backends (`--figure-data-backend`):
   again. The local `trace.json` keeps the reply, the endpoint's usage
   block and which of the two fields the endpoint accepted.
 - `claude-cli` (agent, the default): the Claude Code CLI without a
-  terminal, on its own login.
+  terminal, on its own login, or on another Claude Code login's
+  configuration folder: `claude_config_dir` (TOML) / `--claude-config-dir`
+  (`amir-figdata step`, `read`; `amir-batch` takes the key from its
+  `--figure-data-config` file), e.g. `~/.claude-gg`, made once with
+  `CLAUDE_CONFIG_DIR=~/.claude-gg claude` and `/login` (since 2026-11-27,
+  after r9; section 5).
 
 The cloud method is an API call by decision of the maintainer
 (2026-11-18): a first version sent the single call through the Claude
@@ -222,6 +227,28 @@ the local engine's prompt states.
 - **On Ollama.** `--figure-data-backend ollama` points the same session at
   Ollama's Anthropic-compatible endpoint. A reading by a local model
   starts at the local confidence (0.5), not the cloud one.
+- **On another login** (`claude_config_dir`, `methods/claude_cli.py` →
+  `session_env`, `check_login`). The session gets `CLAUDE_CONFIG_DIR=<folder>`
+  and loses every other credential of the shell (`ANTHROPIC_API_KEY`,
+  `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, the Bedrock / Vertex /
+  Foundry switches, `ANTHROPIC_PROFILE`, `ANTHROPIC_BASE_URL`): in `claude -p`
+  a key always wins over a subscription login
+  (code.claude.com/docs/en/authentication.md#authentication-precedence). It
+  also loses the variables a Claude Code session that started the step
+  passes to its children (`CLAUDECODE`, `CLAUDE_PID`, `CLAUDE_EFFORT`, every
+  `CLAUDE_CODE_*`), so it neither takes itself for that session's child nor
+  reaches its messaging socket. Before the first figure, `claude auth
+  status` runs on the folder; no login there stops the step (exit 1).
+  `amir-batch --figure-data-config` passes the key through (it has no
+  option of that name; until 2026-11-27 it dropped the key silently, so
+  the batch read on the shell's own login) and runs the same check before
+  it converts anything. The folder must exist, and only the `claude-cli`
+  backend takes it. A run records
+  the login by the folder's name, never its path or the account's email:
+  `runs/<run>.json` and `run.json` → `figure_to_data.accounts[]` (`label`,
+  `auth_method`); the path stays out of the recorded options. Verified
+  2026-11-27: a session with `CLAUDE_CONFIG_DIR=~/.claude-gg` ran on
+  Sonnet 5.5 and its transcript landed only under that folder.
 
 ## 6. The embed
 
@@ -246,6 +273,7 @@ conversion's model wrote:
 | `preview.html`, `preview.embedded.html` | rebuilt from the bundle's files (`visualizer.rebuild_html_preview`): a `data` tag on the figure's box, in its side panel the note, the table and a link to the full reading; a chip in the header counts the figures with data |
 | `run.json` | a `figure_to_data` block: run id, method, model, counts. Absent = the step never ran |
 | `check.json` | `figure_data`: eligible, extracted, no_data, verified, low_confidence |
+| `<output folder>/pipeline_extrct_docling-<version>.html` | outside the bundle: written again after `amir-figdata step` (and at the end of `amir-batch`) in each folder holding a bundle the step read, also after a stop or a failed bundle; its "Figure readings per route" groups `runs/*.json` by method, backend, model, effort and login label (dates, figures and values of each bundle's latest run, cost, stops). `prepare`, `read` and `embed` alone do not write it (RUN.md § "The pipeline page of an output folder") |
 
 The page viewer was left as the conversion wrote it until round 4
 (2026-11-19): a person who opens a bundle opens the viewer first, and saw
@@ -263,8 +291,10 @@ amir-batch <pdfs> --figure-data ollama|cloud|agent
            [--figure-data-model M] [--figure-data-backend B]
            [--figure-data-base-url U] [--figure-data-key-env V]
            [--figure-data-ollama-url U] [--figure-data-when end|each]
+           [--figure-data-config <toml>]   # the same keys as step --config, claude_config_dir too
 
 amir-figdata step <output folder or bundles> --method ...
+           [--claude-config-dir ~/.claude-gg]   # agent: another login
 amir-figdata prepare | read | embed ...      # phase by phase
 ```
 
@@ -298,6 +328,24 @@ amir-figdata prepare | read | embed ...      # phase by phase
   new call starts once a figure took 600 s. `cloud`, `agent`: a session is
   stopped after 600 s or past 2 USD (`max_cost_usd_per_figure`); what an
   agent had recorded is kept.
+- `agent`: a usage limit of the login ("You've hit your session limit ·
+  resets …", also weekly and model limits, or a stream-json `api_retry` on
+  `rate_limit`) stops the run instead of failing every figure after it: the
+  figure being read is not recorded, the run record keeps `stopped` (the
+  message with the reset), a bundle not finished is not embedded, no
+  bundle that had not started is started (with several workers the
+  running ones are not cancelled), and `amir-figdata step` / `read` exit
+  with code 75 (EX_TEMPFAIL). The same command run again after the reset
+  continues the stopped run (`resumed`) and leaves the bundles already
+  read alone. `amir-batch` stops its figure step the same way and exits 75
+  unless a conversion failed (1 wins; then 75, then 3 for check issues).
+- Exit codes of `amir-figdata step`: 1 when the step failed on a bundle
+  (reported; the other bundles go on; until 2026-11-27 it exited 0 with
+  every bundle failed), 75 winning over 1, 2 for no bundle or a refused
+  option. Table: RUN.md § "Exit codes".
+- Reasoning effort: `amir-figdata read` takes each method's default
+  (cloud `medium`, agent `high`) like `step` and `amir-batch`, unless
+  `--effort` says otherwise; up to r9 it asked for `high` on every method.
 
 ## 10. Not done
 
@@ -329,7 +377,8 @@ amir-figdata prepare | read | embed ...      # phase by phase
 
 ## 11. Documents that describe it
 
-`README.md` (config table, what you get), `RUN.md`, `DESIGN.md` (engine),
-`docs/mini-bench/chart-to-data/round-3/` and `round-4/` (results, log, run
-records), the
-usage skill under `docling/.agents/skills/docling/`.
+`README.md` (config table, what you get), `RUN.md` (options, exit codes,
+the output folder's pipeline page), `configs/figure-to-data/README.md`,
+`DESIGN.md` (engine), `docs/mini-bench/chart-to-data/round-3/` and
+`round-4/` (results, log, run records). The usage skill under
+`docling/.agents/skills/docling/` covers Docling itself, not this step.

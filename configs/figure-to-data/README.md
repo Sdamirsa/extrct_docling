@@ -25,14 +25,22 @@ uv run amir-batch data/my-papers -o data/my-papers_out \
 ```
 
 The keys are the options of `amir-figdata step` (`method`, `model`,
-`backend`, `base_url`, `api_key_env`, `ollama_url`, `effort`, `workers`); a
-key that is not one of them is an error. Options given on the command line
+`backend`, `base_url`, `api_key_env`, `ollama_url`, `effort`, `workers`,
+`claude_config_dir`); a key that is not one of them is an error.
+`claude_config_dir` (the agent method on another Claude Code login,
+[RUN.md](../../RUN.md#figure-to-data-the-numbers-behind-the-charts)) has no
+option in `amir-batch`: `--figure-data-config` passes it to the step as it
+is and checks that login before converting anything. Options given on the command line
 win over the file, so `--effort high` reads the dense charts at high effort
 with the cloud config. A bundle that already holds a reading by the same
 method and model is left alone, so a run that stopped can be started again
 without paying twice; one whose last reading had failed figures (an
 endpoint that refused, out of credit) is read again; `--force` reads every
-bundle again.
+bundle again. When the agent's login reaches a usage limit the step stops
+with exit code 75 and the same command after the reset continues it (exit
+codes: [RUN.md](../../RUN.md#exit-codes)). After the step the output
+folder's pipeline page shows the readings
+([RUN.md](../../RUN.md#the-pipeline-page-of-an-output-folder)).
 
 The cloud config names the environment variable that holds the API key
 (`api_key_env`). The key is read from the environment or the repository's

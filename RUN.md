@@ -175,7 +175,7 @@ uv run amir-batch <pdf-or-dir> [<pdf-or-dir> ...] [OPTIONS]
 | `--skip-existing / --no-skip-existing` | **on** | Skip a PDF whose bundle is complete and error-free for the same file (binary hash, else name + size), engine release and options; otherwise reconvert and print why. |
 | `--retries` | `1` | Rerun a PDF that many more times when the engine raises, before marking it `EXCEPTION`. |
 | `--only FILE.pdf` | none | Convert only the PDFs with these file names (repeatable) and leave the other bundles as they are, whatever release wrote them; the whole input is still read, so a supplement keeps its manuscript. |
-| `--check-only` | off | Run the bundle self-check on existing bundles (writes `check.json`, rewrites `provenance.html` and `methods.md`), no conversion. |
+| `--check-only` | off | Run the bundle self-check on existing bundles (writes `check.json`, rewrites `provenance.html` and `methods.md`, and the folder's pipeline page), no conversion. |
 | `--pair-supplements / --no-pair-supplements` | **on** | A PDF named like another of the batch plus `Supplementary` (`supplement`, `supp`, `SI`, `appendix`, an optional number) is recorded as that manuscript's supplement: `run.json` of both gets `related` (role, file name, size, hash, bundle folder), the supplement `document_role: "supplement"`, and every element of its HTML `data-document-role`. |
 | `--supplement SUPP.pdf=MANUSCRIPT.pdf` | none | Pair two PDFs of the batch whose names do not say so (repeatable); recorded with `pairing: "explicit"`. |
 | `--figure-data` | `off` | Adds the figure-to-data step on the finished bundles: `ollama` (a local model, nothing leaves the machine), `cloud` (a cloud model's API endpoint: a short call that lists the charts, then one call per figure) or `agent` (one agent session per figure). See [Figure-to-data](#figure-to-data-the-numbers-behind-the-charts). |
@@ -185,7 +185,7 @@ uv run amir-batch <pdf-or-dir> [<pdf-or-dir> ...] [OPTIONS]
 | `--figure-data-key-env` | `OPENROUTER_API_KEY` | `cloud`: the variable that holds the endpoint's API key, read from the environment, else from `.env`. `recommended-cloud.toml` sets `OPENROUTER_API_KEY_GG`. |
 | `--figure-data-ollama-url` | `http://127.0.0.1:11434` | `ollama`, and `agent` on the `ollama` backend: where Ollama listens. |
 | `--figure-data-when` | `end` | `end`: read the figures once the whole batch is converted (the conversion models are released first, the reading model loads once). `each`: after each PDF. |
-| `--figure-data-config FILE` | none | A step config (`configs/figure-to-data/recommended-cloud.toml`, `recommended-local.toml`): sets `--figure-data` and the `--figure-data-*` options; options given on the command line win, an unknown key is refused. The conversion's options are not in it. |
+| `--figure-data-config FILE` | none | A step config (`configs/figure-to-data/recommended-cloud.toml`, `recommended-local.toml`): sets `--figure-data` and the `--figure-data-*` options, and passes `claude_config_dir` (no option of its own here) to the step as it is; options given on the command line win; a key it does not know or cannot take is refused (exit 2), never dropped. With `claude_config_dir` the login there is checked before the first PDF is converted (exit 1 if no one is logged in). The conversion's options are not in it. |
 | `--figure-data-effort` | the method's own | `cloud` and `agent`: how hard the model is asked to think (`low`, `medium`, `high`); `cloud` medium, `agent` high. |
 | `--figure-data-workers` | `1` | `cloud` and `agent`, with `--figure-data-when end`: bundles read at the same time, each in a process of its own. |
 
@@ -223,7 +223,7 @@ batch summary's `check` column shows them as `charts shown/read/candidates`).
 |---|---|---|---|
 | `ollama` | nowhere | Ollama, a GPU with 16 GB for the default model | nothing may leave the machine; expect about half the charts usable and review them |
 | `cloud` | the endpoint: OpenRouter and the model host it picks | an API key in `.env` (below) | the papers may be sent out and you have an API key: with Sonnet 5.5 all ten bench charts usable and every value returned, in the least time and at the least cost |
-| `agent` | the model's provider (nowhere with `--figure-data-backend ollama`) | Claude Code CLI, logged in | the papers may be sent out and you have Claude Code but no API key: all ten bench charts usable; each reading is checked and corrected in the loop |
+| `agent` | the model's provider (nowhere with `--figure-data-backend ollama`) | Claude Code CLI, logged in (this shell's login, or another's with `--claude-config-dir`, below) | the papers may be sent out and you have Claude Code but no API key: all ten bench charts usable; each reading is checked and corrected in the loop |
 
 Measured on 15 figures: [docs/mini-bench/chart-to-data/round-3](docs/mini-bench/chart-to-data/round-3/README.md).
 On one whole paper, command by command (time, cost, what each leaves in
@@ -260,12 +260,47 @@ cheaper and four and a half times slower than Sonnet 5.5). For another
 endpoint: `--figure-data-base-url <url> --figure-data-key-env <VARIABLE>
 --figure-data-model <its model name>`. An endpoint on this machine (a
 local Ollama's `/v1`) needs no key. The call asks the model to think
-(`reasoning_effort` medium since r6 in `amir-batch` and `amir-figdata
-step`; `amir-figdata read` asks for `high` unless `--effort` says
-otherwise; high costs half as much again and returns the unlabelled values
-of dense charts that medium leaves out) and allows 64,000 output tokens; an
+(`reasoning_effort` medium since r6, in `amir-batch`, `amir-figdata step`
+and `amir-figdata read`, which each take the method's own effort, cloud
+medium and agent high, unless `--effort` says otherwise; up to r9 `read`
+asked for `high`; high costs half as much again and returns the unlabelled
+values of dense charts that medium leaves out) and allows 64,000 output tokens; an
 endpoint that rejects the reply schema or the reasoning setting is asked
 again without it.
+
+**The agent method on another Claude Code login.** `amir-figdata step` and
+`amir-figdata read` take `--claude-config-dir <folder>` (in a step config:
+`claude_config_dir = "<folder>"`; `amir-batch` has no such option and takes
+the key from its `--figure-data-config` file): the configuration folder of another
+Claude Code login, e.g. `~/.claude-gg`, made once with
+`CLAUDE_CONFIG_DIR=~/.claude-gg claude` and `/login` there. The agent's
+sessions then run on that login alone: they get `CLAUDE_CONFIG_DIR`, and no
+API key or token of this shell (`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`,
+`CLAUDE_CODE_OAUTH_TOKEN`, the Bedrock / Vertex / Foundry switches,
+`ANTHROPIC_BASE_URL`) and none of the variables of a Claude Code session
+that started the command reach them (in `claude -p` a key wins over a
+login). Before the first bundle the step runs `claude auth status` on that
+folder and stops if no one is logged in there (exit 1); `amir-batch` does
+the same before it converts anything, so a missing login does not wait for
+hours of conversion. It is for the agent method on its `claude-cli` backend
+only (another method or backend with the key: exit 2).
+
+```bash
+uv run amir-figdata step data/out --method agent --claude-config-dir ~/.claude-gg
+uv run amir-batch data/papers -o data/out --figure-data-config my-agent.toml   # the file sets method = "agent" and claude_config_dir
+```
+
+When the login reaches a usage limit ("You've hit your session limit ·
+resets …"), the step stops with exit code 75 and prints when the limit
+resets; the figure it was reading is not recorded as failed, and the same
+command run again after the reset continues where it stopped. No bundle
+that had not started is started after the stop (with several workers, the
+ones already running are not cancelled). In `amir-batch` the conversions are
+done by then (`--figure-data-when end`) or go on without the step
+(`each`), and the batch exits 75 unless a conversion failed (then 1). A run names
+the login by its folder's name, never the path or the account's email:
+`run.json` → `figure_to_data.accounts[]` (`label` `.claude-gg`, and
+`auth_method`), and `figure-to-data/runs/<run>.json` → `accounts`.
 
 Each paper gets a `figure-to-data/` folder: `prepare.json`, one folder per
 figure (`figure.png`, `figure.txt`, `evidence.json`, then
@@ -274,6 +309,8 @@ the config of every run. A bundle that already had the step with the same
 method and model is skipped, so an interrupted batch continues where it
 stopped. Values under the confidence threshold (0.7) stay out of the
 exports; the figure then carries a pointer to its `figure-to-data.md`.
+After `amir-figdata step` the output folder's pipeline page is written
+again with the readings per route ([below](#the-pipeline-page-of-an-output-folder)).
 Design and reasons: `.claude/reference/figure-data/STANDALONE-STEP.md`.
 
 Defaults are VLM-heavy (`--granite-vision-tables` on, `--picture-description
@@ -283,6 +320,8 @@ PDF parses, add `--picture-description off --no-granite-vision-tables` for a
 fast pass. (Granite-Vision 4.1-4B loads only through the fork's patches to
 Docling's `transformers` engine; history in `.claude/HANDOFF.md` §9.)
 
+## Exit codes
+
 The terminal report (rich table) shows one row per PDF: status, duration,
 page count, figures (with noise count), tables, chunks, errors, the bundle
 self-check summary (`check.json`: HTML item coverage, PDF text-layer recall
@@ -290,12 +329,21 @@ per page, printed text outside every item box, export fidelity, ligature
 splits, degenerate tables, empty chunks, structure sanity) and the per-PDF
 output path. A conversion whose Docling
 status is SUCCESS but where an export step failed shows `SUCCESS*` with the
-failed components in the errs column. Exit code is `1` if any row ends
-`FAILURE`, `PARTIAL_SUCCESS`, `EXCEPTION`, `SUCCESS*`, `MISSING` or
-`INCOMPLETE` (red status), else `3` if only bundle checks found issues
-(yellow check cell; ordinary papers often have a few, e.g. a degenerate
-table), else `0` — so `amir-batch … && next` stops only on real failures.
-`--check-only` follows the same rule.
+failed components in the errs column.
+
+| Code | `amir-batch` (and `--check-only`) | `amir-figdata step` / `read` |
+|---|---|---|
+| `0` | every row SUCCESS or SKIPPED, every check clean | every bundle read, or left alone as already read |
+| `1` | a row ends `FAILURE`, `PARTIAL_SUCCESS`, `EXCEPTION`, `SUCCESS*`, `MISSING` or `INCOMPLETE` (red status); also before any conversion when the login of `claude_config_dir` is not there | `step`: the step failed on a bundle (reported; the other bundles go on); both: the login of `--claude-config-dir` is not there |
+| `2` | nothing to convert, or an option or config key it refuses | no bundle given (`step`), nothing prepared (`read`), or an option or config key it refuses |
+| `3` | only bundle checks found issues (yellow check cell; ordinary papers often have a few, e.g. a degenerate table) | — |
+| `75` | the figure-to-data step stopped at a usage limit of the agent's login; run the same command after the reset | a run stopped at a usage limit; the same command after the reset continues it |
+| `130` | Ctrl-C | — |
+
+When several apply, `amir-batch` gives the first of 1, 75, 3: a failed
+conversion wins over a stopped reading, and check issues alone are 3, so
+`amir-batch … && next` stops only on real failures. `amir-figdata step`
+gives 75 before 1: the rerun after the reset is the next thing to do.
 
 ## What lands in `data/out/<pdf-stem>/`
 
@@ -312,7 +360,8 @@ structure.json         # outline with heading levels; per element: role, section
 run.json               # env, timing, full engine_config/pipeline_options, errors, complete flag (written last),
                        # quality (label counts, warnings), structure_version, document_role, related
 check.json             # bundle self-check: coverage, text-layer recall, fidelity, tables, chunks, issues
-provenance.html        # how the bundle was made: every step in order, with its model, settings, outcome
+provenance.html        # how the bundle was made: every step in order, with its model, settings, outcome;
+                       # a collapsed Configuration section (every setting against its release's default, Reproduce)
 methods.md             # a methods paragraph for a paper + software versions, with this run's numbers
 images/                # page renders + picture/table crops
 preview.html           # bbox viewer — needs images/ alongside it, see below
@@ -321,12 +370,10 @@ figure-to-data/        # only after the figure-to-data step (see above)
 ```
 
 Beside the bundles, the output folder itself holds `_converted/` (the PDFs
-made from Word files or taken out of ZIP archives) and one page
-`pipeline_extrct_docling-<version>.html`: how the folder's bundles were
-made, per converting release, with the checks, any one-time fixes and the
-figure readings; `<version>` is the newest release whose code touched the
-folder, and the page is rewritten by `amir-batch`, `--check-only` and
-`amir-figdata step`.
+made from Word files or taken out of ZIP archives), one page
+`pipeline_extrct_docling-<version>.html` and, when someone wrote it,
+`one-time-fixes.json`: see [The pipeline page of an output
+folder](#the-pipeline-page-of-an-output-folder).
 
 `<stem>.html` is the one-file version of the manuscript for humans *and* agents:
 Docling's HTML export (headings, lists, tables with merged cells, captions,
@@ -414,6 +461,99 @@ share the whole `data/out/<stem>/` folder (or zip it). See
 [docs/hand-off-notes/hand-off-note-for-citation.md](docs/hand-off-notes/hand-off-note-for-citation.md)
 for what to hand to another agent/student and how it's used for citing
 extraction sources.
+
+## The pipeline page of an output folder
+
+Since 2026-11-27 (the code after r9) each output folder holds one page,
+`pipeline_extrct_docling-<version>.html`, drawn from its bundles' own files
+(`run.json`, `check.json`, `figure-to-data/runs/*.json`) and
+`one-time-fixes.json`; it writes nothing into a bundle
+(`docling/engines/pipeline_template/set_page.py`). `<version>` is the newest
+release whose code touched the folder: converted a bundle (`run.json` →
+`engine.version`), wrote its check (`check.json` → `checked_by`; embedding a
+figure reading writes the check again, so a reading counts through it) or
+made a one-time fix. The page shows:
+
+- that release's pipeline as a graph, phase by phase, each step coloured by
+  owner (Docling, patched in this fork, ours) with how many bundles ran it,
+  skipped it or do not record it;
+- the bundles per converting release: code (tag or commit, uncommitted
+  changes), bundles, pages, dates, statuses;
+- the settings across bundles: each setting's values with their bundle
+  counts against the release's default, the ones changed or differing first,
+  the rest folded, hidden defaults (options no flag sets) counted;
+- the one-time fixes as a dated phase of their own;
+- the checks: passed, with issues (per issue code), missing, which release
+  wrote them;
+- the figure readings per route (method, backend, model, effort, the Claude
+  Code login's label, dates, figures and values of each bundle's latest run,
+  cost as the endpoint reported it, stops at a usage limit);
+- what that release's notes leave unsolved, a link to the release on the
+  [pipeline site](https://sdamirsa.github.io/extrct_docling/) and one to
+  each bundle's `provenance.html`.
+
+The same record is in `<script id="extrct-set-provenance">` as JSON.
+
+**When it is written:** at the end of every `amir-batch` run and of
+`--check-only`, and after `amir-figdata step` (however the run ended: also
+after a usage-limit stop or a failed bundle) in each folder that holds a
+bundle it read; so a figure reading made later shows on the page. A folder
+whose bundles `step` all left alone keeps its page. Writing it removes the
+folder's other `pipeline_extrct_docling-*.html` pages (the per-release
+pages and `_postfix-<date>` copies made before 2026-11-27 included): the
+newest carries everything. A page that cannot be written is a warning,
+never the end of a batch. `amir-figdata prepare`, `read` and `embed` do not
+write it; after them, or for any folder:
+
+```bash
+uv run --no-sync python -c "from pathlib import Path; from docling.engines.pipeline_template.set_page import write_set_page; print(write_set_page(Path('data/out')))"
+```
+
+**`one-time-fixes.json`** sits beside the bundles and is written by hand:
+a JSON list, one entry per change made to finished bundles that no release
+made (readings put back after a reconversion, a field fixed in place, a
+check run again by an older release's code). Each entry needs `key`
+(one per fix; the page's anchor `#fix-<key>`), `date`, `title`, `does`, `why` and `engine_version` (the release
+whose code made the change: it counts towards `<version>`); `settings`
+(name → value, shown as given), `outcome` (lines) and `bundles` (folder
+names) are optional; another field makes the page fail with a warning
+(`docling/engines/schemas.py` → `OneTimeFix`). The page lists them oldest
+first.
+
+```json
+[
+  {
+    "key": "2026-11-25-recheck",
+    "date": "2026-11-25",
+    "title": "Check run again with the PDF",
+    "does": "check.json written again by r8's check, now with the PDF.",
+    "why": "the earlier check had only the PDF's file name, so page recall was skipped",
+    "settings": {"checked by": "2.131.0-r8"},
+    "outcome": ["done on both bundles; page recall checked"],
+    "bundles": ["<bundle folder>", "<other bundle folder>"],
+    "engine_version": "2.131.0-r8"
+  }
+]
+```
+
+`data/nirct_validation22_out/one-time-fixes.json` (local, not tracked) holds
+five such fixes.
+
+**Per bundle**, `provenance.html` has the same comparison in a collapsed
+**Configuration** section (`docling/engines/pipeline_template/overlay.py`):
+every setting of the template of the release that converted the bundle,
+with the value `run.json` (or the figure step's run record) holds, that
+release's default and a badge: changed, default, hidden default, not used
+(recorded only while another setting holds), not recorded (an earlier
+release did not write it), or no default known (a release without a
+template: templates are frozen from r9 on). Then the recorded Docling
+options that differ from the template's hidden defaults, each with the
+changed setting that implies it, and a **Reproduce** block: the `git
+checkout` of the release, the `amir-batch` command with the changed flags,
+a `PdfEngine(...)` snippet for an engine argument the command line lacks,
+and what neither reproduces (uncommitted changes, a figure reading on
+another Claude Code login). `--check-only` and the figure-to-data step
+rewrite `provenance.html`, so existing bundles get the section that way.
 
 ## After running
 

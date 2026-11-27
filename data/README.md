@@ -25,8 +25,15 @@ see [RUN.md](../RUN.md).
 | `round-4-showcase/` | the four figure-reading methods run on `showcase/Public-test-manuscript.pdf` (2026-11-19) |
 
 A Word or ZIP input is turned into PDFs under `<set>_out/_converted/`. Each
-`*_out/` folder also holds the `pipeline_extrct_docling-<version>*.html`
-pages of the releases that touched it.
+`*_out/` folder also holds one page, `pipeline_extrct_docling-<version>.html`
+(`<version>`: the newest release whose code touched the folder), and the
+folder's `one-time-fixes.json` when changes were made to its bundles after
+their conversion; writing the page removes the folder's older ones
+([RUN.md § The pipeline page of an output folder](../RUN.md#the-pipeline-page-of-an-output-folder)).
+On 2026-11-27 `nirct_validation22_out/` holds its one page (r8);
+`aca-papers_out/` and `nirct_remaining127_out/` still hold the four pages
+of the earlier scheme (r7, r8 and their `_postfix-<date>` copies with the
+fixes) until a command writes their page.
 
 ## Paths recorded before 2026-11-27
 

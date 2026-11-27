@@ -245,34 +245,24 @@ class PdfEngine:
         self._noise_repeat_threshold = noise_repeat_threshold
         self._picture_description = picture_description
         self._picture_description_engine = picture_description_engine
-        self._engine_config = {
-            "with_page_images": with_page_images,
-            "embed_images": embed_images,
-            "link_images": link_images,
-            "images_scale": images_scale,
-            "save_artifacts": save_artifacts,
-            "chunk_tokenizer": chunk_tokenizer,
-            "chunk_max_tokens": chunk_max_tokens,
-            "granite_vision_tables": granite_vision_tables,
-            "filter_noise_pictures": filter_noise_pictures,
-            "noise_picture_classes": sorted(noise_picture_classes),
-            "noise_repeat_threshold": noise_repeat_threshold,
-            "noise_imaging_veto": {
-                "figure_types": sorted(IMAGING_FIGURE_TYPES),
-                "min_confidence": IMAGING_VETO_CONFIDENCE,
-            }
-            if figure_types
-            else None,
-            "picture_description": picture_description,
-            "picture_description_engine": picture_description_engine
-            if picture_description
-            else None,
-            "picture_area_threshold": picture_area_threshold
-            if picture_description
-            else None,
-            "figure_types": BIOMEDCLIP_REPO if figure_types else None,
-            "converter_supplied": converter is not None,
-        }
+        self._engine_config = build_engine_config(
+            converter_supplied=converter is not None,
+            with_page_images=with_page_images,
+            embed_images=embed_images,
+            link_images=link_images,
+            images_scale=images_scale,
+            save_artifacts=save_artifacts,
+            chunk_tokenizer=chunk_tokenizer,
+            chunk_max_tokens=chunk_max_tokens,
+            granite_vision_tables=granite_vision_tables,
+            filter_noise_pictures=filter_noise_pictures,
+            noise_picture_classes=noise_picture_classes,
+            noise_repeat_threshold=noise_repeat_threshold,
+            picture_description=picture_description,
+            picture_description_engine=picture_description_engine,
+            picture_area_threshold=picture_area_threshold,
+            figure_types=figure_types,
+        )
         self._figure_typer = FigureTyper() if figure_types else None
         engine_provenance()
         if converter is not None:
@@ -280,33 +270,17 @@ class PdfEngine:
             self._pipeline_options: PdfPipelineOptions | None = None
             return
 
-        need_page_images = with_page_images or save_artifacts
-        need_picture_images = embed_images or save_artifacts
-        if need_page_images or need_picture_images:
-            self._pipeline_options = PdfPipelineOptions(
-                generate_page_images=need_page_images,
-                generate_picture_images=need_picture_images,
-                images_scale=images_scale,
-            )
-        else:
-            self._pipeline_options = PdfPipelineOptions()
-
-        if granite_vision_tables:
-            self._pipeline_options.table_structure_options = (
-                GraniteVisionTableStructureOptions()
-            )
-
-        if filter_noise_pictures:
-            self._pipeline_options.do_picture_classification = True
-
-        if picture_description is not None:
-            description_options = build_picture_description_options(
-                picture_description, engine=picture_description_engine
-            )
-            description_options.picture_area_threshold = picture_area_threshold
-            self._pipeline_options.do_picture_description = True
-            self._pipeline_options.picture_description_options = description_options
-
+        self._pipeline_options = build_pipeline_options(
+            with_page_images=with_page_images,
+            embed_images=embed_images,
+            images_scale=images_scale,
+            save_artifacts=save_artifacts,
+            granite_vision_tables=granite_vision_tables,
+            filter_noise_pictures=filter_noise_pictures,
+            picture_description=picture_description,
+            picture_description_engine=picture_description_engine,
+            picture_area_threshold=picture_area_threshold,
+        )
         self._converter = DocumentConverter(
             allowed_formats=[InputFormat.PDF],
             format_options={
@@ -680,6 +654,102 @@ class PdfEngine:
             errors=errors,
             raw=result,
         )
+
+
+def build_engine_config(
+    *,
+    converter_supplied: bool,
+    with_page_images: bool,
+    embed_images: bool,
+    link_images: bool,
+    images_scale: float,
+    save_artifacts: bool,
+    chunk_tokenizer: str,
+    chunk_max_tokens: int,
+    granite_vision_tables: bool,
+    filter_noise_pictures: bool,
+    noise_picture_classes: Collection[str],
+    noise_repeat_threshold: int,
+    picture_description: PictureDescriptionPreset | None,
+    picture_description_engine: PictureDescriptionEngine,
+    picture_area_threshold: float,
+    figure_types: bool,
+) -> dict[str, Any]:
+    """The ``engine_config`` block of ``run.json`` for a :class:`PdfEngine`
+    built with these arguments (*converter_supplied*: ``converter`` given),
+    without ``make_html_preview``, which each conversion adds. Builds
+    nothing, loads no model."""
+    return {
+        "with_page_images": with_page_images,
+        "embed_images": embed_images,
+        "link_images": link_images,
+        "images_scale": images_scale,
+        "save_artifacts": save_artifacts,
+        "chunk_tokenizer": chunk_tokenizer,
+        "chunk_max_tokens": chunk_max_tokens,
+        "granite_vision_tables": granite_vision_tables,
+        "filter_noise_pictures": filter_noise_pictures,
+        "noise_picture_classes": sorted(noise_picture_classes),
+        "noise_repeat_threshold": noise_repeat_threshold,
+        "noise_imaging_veto": {
+            "figure_types": sorted(IMAGING_FIGURE_TYPES),
+            "min_confidence": IMAGING_VETO_CONFIDENCE,
+        }
+        if figure_types
+        else None,
+        "picture_description": picture_description,
+        "picture_description_engine": picture_description_engine
+        if picture_description
+        else None,
+        "picture_area_threshold": picture_area_threshold
+        if picture_description
+        else None,
+        "figure_types": BIOMEDCLIP_REPO if figure_types else None,
+        "converter_supplied": converter_supplied,
+    }
+
+
+def build_pipeline_options(
+    *,
+    with_page_images: bool,
+    embed_images: bool,
+    images_scale: float,
+    save_artifacts: bool,
+    granite_vision_tables: bool,
+    filter_noise_pictures: bool,
+    picture_description: PictureDescriptionPreset | None,
+    picture_description_engine: PictureDescriptionEngine,
+    picture_area_threshold: float,
+) -> PdfPipelineOptions:
+    """Docling's PDF pipeline options of a :class:`PdfEngine` built with these
+    arguments and no ``converter``; ``run.json`` records their
+    ``model_dump(mode="json", serialize_as_any=True)``. Builds no converter,
+    loads no model."""
+    need_page_images = with_page_images or save_artifacts
+    need_picture_images = embed_images or save_artifacts
+    if need_page_images or need_picture_images:
+        options = PdfPipelineOptions(
+            generate_page_images=need_page_images,
+            generate_picture_images=need_picture_images,
+            images_scale=images_scale,
+        )
+    else:
+        options = PdfPipelineOptions()
+
+    if granite_vision_tables:
+        options.table_structure_options = GraniteVisionTableStructureOptions()
+
+    if filter_noise_pictures:
+        options.do_picture_classification = True
+
+    if picture_description is not None:
+        description_options = build_picture_description_options(
+            picture_description, engine=picture_description_engine
+        )
+        description_options.picture_area_threshold = picture_area_threshold
+        options.do_picture_description = True
+        options.picture_description_options = description_options
+    return options
 
 
 @contextlib.contextmanager

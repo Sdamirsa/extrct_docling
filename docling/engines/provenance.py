@@ -14,9 +14,10 @@
 Both read ``run.json``, ``check.json``, ``structure.json`` and
 ``figures.jsonl`` only, never the code that ran: a step whose record a
 bundle lacks (an earlier release did not write it) says "not recorded".
-The fixed prose is package data under ``templates/``: the page
-(``provenance.html``), the step catalogue (``provenance_steps.json``) and
-the methods paragraph (``methods.md``, ``string.Template``), whose optional
+The fixed prose is package data: the steps, phases and owners come from
+the pipeline catalogue (``pipeline_template/catalogue.json``); the page
+(``templates/provenance.html``) and the methods paragraph
+(``templates/methods.md``, ``string.Template``), whose optional
 sentences (``$text_layer``, ``$parser_repair``, ``$ocr``, ``$tables``,
 ``$figures``, ``$descriptions``, ``$structure``, ``$check``,
 ``$figure_data``) are filled here with a sentence or an empty string.
@@ -36,10 +37,9 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, TypeAdapter
-
 from docling.engines.export_check import CHECK_FILENAME
 from docling.engines.figure_data.evidence import FIGURES_FILENAME
+from docling.engines.pipeline_template.template import load_catalogue
 from docling.engines.run_snapshot import (
     ENGINE_VERSION,
     RUN_JSON_FILENAME,
@@ -47,6 +47,7 @@ from docling.engines.run_snapshot import (
 )
 from docling.engines.schemas import (
     BundleProvenance,
+    PipelineStep,
     ProvenanceOwner,
     ProvenancePhase,
     ProvenanceStep,
@@ -83,28 +84,6 @@ _ENGINE_COMPONENTS = {
     ),
     "self_check": ("export_check",),
 }
-_PHASES: dict[ProvenancePhase, tuple[str, str]] = {
-    "read": ("Read the PDF", "Docling's PDF pipeline"),
-    "page": ("Understand the page", "Docling's PDF pipeline"),
-    "figures": ("Figures", "Docling's enrichment models, on the assembled document"),
-    "cleanup": ("Clean-up and structure", "Amir Engine, after Docling's conversion"),
-    "write": ("Write and check", "Amir Engine"),
-    "figure_data": ("Figure to data", "a step of its own, run on the finished bundle"),
-}
-_OWNERS: dict[ProvenanceOwner, str] = {
-    "docling": "Docling",
-    "docling_patched": "Docling, patched in this fork",
-    "amir_engine": "Amir Engine",
-}
-
-
-class _About(BaseModel):
-    phase: ProvenancePhase
-    title: str
-    owner: ProvenanceOwner
-    code: str
-    does: str
-    patch: str | None = None
 
 
 def _template(name: str) -> str:
@@ -112,10 +91,18 @@ def _template(name: str) -> str:
 
 
 @functools.cache
-def _catalogue() -> dict[str, _About]:
-    return TypeAdapter(dict[str, _About]).validate_json(
-        _template("provenance_steps.json")
-    )
+def _catalogue() -> dict[str, PipelineStep]:
+    return {step.key: step for step in load_catalogue().steps}
+
+
+@functools.cache
+def _phases() -> dict[ProvenancePhase, tuple[str, str]]:
+    return {p.key: (p.title, p.subtitle) for p in load_catalogue().phases}
+
+
+@functools.cache
+def _owners() -> dict[ProvenanceOwner, str]:
+    return {key: owner.label for key, owner in load_catalogue().owners.items()}
 
 
 def _at(data: Any, *path: str) -> Any:
@@ -1052,7 +1039,7 @@ def _header(p: BundleProvenance) -> str:
         rows += f'<div><dt>Errors</dt><dd class="bad">{errors}</dd></div>'
     legend = "".join(
         f'<li class="o-{owner}"><span class="sw"></span>{label}</li>'
-        for owner, label in _OWNERS.items()
+        for owner, label in _owners().items()
     )
     title = html.escape(p.file_name or p.bundle)
     return (
@@ -1080,13 +1067,13 @@ def _overview(groups: list[_Group]) -> str:
             f"<span>{n}</span>{html.escape(s.title)}</a>"
             for n, s in steps
         )
-        title = html.escape(_PHASES[phase][0])
+        title = html.escape(_phases()[phase][0])
         phases.append(f'<li><p>{title}</p><div class="pills">{pills}</div></li>')
     return f'<nav class="map" aria-label="All steps"><ol>{"".join(phases)}</ol></nav>'
 
 
 def _card(number: int, s: ProvenanceStep) -> str:
-    owner = _OWNERS[s.owner] + (" · skipped" if s.state == "skipped" else "")
+    owner = _owners()[s.owner] + (" · skipped" if s.state == "skipped" else "")
     about = [f'<p class="does">{html.escape(s.does)}</p>']
     if s.patch:
         patch = html.escape(s.patch)
@@ -1132,7 +1119,7 @@ def _card(number: int, s: ProvenanceStep) -> str:
 
 def _section(index: int, group: _Group) -> str:
     phase, steps = group
-    title, subtitle = (html.escape(text) for text in _PHASES[phase])
+    title, subtitle = (html.escape(text) for text in _phases()[phase])
     cards = "".join(_card(n, s) for n, s in steps)
     return (
         f'<section class="phase" id="phase-{phase}"><h2><span class="badge">{index}'

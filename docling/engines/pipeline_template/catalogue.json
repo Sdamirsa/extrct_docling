@@ -1,0 +1,1286 @@
+{
+  "schema_version": "extrct.pipeline-catalogue/1",
+  "phases": [
+    {"key": "read", "title": "Read the PDF", "subtitle": "Docling's PDF pipeline"},
+    {"key": "page", "title": "Understand the page", "subtitle": "Docling's PDF pipeline"},
+    {"key": "figures", "title": "Figures", "subtitle": "Docling's enrichment models, on the assembled document"},
+    {"key": "cleanup", "title": "Clean-up and structure", "subtitle": "Amir Engine, after Docling's conversion"},
+    {"key": "write", "title": "Write and check", "subtitle": "Amir Engine"},
+    {"key": "figure_data", "title": "Figure to data", "subtitle": "a step of its own, run on the finished bundle"}
+  ],
+  "owners": {
+    "docling": {"label": "Docling", "color": "#2a6bb0"},
+    "docling_patched": {"label": "Docling, patched in this fork", "color": "#b25d0b"},
+    "amir_engine": {"label": "Amir Engine", "color": "#0f7a6e"}
+  },
+  "steps": [
+    {
+      "key": "parse_pages",
+      "phase": "read",
+      "title": "Parse pages",
+      "owner": "docling",
+      "code": "docling/backend/docling_parse_backend.py",
+      "does": "Reads every character of the PDF with its font and position, and renders each page as an image."
+    },
+    {
+      "key": "text_layer",
+      "phase": "read",
+      "title": "Read the text through its fonts",
+      "owner": "docling_patched",
+      "code": "docling/utils/text_layer.py",
+      "does": "Checks how each font maps its codes to letters: a font that stores glyph numbers is decoded, and a page whose text cannot be read is handed to OCR.",
+      "patch": "added by the fork (r6) for fonts embedded without a Unicode map",
+      "since": "2.131.0-r6"
+    },
+    {
+      "key": "parser_repair",
+      "phase": "read",
+      "title": "Repair the parser's text",
+      "owner": "docling_patched",
+      "code": "docling/utils/parser_repair.py",
+      "does": "Finds words the parser ran together in tightly justified text and puts a space where their glyphs stand apart; letters never change. (On docling-parse 7.20, r8 also replaced letters read as look-alikes by a second reader's, pdfium.)",
+      "patch": "added by the fork (r8; by the gaps between glyphs since r9), until docling-parse separates these words itself",
+      "since": "2.131.0-r8",
+      "runs_when": [{"knob": "repair_parser_text", "op": "eq", "value": true}]
+    },
+    {
+      "key": "ocr",
+      "phase": "read",
+      "title": "OCR",
+      "owner": "docling_patched",
+      "code": "docling/models/base_ocr_model.py",
+      "does": "Recognises text in the page image where the PDF holds none: bitmap regions, and whole pages whose text cannot be read.",
+      "patch": "a page whose text layer is unreadable is read whole",
+      "runs_when": [{"knob": "do_ocr", "op": "eq", "value": true}]
+    },
+    {
+      "key": "docling_unrecorded",
+      "phase": "read",
+      "title": "Docling conversion",
+      "owner": "docling",
+      "code": "docling/document_converter.py",
+      "does": "Docling converted the PDF with a converter handed to the engine.",
+      "since": "2.131.0-r1",
+      "runs_when": [{"knob": "converter", "op": "ne", "value": null}, {"knob": "compare", "op": "eq", "value": true}],
+      "default_state": "optional"
+    },
+    {
+      "key": "layout",
+      "phase": "page",
+      "title": "Layout detection",
+      "owner": "docling",
+      "code": "docling/models/stages/layout/layout_model.py",
+      "does": "An object-detection model marks the regions of each page: paragraphs, headings, tables, figures, captions, page headers and footers.",
+      "models": [{"role": "layout model", "record_path": "pipeline_options.layout_options.model_spec"}]
+    },
+    {
+      "key": "layout_cleanup",
+      "phase": "page",
+      "title": "Layout clean-up",
+      "owner": "docling_patched",
+      "code": "docling/utils/layout_postprocessor.py",
+      "does": "Resolves overlapping regions, gives each the parser's text inside it and drops empty ones.",
+      "patch": "a diagonal watermark is kept out of the text"
+    },
+    {
+      "key": "table_structure",
+      "phase": "page",
+      "title": "Table structure",
+      "owner": "docling_patched",
+      "code": "docling/models/stages/table_structure/",
+      "does": "Rebuilds the rows, columns and cells of each table region.",
+      "models": [
+        {"role": "TableFormer: a table whose box holds PDF text, or every table without Granite-Vision tables", "name": "TableFormer", "repo_id": "docling-project/docling-models", "revision": "v2.3.0"},
+        {"role": "Granite-Vision: a table of contents, an image-only table, a page read by OCR", "name": "Granite-Vision-4.1-4B", "repo_id": "ibm-granite/granite-vision-4.1-4b", "revision": "dd48e97503de471803850df70843cf9eb5da8712"}
+      ],
+      "runs_when": [{"knob": "do_table_structure", "op": "eq", "value": true}]
+    },
+    {
+      "key": "assemble",
+      "phase": "page",
+      "title": "Assemble the document",
+      "owner": "docling_patched",
+      "code": "docling/models/stages/reading_order/readingorder_model.py",
+      "does": "Puts the regions in reading order, joins paragraphs that run on across pages, and builds the document tree.",
+      "patch": "a paragraph continued on a page of another size keeps its position"
+    },
+    {
+      "key": "picture_classifier",
+      "phase": "figures",
+      "title": "Picture classifier",
+      "owner": "docling",
+      "code": "docling/models/stages/picture_classifier/",
+      "does": "An image classifier sorts each picture into a kind: chart, photograph, logo, diagram and others.",
+      "models": [{"role": "picture classifier", "record_path": "pipeline_options.picture_classification_options.model_spec"}],
+      "runs_when": [{"knob": "do_picture_classification", "op": "eq", "value": true}]
+    },
+    {
+      "key": "picture_description",
+      "phase": "figures",
+      "title": "Picture description",
+      "owner": "docling",
+      "code": "docling/models/stages/picture_description/",
+      "does": "A vision-language model writes a short description of each picture.",
+      "models": [{"role": "description model", "record_path": "pipeline_options.picture_description_options.model_spec"}],
+      "runs_when": [{"knob": "picture_description", "op": "ne", "value": "off"}]
+    },
+    {
+      "key": "enrichment",
+      "phase": "figures",
+      "title": "Code, formula and chart enrichment",
+      "owner": "docling",
+      "code": "docling/models/stages/code_formula/, chart_extraction/",
+      "does": "Optional models that turn code and formulas into text and read the data of charts.",
+      "models": [
+        {"role": "code and formula model", "record_path": "pipeline_options.code_formula_options.model_spec"},
+        {"role": "chart model", "record_path": "pipeline_options.chart_extraction_options.model_spec"}
+      ],
+      "runs_when": [
+        {"knob": "do_code_enrichment", "op": "eq", "value": true},
+        {"knob": "do_formula_enrichment", "op": "eq", "value": true},
+        {"knob": "do_chart_extraction", "op": "eq", "value": true}
+      ],
+      "default_state": "skipped"
+    },
+    {
+      "key": "text_repairs",
+      "phase": "cleanup",
+      "title": "Text repairs",
+      "owner": "amir_engine",
+      "code": "docling/engines/text_repair.py",
+      "does": "Removes end-of-text tokens a vision model left in descriptions, rejoins words split at a ligature (fi, fl) where the PDF prints them whole, and keeps the PDF's own text with tables whose cells miss printed words.",
+      "since": "2.131.0-r1"
+    },
+    {
+      "key": "structure",
+      "phase": "cleanup",
+      "title": "Structure pass",
+      "owner": "amir_engine",
+      "code": "docling/engines/structure.py",
+      "does": "Settles what each element is: running page headers and footers, captions tied to their table or figure, the title, heading levels.",
+      "since": "2.131.0-r4"
+    },
+    {
+      "key": "quality",
+      "phase": "cleanup",
+      "title": "Quality report",
+      "owner": "amir_engine",
+      "code": "docling/engines/structure.py",
+      "does": "Counts what came out on each page and raises warnings with stable codes, such as no headings or pages without text.",
+      "since": "2.131.0-r4"
+    },
+    {
+      "key": "figure_types",
+      "phase": "cleanup",
+      "title": "Figure typing",
+      "owner": "amir_engine",
+      "code": "docling/engines/figure_typing.py",
+      "does": "Types each figure zero-shot with a biomedical image-text model (BiomedCLIP): CT, ECG, Kaplan-Meier curve, bar chart and others.",
+      "since": "2.131.0-r1",
+      "models": [{"role": "figure typer", "name": "BiomedCLIP", "record_path": "engine_config.figure_types"}],
+      "runs_when": [{"knob": "figure_types", "op": "eq", "value": true}]
+    },
+    {
+      "key": "noise_filter",
+      "phase": "cleanup",
+      "title": "Picture noise filter",
+      "owner": "amir_engine",
+      "code": "docling/engines/picture_filter.py",
+      "does": "Marks logos, badges and pictures repeated on many pages as noise: kept in the HTML, left out of the markdown.",
+      "since": "2.131.0-r1",
+      "runs_when": [{"knob": "filter_noise_pictures", "op": "eq", "value": true}]
+    },
+    {
+      "key": "exports",
+      "phase": "write",
+      "title": "Write the bundle",
+      "owner": "amir_engine",
+      "code": "docling/engines/pdf_engine.py",
+      "does": "Writes the document as Docling JSON, per-element and chunked JSONL, tables and figures as JSONL, markdown, a standalone HTML page and a page viewer.",
+      "since": "2.131.0-r1",
+      "models": [{"role": "chunk tokenizer", "record_path": "engine_config.chunk_tokenizer"}]
+    },
+    {
+      "key": "self_check",
+      "phase": "write",
+      "title": "Self-check",
+      "owner": "amir_engine",
+      "code": "docling/engines/export_check.py",
+      "does": "Checks the bundle against the PDF and itself: every item once in the HTML, each page's words in the output, the exports faithful to document.json, table grids, chunks.",
+      "since": "2.131.0-r3",
+      "runs_when": [{"knob": "save_artifacts", "op": "eq", "value": true}]
+    },
+    {
+      "key": "figure_to_data",
+      "phase": "figure_data",
+      "title": "Figure to data",
+      "owner": "amir_engine",
+      "code": "docling/engines/figure_data/",
+      "does": "A model reads the values plotted in chart figures; values under a confidence threshold are kept out of the markdown.",
+      "since": "2.131.0-r4",
+      "models": [
+        {"role": "reader, method ollama", "record_path": "figure_data.ollama.model"},
+        {"role": "reader, method cloud", "record_path": "figure_data.cloud.model"},
+        {"role": "reader, method agent", "record_path": "figure_data.agent.model"}
+      ],
+      "runs_when": [{"knob": "figure_data", "op": "ne", "value": "off"}],
+      "default_state": "optional"
+    }
+  ],
+  "knobs": [
+    {
+      "id": "converter",
+      "title": "A converter of the caller's",
+      "does": "A DocumentConverter built by the caller replaces the engine's own: Docling's options are then not recorded and the image flags are ignored. The full-page VLM side of --compare is one.",
+      "step": "docling_unrecorded",
+      "code": "docling/engines/pdf_engine.py:PdfEngine.__init__",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "converter",
+      "record_path": "engine_config.converter_supplied",
+      "implies": ["pipeline_options"]
+    },
+    {
+      "id": "with_page_images",
+      "title": "Keep page images",
+      "does": "Keeps the rendered pages for the page viewer when the bundle files are not written; with save_artifacts on the pages are rendered anyway.",
+      "step": "parse_pages",
+      "code": "docling/engines/pdf_engine.py:build_pipeline_options",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "with_page_images",
+      "record_path": "engine_config.with_page_images",
+      "implies": ["pipeline_options.generate_page_images", "pipeline_options.images_scale"]
+    },
+    {
+      "id": "embed_images",
+      "title": "Standalone files",
+      "does": "Writes <stem>.embedded.md, <stem>.html and preview.embedded.html with the images inlined, files that need no images/ folder.",
+      "step": "exports",
+      "code": "docling/engines/pdf_engine.py:PdfEngine.__init__",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "embed_images",
+      "record_path": "engine_config.embed_images",
+      "implies": ["pipeline_options.generate_picture_images", "pipeline_options.images_scale"]
+    },
+    {
+      "id": "link_images",
+      "title": "Figures linked in the markdown",
+      "does": "<stem>.md links each figure's crop under images/ where Docling leaves a placeholder.",
+      "step": "exports",
+      "code": "docling/engines/pdf_engine.py:PdfEngine.__init__",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "link_images",
+      "record_path": "engine_config.link_images"
+    },
+    {
+      "id": "images_scale",
+      "title": "Image scale",
+      "does": "Scale of the page renders and of the figure and table crops (1 = 72 dpi).",
+      "step": "parse_pages",
+      "code": "docling/engines/pdf_engine.py:build_pipeline_options",
+      "since": "2.131.0-r1",
+      "exposure": "cli",
+      "cli": {"flag": "--images-scale"},
+      "engine_kwarg": "images_scale",
+      "record_path": "engine_config.images_scale",
+      "implies": ["pipeline_options.images_scale"]
+    },
+    {
+      "id": "save_artifacts",
+      "title": "Write the bundle files",
+      "does": "Writes document.json, the JSONL files, structure.json, run.json, check.json, provenance.html, methods.md and the images; has pages and pictures rendered for them.",
+      "step": "exports",
+      "code": "docling/engines/pdf_engine.py:PdfEngine.__init__",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "save_artifacts",
+      "record_path": "engine_config.save_artifacts",
+      "implies": ["pipeline_options.generate_page_images", "pipeline_options.generate_picture_images", "pipeline_options.images_scale"]
+    },
+    {
+      "id": "chunk_tokenizer",
+      "title": "Chunk tokenizer",
+      "does": "Hugging Face tokenizer Docling's HybridChunker counts the tokens of chunks.jsonl with.",
+      "step": "exports",
+      "code": "docling/engines/chunker.py:DEFAULT_TOKENIZER",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "chunk_tokenizer",
+      "record_path": "engine_config.chunk_tokenizer"
+    },
+    {
+      "id": "chunk_max_tokens",
+      "title": "Chunk size",
+      "does": "Most tokens in one chunk of chunks.jsonl (512: the MiniLM tokenizer's model_max_length).",
+      "step": "exports",
+      "code": "docling/engines/chunker.py:DEFAULT_MAX_TOKENS",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "chunk_max_tokens",
+      "record_path": "engine_config.chunk_max_tokens"
+    },
+    {
+      "id": "granite_vision_tables",
+      "title": "Granite-Vision tables",
+      "does": "Each table goes to the model that has its text: TableFormer when the PDF holds it, Granite-Vision 4.1-4B for a table of contents, an image-only table or a page read by OCR, each the other's fallback. Off: TableFormer for every table.",
+      "step": "table_structure",
+      "code": "docling/engines/pdf_engine.py:build_pipeline_options",
+      "since": "2.131.0-r1",
+      "exposure": "cli",
+      "cli": {"flag": "--granite-vision-tables", "off_flag": "--no-granite-vision-tables"},
+      "engine_kwarg": "granite_vision_tables",
+      "record_path": "engine_config.granite_vision_tables",
+      "implies": ["pipeline_options.table_structure_options"]
+    },
+    {
+      "id": "filter_noise_pictures",
+      "title": "Picture noise filter",
+      "does": "Marks logos, badges and pictures repeated on many pages as noise (kept in the HTML, left out of the markdown) and turns Docling's picture classifier on for it.",
+      "step": "noise_filter",
+      "code": "docling/engines/pdf_engine.py:PdfEngine.__init__",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "filter_noise_pictures",
+      "record_path": "engine_config.filter_noise_pictures",
+      "implies": ["pipeline_options.do_picture_classification"]
+    },
+    {
+      "id": "noise_picture_classes",
+      "title": "Noise labels",
+      "does": "Labels of Docling's picture classifier that make a picture noise.",
+      "step": "noise_filter",
+      "code": "docling/engines/picture_filter.py:DEFAULT_NOISE_CLASSES",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "noise_picture_classes",
+      "record_path": "engine_config.noise_picture_classes"
+    },
+    {
+      "id": "noise_repeat_threshold",
+      "title": "Repeated on this many pages",
+      "does": "A picture whose box repeats on this many pages is noise; a short line repeated in the top or bottom margin on as many pages is a running header or footer.",
+      "step": "noise_filter",
+      "code": "docling/engines/picture_filter.py:DEFAULT_REPEAT_THRESHOLD",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "noise_repeat_threshold",
+      "record_path": "engine_config.noise_repeat_threshold"
+    },
+    {
+      "id": "picture_description",
+      "title": "Figure descriptions",
+      "does": "The vision-language model that writes a short description of each picture; 'off' (recorded as null) writes none.",
+      "step": "picture_description",
+      "code": "docling/engines/vlm_specs.py:build_picture_description_options",
+      "since": "2.131.0-r1",
+      "exposure": "cli",
+      "cli": {"flag": "--picture-description"},
+      "engine_kwarg": "picture_description",
+      "record_path": "engine_config.picture_description",
+      "implies": ["pipeline_options.do_picture_description", "pipeline_options.picture_description_options", "engine_config.picture_description_engine", "engine_config.picture_area_threshold"]
+    },
+    {
+      "id": "picture_description_engine",
+      "title": "Description runtime",
+      "does": "Where the description model runs: default (vLLM when it is installed, else transformers), vllm or transformers.",
+      "step": "picture_description",
+      "code": "docling/engines/vlm_specs.py:_engine_options",
+      "since": "2.131.0-r1",
+      "exposure": "engine_kwarg",
+      "engine_kwarg": "picture_description_engine",
+      "record_path": "engine_config.picture_description_engine",
+      "recorded_when": [{"knob": "picture_description", "op": "ne", "value": "off"}],
+      "implies": ["pipeline_options.picture_description_options.engine_options"]
+    },
+    {
+      "id": "picture_area_threshold",
+      "title": "Smallest described picture",
+      "does": "Smallest picture, as a share of the page area, that gets a description (Docling's 0.05 left real charts at 4-5 % of the page and an ECG at 3.9 % without one).",
+      "step": "picture_description",
+      "code": "docling/engines/pdf_engine.py:build_pipeline_options",
+      "since": "2.131.0-r3",
+      "exposure": "cli",
+      "cli": {"flag": "--picture-area-threshold"},
+      "engine_kwarg": "picture_area_threshold",
+      "record_path": "engine_config.picture_area_threshold",
+      "recorded_when": [{"knob": "picture_description", "op": "ne", "value": "off"}],
+      "implies": ["pipeline_options.picture_description_options.picture_area_threshold"]
+    },
+    {
+      "id": "figure_types",
+      "title": "Figure typing",
+      "does": "Types every picture zero-shot with BiomedCLIP (ct, ecg, kaplan_meier, bar_chart, ...); a confident medical-image type also keeps a picture out of the noise. Recorded as the model's repo id, or null.",
+      "step": "figure_types",
+      "code": "docling/engines/figure_typing.py:BIOMEDCLIP_REPO",
+      "since": "2.131.0-r1",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-types", "off_flag": "--no-figure-types"},
+      "engine_kwarg": "figure_types",
+      "record_path": "engine_config.figure_types",
+      "implies": ["engine_config.noise_imaging_veto"]
+    },
+    {
+      "id": "output_dir",
+      "title": "Output folder",
+      "does": "Root of the bundles: one folder per PDF, named after its file.",
+      "code": "docling/engines/cli.py:main",
+      "since": "2.131.0-r1",
+      "exposure": "cli",
+      "cli": {"flag": "--output-dir"}
+    },
+    {
+      "id": "compare",
+      "title": "Full-page VLM comparison",
+      "does": "Converts each PDF twice, with the standard pipeline and with a full-page VLM (--vlm-preset), into standard/ and full_page_vlm/ of its folder.",
+      "step": "docling_unrecorded",
+      "code": "docling/engines/compare_pipelines.py:run_comparison",
+      "since": "2.131.0-r1",
+      "exposure": "cli",
+      "cli": {"flag": "--compare", "off_flag": "--no-compare"}
+    },
+    {
+      "id": "preview",
+      "title": "Page viewer",
+      "does": "Writes preview.html and preview.embedded.html, the clickable viewer of the boxes on each page.",
+      "step": "exports",
+      "code": "docling/engines/visualizer.py:render_html_preview",
+      "since": "2.131.0-r1",
+      "exposure": "cli",
+      "cli": {"flag": "--preview", "off_flag": "--no-preview"},
+      "record_path": "engine_config.make_html_preview"
+    },
+    {
+      "id": "vlm_preset",
+      "title": "Full-page VLM preset",
+      "does": "Docling VLM preset of the comparison's second conversion; granite_docling answers in DocTags, which give a document to compare.",
+      "step": "docling_unrecorded",
+      "code": "docling/engines/compare_pipelines.py:build_full_page_vlm_engine",
+      "since": "2.131.0-r1",
+      "exposure": "cli",
+      "cli": {"flag": "--vlm-preset"}
+    },
+    {
+      "id": "figure_data",
+      "title": "Figure to data",
+      "does": "Reads the numbers behind chart figures as a step on the finished bundles: ollama (a local model), cloud (an API endpoint) or agent (Claude Code); off by default.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/step.py:run_step",
+      "since": "2.131.0-r4",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data"},
+      "config_key": "method",
+      "option_field": "method",
+      "record_path": "figure_to_data.method",
+      "recorded_when": [{"knob": "figure_data", "op": "ne", "value": "off"}]
+    },
+    {
+      "id": "figure_data_model",
+      "title": "Reading model",
+      "does": "Model of the figure-to-data step; none given: the method's own.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/schema.py:DEFAULT_MODELS",
+      "since": "2.131.0-r4",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-model"},
+      "config_key": "model",
+      "option_field": "model",
+      "record_path": "figure_to_data.model",
+      "recorded_when": [{"knob": "figure_data", "op": "ne", "value": "off"}]
+    },
+    {
+      "id": "figure_data_backend",
+      "title": "Reading backend",
+      "does": "Where the reading model runs: ollama, openai-compatible (an API endpoint) or claude-cli; none given: the method's own.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/schema.py:DEFAULT_BACKENDS",
+      "since": "2.131.0-r5",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-backend"},
+      "config_key": "backend",
+      "option_field": "backend",
+      "record_path": "figure_to_data.backend",
+      "recorded_when": [{"knob": "figure_data", "op": "ne", "value": "off"}]
+    },
+    {
+      "id": "figure_data_base_url",
+      "title": "Cloud endpoint",
+      "does": "The OpenAI-compatible chat-completions endpoint of the cloud method.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/schema.py:FigureDataOptions",
+      "since": "2.131.0-r5",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-base-url"},
+      "config_key": "base_url",
+      "option_field": "cloud_base_url"
+    },
+    {
+      "id": "figure_data_key_env",
+      "title": "Cloud key variable",
+      "does": "The environment variable (also read from .env) that holds the endpoint's API key; the key itself is never recorded.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/schema.py:FigureDataOptions",
+      "since": "2.131.0-r5",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-key-env"},
+      "config_key": "api_key_env",
+      "option_field": "cloud_api_key_env"
+    },
+    {
+      "id": "figure_data_ollama_url",
+      "title": "Ollama address",
+      "does": "Where Ollama listens, for the ollama method and the agent on the ollama backend.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/schema.py:FigureDataOptions",
+      "since": "2.131.0-r5",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-ollama-url"},
+      "config_key": "ollama_url",
+      "option_field": "ollama_url"
+    },
+    {
+      "id": "figure_data_config",
+      "title": "Figure-to-data config",
+      "does": "A step config (configs/figure-to-data/*.toml) whose values become the defaults of the --figure-data options; options given on the command line win.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/cli.py:load_step_config",
+      "since": "2.131.0-r7",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-config"}
+    },
+    {
+      "id": "figure_data_effort",
+      "title": "Reasoning effort",
+      "does": "How hard the cloud or agent model is asked to think (low, medium, high); none given: the method's own (cloud medium, agent high).",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/schema.py:FigureDataOptions",
+      "since": "2.131.0-r7",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-effort"},
+      "config_key": "effort",
+      "option_field": "cloud_reasoning_effort"
+    },
+    {
+      "id": "figure_data_workers",
+      "title": "Bundles read at once",
+      "does": "Cloud and agent methods with --figure-data-when end: bundles read at the same time, each in a process of its own; the ollama method reads one at a time.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/cli.py:run_in_processes",
+      "since": "2.131.0-r7",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-workers"},
+      "config_key": "workers"
+    },
+    {
+      "id": "figure_data_when",
+      "title": "When figures are read",
+      "does": "end: once the batch is converted, after the conversion models are let go, so the reading model loads once; each: after each PDF.",
+      "step": "figure_to_data",
+      "code": "docling/engines/cli.py:main",
+      "since": "2.131.0-r5",
+      "exposure": "cli",
+      "cli": {"flag": "--figure-data-when"}
+    },
+    {
+      "id": "skip_existing",
+      "title": "Skip finished bundles",
+      "does": "Leaves a PDF whose bundle is a finished run of it by this release with the same engine options.",
+      "code": "docling/engines/cli.py:_is_done",
+      "since": "2.131.0-r3",
+      "exposure": "cli",
+      "cli": {"flag": "--skip-existing", "off_flag": "--no-skip-existing"}
+    },
+    {
+      "id": "retries",
+      "title": "Retries",
+      "does": "Converts a PDF this many more times when the engine raises.",
+      "code": "docling/engines/cli.py:_with_retries",
+      "since": "2.131.0-r3",
+      "exposure": "cli",
+      "cli": {"flag": "--retries"}
+    },
+    {
+      "id": "only",
+      "title": "Only these PDFs",
+      "does": "Converts only the PDFs with these file names and leaves the other bundles as they are, whatever release wrote them.",
+      "code": "docling/engines/cli.py:main",
+      "since": "2.131.0-r6",
+      "exposure": "cli",
+      "cli": {"flag": "--only"}
+    },
+    {
+      "id": "check_only",
+      "title": "Check only",
+      "does": "Converts nothing: re-checks each existing bundle against its PDF and rewrites check.json, provenance.html and methods.md.",
+      "step": "self_check",
+      "code": "docling/engines/cli.py:_check_row",
+      "since": "2.131.0-r3",
+      "exposure": "cli",
+      "cli": {"flag": "--check-only"}
+    },
+    {
+      "id": "pair_supplements",
+      "title": "Pair supplements by name",
+      "does": "A PDF named like another of the batch plus 'Supplementary' ('supplement', 'supp', 'SI', 'appendix') is recorded as that manuscript's supplement.",
+      "step": "structure",
+      "code": "docling/engines/cli.py:_pair_supplements",
+      "since": "2.131.0-r4",
+      "exposure": "cli",
+      "cli": {"flag": "--pair-supplements", "off_flag": "--no-pair-supplements"},
+      "record_path": "related",
+      "implies": ["document_role"]
+    },
+    {
+      "id": "supplement",
+      "title": "Supplement of a manuscript",
+      "does": "SUPPLEMENT.pdf=MANUSCRIPT.pdf records the first as the supplement of the second when their names do not say so.",
+      "step": "structure",
+      "code": "docling/engines/cli.py:_pair_named_supplements",
+      "since": "2.131.0-r4",
+      "exposure": "cli",
+      "cli": {"flag": "--supplement"},
+      "record_path": "related",
+      "implies": ["document_role"]
+    },
+    {
+      "id": "do_ocr",
+      "title": "OCR",
+      "does": "OCR where the PDF holds no text; Docling's default, left on.",
+      "step": "ocr",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.do_ocr"
+    },
+    {
+      "id": "ocr_mode",
+      "title": "OCR mode",
+      "does": "Docling's OCR mode; full_page would read every page by OCR.",
+      "step": "ocr",
+      "code": "docling/datamodel/pipeline_options.py:OcrOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.ocr_options.mode"
+    },
+    {
+      "id": "ocr_scale",
+      "title": "OCR image scale",
+      "does": "Scale of the page image the OCR engine reads.",
+      "step": "ocr",
+      "code": "docling/datamodel/pipeline_options.py:OcrOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.ocr_options.scale"
+    },
+    {
+      "id": "ocr_lang",
+      "title": "OCR languages",
+      "does": "Languages given to the OCR engine; empty: the engine's own, which Docling picks at run time.",
+      "step": "ocr",
+      "code": "docling/datamodel/pipeline_options.py:OcrOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.ocr_options.lang"
+    },
+    {
+      "id": "force_full_page_ocr",
+      "title": "OCR every page in full",
+      "does": "Replaces the PDF's text by OCR on every page; off, so OCR reads bitmap regions and the pages whose text layer is unreadable.",
+      "step": "ocr",
+      "code": "docling/datamodel/pipeline_options.py:OcrOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.ocr_options.force_full_page_ocr"
+    },
+    {
+      "id": "ocr_batch_size",
+      "title": "OCR batch size",
+      "does": "Pages per OCR batch.",
+      "step": "ocr",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.ocr_batch_size"
+    },
+    {
+      "id": "repair_parser_text",
+      "title": "Parser repair",
+      "does": "The fork's repair of words docling-parse runs together; a pipeline option of this fork, on by default.",
+      "step": "parser_repair",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "since": "2.131.0-r8",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.repair_parser_text"
+    },
+    {
+      "id": "force_backend_text",
+      "title": "Text from the parser only",
+      "does": "Takes every region's text from the PDF parser, also where a model would give it; Docling's default, off.",
+      "step": "parse_pages",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.force_backend_text"
+    },
+    {
+      "id": "layout_model",
+      "title": "Layout model",
+      "does": "The layout model Docling runs (Heron, its default).",
+      "step": "layout",
+      "code": "docling/datamodel/pipeline_options.py:LayoutOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.layout_options.model_spec.repo_id"
+    },
+    {
+      "id": "layout_score_threshold",
+      "title": "Layout score threshold",
+      "does": "Lowest score of a region the layout model keeps.",
+      "step": "layout",
+      "code": "docling/datamodel/pipeline_options.py:LayoutOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.layout_options.engine_options.score_threshold"
+    },
+    {
+      "id": "layout_batch_size",
+      "title": "Layout batch size",
+      "does": "Pages per layout batch.",
+      "step": "layout",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.layout_batch_size"
+    },
+    {
+      "id": "do_table_structure",
+      "title": "Table structure",
+      "does": "Rebuilds the grid of each table; Docling's default, left on.",
+      "step": "table_structure",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.do_table_structure"
+    },
+    {
+      "id": "table_pdf_text_first",
+      "title": "Tables with PDF text to TableFormer",
+      "does": "With Granite-Vision tables: a table whose box holds PDF text goes to TableFormer, which fills the cells from that text.",
+      "step": "table_structure",
+      "code": "docling/datamodel/pipeline_options.py:GraniteVisionTableStructureOptions",
+      "since": "2.131.0-r7",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.table_structure_options.pdf_text_first",
+      "recorded_when": [{"knob": "granite_vision_tables", "op": "eq", "value": true}]
+    },
+    {
+      "id": "table_tableformer_fallback",
+      "title": "TableFormer as fallback",
+      "does": "With Granite-Vision tables: TableFormer redoes a table whose generation hit its token budget or whose grid is degenerate.",
+      "step": "table_structure",
+      "code": "docling/datamodel/pipeline_options.py:GraniteVisionTableStructureOptions",
+      "since": "2.131.0-r3",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.table_structure_options.tableformer_fallback",
+      "recorded_when": [{"knob": "granite_vision_tables", "op": "eq", "value": true}]
+    },
+    {
+      "id": "table_mode",
+      "title": "TableFormer mode",
+      "does": "TableFormer's mode without Granite-Vision tables (Docling's default); with them, the fallback always runs accurate with cell matching.",
+      "step": "table_structure",
+      "code": "docling/datamodel/pipeline_options.py:TableStructureOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.table_structure_options.mode",
+      "recorded_when": [{"knob": "granite_vision_tables", "op": "eq", "value": false}]
+    },
+    {
+      "id": "table_cell_matching",
+      "title": "TableFormer cell matching",
+      "does": "TableFormer fills its cells with the PDF's text cells (Docling's default) instead of its own predicted text.",
+      "step": "table_structure",
+      "code": "docling/datamodel/pipeline_options.py:TableStructureOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.table_structure_options.do_cell_matching",
+      "recorded_when": [{"knob": "granite_vision_tables", "op": "eq", "value": false}]
+    },
+    {
+      "id": "table_batch_size",
+      "title": "Table batch size",
+      "does": "Pages per table-structure batch.",
+      "step": "table_structure",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.table_batch_size"
+    },
+    {
+      "id": "heading_hierarchy",
+      "title": "Docling's heading hierarchy",
+      "does": "Docling's own heading levels from bookmarks, numbering and font styles; off, the structure pass sets the levels.",
+      "step": "assemble",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.heading_hierarchy_options.enabled"
+    },
+    {
+      "id": "do_picture_classification",
+      "title": "Picture classifier",
+      "does": "Runs Docling's picture classifier; on because the noise filter reads its labels (Docling's default: off).",
+      "step": "picture_classifier",
+      "code": "docling/engines/pdf_engine.py:build_pipeline_options",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.do_picture_classification"
+    },
+    {
+      "id": "picture_description_prompt",
+      "title": "Description prompt",
+      "does": "The prompt the description model gets with each picture.",
+      "step": "picture_description",
+      "code": "docling/engines/vlm_specs.py:GRANITE_VISION_4B_PICTURE_DESC_SPEC",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.picture_description_options.model_spec.prompt",
+      "recorded_when": [{"knob": "picture_description", "op": "ne", "value": "off"}]
+    },
+    {
+      "id": "picture_description_max_new_tokens",
+      "title": "Description length",
+      "does": "Most tokens the description model writes per picture.",
+      "step": "picture_description",
+      "code": "docling/engines/vlm_specs.py:GRANITE_VISION_4B_PICTURE_DESC_SPEC",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.picture_description_options.model_spec.max_new_tokens",
+      "recorded_when": [{"knob": "picture_description", "op": "ne", "value": "off"}]
+    },
+    {
+      "id": "picture_description_batch_size",
+      "title": "Description batch size",
+      "does": "Pictures per batch of the description model.",
+      "step": "picture_description",
+      "code": "docling/datamodel/pipeline_options.py:PictureDescriptionBaseOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.picture_description_options.batch_size",
+      "recorded_when": [{"knob": "picture_description", "op": "ne", "value": "off"}]
+    },
+    {
+      "id": "do_code_enrichment",
+      "title": "Code enrichment",
+      "does": "Docling's model that turns code blocks into text; Docling's default, off.",
+      "step": "enrichment",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.do_code_enrichment"
+    },
+    {
+      "id": "do_formula_enrichment",
+      "title": "Formula enrichment",
+      "does": "Docling's model that turns formulas into LaTeX; Docling's default, off.",
+      "step": "enrichment",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.do_formula_enrichment"
+    },
+    {
+      "id": "do_chart_extraction",
+      "title": "Chart extraction",
+      "does": "Docling's Granite-Vision chart-to-CSV model; Docling's default, off (the figure-to-data step reads charts instead).",
+      "step": "enrichment",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.do_chart_extraction"
+    },
+    {
+      "id": "accelerator_device",
+      "title": "Device",
+      "does": "Where Docling's models run; auto picks CUDA, then MPS, then the CPU.",
+      "code": "docling/datamodel/accelerator_options.py:AcceleratorOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.accelerator_options.device"
+    },
+    {
+      "id": "accelerator_num_threads",
+      "title": "CPU threads",
+      "does": "CPU threads of Docling's models.",
+      "code": "docling/datamodel/accelerator_options.py:AcceleratorOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.accelerator_options.num_threads"
+    },
+    {
+      "id": "document_timeout",
+      "title": "Document timeout",
+      "does": "Seconds after which Docling stops converting a document; null: no limit.",
+      "code": "docling/datamodel/pipeline_options.py:PdfPipelineOptions",
+      "exposure": "docling_option",
+      "record_path": "pipeline_options.document_timeout"
+    }
+  ],
+  "constants": [
+    {
+      "id": "imaging_veto_confidence",
+      "title": "Medical-image veto",
+      "does": "A classifier noise label is overruled when BiomedCLIP types the picture as a medical image with at least this confidence (echo frames scored ultrasound 0.95 and more, a QR code 0.85).",
+      "step": "noise_filter",
+      "code": "docling/engines/picture_filter.py:IMAGING_VETO_CONFIDENCE",
+      "symbol": "docling.engines.picture_filter:IMAGING_VETO_CONFIDENCE",
+      "record_path": "engine_config.noise_imaging_veto.min_confidence",
+      "since": "2.131.0-r1"
+    },
+    {
+      "id": "imaging_veto_types",
+      "title": "Medical-image types of the veto",
+      "does": "The BiomedCLIP types that overrule a classifier noise label (ecg and nuclear_medicine stay out: publisher logos scored ecg 1.00).",
+      "step": "noise_filter",
+      "code": "docling/engines/picture_filter.py:IMAGING_FIGURE_TYPES",
+      "symbol": "docling.engines.picture_filter:IMAGING_FIGURE_TYPES",
+      "record_path": "engine_config.noise_imaging_veto.figure_types",
+      "since": "2.131.0-r1"
+    },
+    {
+      "id": "max_classifier_noise_area",
+      "title": "Largest noise picture",
+      "does": "A classifier noise label counts only below this share of the page area (logos and badges in 25 papers covered at most 1.65 %; a CT rendering at 8 % was called icon).",
+      "step": "noise_filter",
+      "code": "docling/engines/picture_filter.py:DEFAULT_MAX_CLASSIFIER_NOISE_AREA",
+      "symbol": "docling.engines.picture_filter:DEFAULT_MAX_CLASSIFIER_NOISE_AREA",
+      "since": "2.131.0-r1"
+    },
+    {
+      "id": "granite_token_budget",
+      "title": "Granite-Vision token budget",
+      "does": "Tokens Granite-Vision may write for a batch of tables: 3 per token of the PDF text in the table boxes plus 512, at least 2,048, at most the model's maximum; a table that hits it is redone by TableFormer.",
+      "step": "table_structure",
+      "code": "docling/models/stages/table_structure/table_structure_model_granite_vision.py:GraniteVisionTableStructureModel._generation_budget",
+      "value": {"min_tokens": 2048, "tokens_per_text_token": 3, "extra_tokens": 512},
+      "since": "2.131.0-r1"
+    },
+    {
+      "id": "min_pdf_words_held",
+      "title": "Granite-Vision table keeps its words",
+      "does": "Granite-Vision keeps a table whose box has PDF text (a table of contents) while its cells hold this share of the box's words; below it, TableFormer's table is taken.",
+      "step": "table_structure",
+      "code": "docling/models/stages/table_structure/table_structure_model_granite_vision.py:MIN_PDF_WORDS_HELD",
+      "symbol": "docling.models.stages.table_structure.table_structure_model_granite_vision:MIN_PDF_WORDS_HELD",
+      "since": "2.131.0-r7"
+    },
+    {
+      "id": "table_text_min_recall",
+      "title": "Table keeps the PDF's text",
+      "does": "A table whose cells hold less than this share of the words the PDF prints in its box gets the box's PDF text attached, and the check names it.",
+      "step": "text_repairs",
+      "code": "docling/engines/text_repair.py:TABLE_TEXT_MIN_RECALL",
+      "symbol": "docling.engines.text_repair:TABLE_TEXT_MIN_RECALL",
+      "since": "2.131.0-r1"
+    },
+    {
+      "id": "fused_run_letters",
+      "title": "Run of fused letters",
+      "does": "A run of this many letters is two or more words run together (no page of the controls held one).",
+      "step": "parser_repair",
+      "code": "docling/utils/parser_repair.py:FUSED_RUN_LETTERS",
+      "symbol": "docling.utils.parser_repair:FUSED_RUN_LETTERS",
+      "since": "2.131.0-r8"
+    },
+    {
+      "id": "min_fused_runs",
+      "title": "Runs that make a page repaired",
+      "does": "A page with this many fused runs is decoded again with its glyphs.",
+      "step": "parser_repair",
+      "code": "docling/utils/parser_repair.py:MIN_FUSED_RUNS",
+      "symbol": "docling.utils.parser_repair:MIN_FUSED_RUNS",
+      "since": "2.131.0-r8"
+    },
+    {
+      "id": "word_gap",
+      "title": "Gap between words",
+      "does": "On a line holding a fused run, a gap between two glyphs wider than this share of the line's height, with no space there, becomes a space.",
+      "step": "parser_repair",
+      "code": "docling/utils/parser_repair.py:WORD_GAP",
+      "symbol": "docling.utils.parser_repair:WORD_GAP",
+      "since": "2.131.0-r9"
+    },
+    {
+      "id": "max_char_difference",
+      "title": "Characters a re-spaced page may change",
+      "does": "A page decoded again is kept only when its characters differ by at most this share.",
+      "step": "parser_repair",
+      "code": "docling/utils/parser_repair.py:MAX_CHAR_DIFFERENCE",
+      "symbol": "docling.utils.parser_repair:MAX_CHAR_DIFFERENCE",
+      "since": "2.131.0-r8"
+    },
+    {
+      "id": "max_one_letter_rise",
+      "title": "One-letter words a re-spaced page may add",
+      "does": "A page decoded again is kept only when its share of one-letter words rises by at most this much.",
+      "step": "parser_repair",
+      "code": "docling/utils/parser_repair.py:MAX_ONE_LETTER_RISE",
+      "symbol": "docling.utils.parser_repair:MAX_ONE_LETTER_RISE",
+      "since": "2.131.0-r8"
+    },
+    {
+      "id": "unreadable_page_share",
+      "title": "Unreadable page",
+      "does": "A page with this share of characters that cannot be read is read by OCR as a whole.",
+      "step": "text_layer",
+      "code": "docling/utils/text_layer.py:UNREADABLE_PAGE_SHARE",
+      "symbol": "docling.utils.text_layer:UNREADABLE_PAGE_SHARE",
+      "since": "2.131.0-r6"
+    },
+    {
+      "id": "reported_page_share",
+      "title": "Partly unreadable page",
+      "does": "From this share of unreadable characters on, a page is named in run.json's quality record.",
+      "step": "text_layer",
+      "code": "docling/utils/text_layer.py:REPORTED_PAGE_SHARE",
+      "symbol": "docling.utils.text_layer:REPORTED_PAGE_SHARE",
+      "since": "2.131.0-r6"
+    },
+    {
+      "id": "structure_version",
+      "title": "Structure rules version",
+      "does": "Version of the labelling rules; it changes when a label, a heading level or a link can come out differently.",
+      "step": "structure",
+      "code": "docling/engines/structure.py:STRUCTURE_VERSION",
+      "symbol": "docling.engines.structure:STRUCTURE_VERSION",
+      "record_path": "structure_version",
+      "since": "2.131.0-r4"
+    },
+    {
+      "id": "margin_band",
+      "title": "Margin of running lines",
+      "does": "A running header or footer sits in this top or bottom share of the page.",
+      "step": "structure",
+      "code": "docling/engines/structure.py:MARGIN_BAND",
+      "symbol": "docling.engines.structure:MARGIN_BAND",
+      "since": "2.131.0-r4"
+    },
+    {
+      "id": "min_body_texts_per_page",
+      "title": "Body text blocks per page",
+      "does": "Fewer body text blocks than this per page, holding at least packed_text_min_chars_per_page characters per page, raises the blocking warning few_text_blocks.",
+      "step": "quality",
+      "code": "docling/engines/structure.py:MIN_BODY_TEXTS_PER_PAGE",
+      "symbol": "docling.engines.structure:MIN_BODY_TEXTS_PER_PAGE",
+      "since": "2.131.0-r4"
+    },
+    {
+      "id": "packed_text_min_chars_per_page",
+      "title": "Characters of packed text per page",
+      "does": "The characters per page that few body text blocks must hold for few_text_blocks.",
+      "step": "quality",
+      "code": "docling/engines/structure.py:PACKED_TEXT_MIN_CHARS_PER_PAGE",
+      "symbol": "docling.engines.structure:PACKED_TEXT_MIN_CHARS_PER_PAGE",
+      "since": "2.131.0-r4"
+    },
+    {
+      "id": "headerless_max_pages",
+      "title": "Pages without headings",
+      "does": "A document of more pages than this without a section header gets the warning no_headings, an issue of the check.",
+      "step": "quality",
+      "code": "docling/engines/structure.py:HEADERLESS_MAX_PAGES",
+      "symbol": "docling.engines.structure:HEADERLESS_MAX_PAGES",
+      "since": "2.131.0-r4"
+    },
+    {
+      "id": "table_text_share_max",
+      "title": "Text mostly in tables",
+      "does": "Above this share of the characters in table cells, the warning text_mostly_in_tables.",
+      "step": "quality",
+      "code": "docling/engines/structure.py:TABLE_TEXT_SHARE_MAX",
+      "symbol": "docling.engines.structure:TABLE_TEXT_SHARE_MAX",
+      "since": "2.131.0-r4"
+    },
+    {
+      "id": "page_recall_min",
+      "title": "Page recall",
+      "does": "A page whose output holds less than this share of its PDF words is an issue of the check.",
+      "step": "self_check",
+      "code": "docling/engines/export_check.py:PAGE_RECALL_MIN",
+      "symbol": "docling.engines.export_check:PAGE_RECALL_MIN",
+      "since": "2.131.0-r3"
+    },
+    {
+      "id": "page_lost_words_max",
+      "title": "Words lost on a page",
+      "does": "A page that loses this many of its PDF words is an issue of the check, whatever its recall.",
+      "step": "self_check",
+      "code": "docling/engines/export_check.py:PAGE_LOST_WORDS_MAX",
+      "symbol": "docling.engines.export_check:PAGE_LOST_WORDS_MAX",
+      "since": "2.131.0-r3"
+    },
+    {
+      "id": "page_min_words",
+      "title": "Pages too short to check",
+      "does": "A page with fewer PDF words than this is not flagged by page recall or uncovered text.",
+      "step": "self_check",
+      "code": "docling/engines/export_check.py:PAGE_MIN_WORDS",
+      "symbol": "docling.engines.export_check:PAGE_MIN_WORDS",
+      "since": "2.131.0-r3"
+    },
+    {
+      "id": "document_recall_min",
+      "title": "Document recall",
+      "does": "An output that holds less than this share of the PDF's words is an issue of the check.",
+      "step": "self_check",
+      "code": "docling/engines/export_check.py:DOCUMENT_RECALL_MIN",
+      "symbol": "docling.engines.export_check:DOCUMENT_RECALL_MIN",
+      "since": "2.131.0-r3"
+    },
+    {
+      "id": "uncovered_share_max",
+      "title": "Uncovered text share",
+      "does": "A page whose printed words lie in no item box above this share is an issue of the check.",
+      "step": "self_check",
+      "code": "docling/engines/export_check.py:UNCOVERED_SHARE_MAX",
+      "symbol": "docling.engines.export_check:UNCOVERED_SHARE_MAX",
+      "since": "2.131.0-r3"
+    },
+    {
+      "id": "uncovered_words_max",
+      "title": "Uncovered words",
+      "does": "A page with this many printed words in no item box is an issue of the check.",
+      "step": "self_check",
+      "code": "docling/engines/export_check.py:UNCOVERED_WORDS_MAX",
+      "symbol": "docling.engines.export_check:UNCOVERED_WORDS_MAX",
+      "since": "2.131.0-r3"
+    },
+    {
+      "id": "export_fidelity_min",
+      "title": "Export fidelity",
+      "does": "An export (HTML, markdown, chunks) that holds less than this share of the words of document.json is an issue of the check.",
+      "step": "self_check",
+      "code": "docling/engines/export_check.py:EXPORT_FIDELITY_MIN",
+      "symbol": "docling.engines.export_check:EXPORT_FIDELITY_MIN",
+      "since": "2.131.0-r3"
+    },
+    {
+      "id": "min_page_lookalikes",
+      "title": "Look-alike letters on a page",
+      "does": "A page with this many characters of Latin Extended to Cyrillic the PDF's text does not hold is named in check.json's text_quality.",
+      "step": "self_check",
+      "code": "docling/engines/export_check.py:MIN_PAGE_LOOKALIKES",
+      "symbol": "docling.engines.export_check:MIN_PAGE_LOOKALIKES",
+      "since": "2.131.0-r8"
+    },
+    {
+      "id": "figure_data_step_version",
+      "title": "Figure-to-data step version",
+      "does": "Version of the figure-to-data step; a bundle read by an older version is read again.",
+      "step": "figure_to_data",
+      "code": "docling/engines/figure_data/prepare.py:STEP_VERSION",
+      "symbol": "docling.engines.figure_data.prepare:STEP_VERSION",
+      "record_path": "figure_to_data.step_version",
+      "since": "2.131.0-r5"
+    }
+  ],
+  "presets": [
+    {
+      "id": "no-gpu",
+      "title": "No GPU, or 8 GB",
+      "min_gpu_gb": 0,
+      "knob_values": {"picture_description": "off", "granite_vision_tables": false},
+      "flags": ["--picture-description", "off", "--no-granite-vision-tables"],
+      "measured": {
+        "peak_gib": 1.6,
+        "peak_measured": "2026-10-02, before r1: Docling v2.131.0 with figure typing, GPU otherwise idle (1,637 MiB)",
+        "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
+        "minutes": 0.92,
+        "minutes_release": "2.131.0-r7",
+        "minutes_note": "55 s, with another conversion on the same GPU: an upper bound; CPU-only is untimed",
+        "pages": 68,
+        "evidence": [
+          {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
+          {"label": "the showcase's fast run.json (r7)", "path": "showcase/fast/Public-test-manuscript/run.json"},
+          {"label": "README: Pick a config for your GPU", "path": "README.md"}
+        ]
+      },
+      "status": "measured",
+      "figure_data_note": "No VLM: printed captions, figure types and TableFormer tables. To read the charts' numbers here, use the cloud config (the figures go to OpenRouter)."
+    },
+    {
+      "id": "gpu-16gb",
+      "title": "16 GB",
+      "min_gpu_gb": 16,
+      "knob_values": {"granite_vision_tables": false},
+      "flags": ["--no-granite-vision-tables"],
+      "measured": {
+        "peak_gib": 11.5,
+        "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (11,761 MiB)",
+        "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
+        "minutes": 3.55,
+        "minutes_release": "2.131.0-r7",
+        "minutes_note": "213 s, with another conversion on the same GPU: an upper bound",
+        "pages": 68,
+        "evidence": [
+          {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
+          {"label": "the showcase's figures-vlm run.json (r7)", "path": "showcase/figures-vlm/Public-test-manuscript/run.json"},
+          {"label": "README: Pick a config for your GPU", "path": "README.md"}
+        ]
+      },
+      "status": "measured",
+      "figure_data_note": "VLM figure descriptions, TableFormer tables. To read the charts' numbers, use the cloud config (the figures go to OpenRouter)."
+    },
+    {
+      "id": "gpu-24gb",
+      "title": "24 GB",
+      "min_gpu_gb": 24,
+      "knob_values": {},
+      "flags": [],
+      "measured": {
+        "peak_gib": 18.8,
+        "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (19,225 MiB)",
+        "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
+        "minutes": 5.19,
+        "minutes_release": "2.131.0-r7",
+        "minutes_note": "311 s, with another conversion on the same GPU: an upper bound",
+        "pages": 68,
+        "evidence": [
+          {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
+          {"label": "the showcase's default run.json (r7)", "path": "showcase/default/Public-test-manuscript/run.json"},
+          {"label": "README: Pick a config for your GPU", "path": "README.md"}
+        ]
+      },
+      "status": "measured",
+      "figure_data_note": "The defaults. To read the charts' numbers, use the cloud config (the figures go to OpenRouter: + 5.0 min and 0.69 USD on the showcase paper)."
+    },
+    {
+      "id": "gpu-48gb-unified",
+      "title": "48 GB and more, or unified memory",
+      "min_gpu_gb": 48,
+      "knob_values": {"figure_data_config": "configs/figure-to-data/recommended-local.toml", "figure_data": "ollama"},
+      "flags": ["--figure-data-config", "configs/figure-to-data/recommended-local.toml"],
+      "measured": {
+        "peak_gib": 18.8,
+        "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (19,225 MiB), the conversion only",
+        "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
+        "minutes": 5.19,
+        "minutes_release": "2.131.0-r7",
+        "minutes_note": "the conversion: 311 s, with another conversion on the same GPU; the figure reading after it took 52 min on the same paper (r7)",
+        "pages": 68,
+        "evidence": [
+          {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
+          {"label": "the showcase: conversions and figure-to-data runs (r7)", "path": "showcase/README.md"},
+          {"label": "README: Pick a config for your GPU", "path": "README.md"}
+        ]
+      },
+      "status": "measured",
+      "figure_data_note": "The defaults, then the charts' numbers read on this machine by Gemma 4 26B (4-bit) in Ollama, which needs about 16 GB of its own and loads after the conversion has let go of its models (--figure-data-when end). Its memory was not measured with the conversion's."
+    }
+  ],
+  "recommended_configs": [
+    {
+      "id": "figure-data-cloud",
+      "title": "Figure to data in the cloud: Claude Sonnet 5.5 through OpenRouter",
+      "kind": "figure_data",
+      "path": "configs/figure-to-data/recommended-cloud.toml",
+      "flags": ["--figure-data-config", "configs/figure-to-data/recommended-cloud.toml"],
+      "needs": "An OpenRouter API key in the variable the config's api_key_env names, in the environment or in .env. The figure images go to OpenRouter and the model host it picks.",
+      "evidence": [
+        {"label": "one whole paper, every method (round 4)", "path": "docs/mini-bench/chart-to-data/round-4/README.md"},
+        {"label": "15 figures of 11 papers (round 3)", "path": "docs/mini-bench/chart-to-data/round-3/README.md"},
+        {"label": "the showcase: + 5.0 min, 0.69 USD", "path": "showcase/README.md"}
+      ]
+    },
+    {
+      "id": "figure-data-local",
+      "title": "Figure to data on this machine: Gemma 4 26B in Ollama",
+      "kind": "figure_data",
+      "path": "configs/figure-to-data/recommended-local.toml",
+      "flags": ["--figure-data-config", "configs/figure-to-data/recommended-local.toml"],
+      "needs": "Ollama running with gemma4:26b-a4b-it-qat pulled, and about 16 GB of GPU memory after the conversion. Nothing leaves the machine.",
+      "evidence": [
+        {"label": "one whole paper, every method (round 4)", "path": "docs/mini-bench/chart-to-data/round-4/README.md"},
+        {"label": "the showcase: + 52 min", "path": "showcase/README.md"}
+      ]
+    }
+  ]
+}

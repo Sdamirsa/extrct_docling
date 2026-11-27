@@ -9,7 +9,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from docling.datamodel.base_models import ConversionStatus
 from docling.engines.export_check import BundleCheck
@@ -271,3 +271,400 @@ class BundleProvenance(BaseModel):
     not_recorded: list[str] = Field(
         default_factory=list, description="What the bundle's files do not tell."
     )
+
+
+# --- pipeline template (docling.engines.pipeline_template) --------------------
+
+PIPELINE_TEMPLATE_SCHEMA = "extrct.pipeline-template/1"
+PIPELINE_CATALOGUE_SCHEMA = "extrct.pipeline-catalogue/1"
+RELEASE_NOTES_SCHEMA = "extrct.release-notes/1"
+
+# frozen_at_release: written in the release commit; from_tag_code: generated
+# later from code identical to the tag; reconstructed: rebuilt from an older
+# tag's code; live: built from the code that is running.
+TemplateOrigin = Literal["frozen_at_release", "from_tag_code", "reconstructed", "live"]
+KnobExposure = Literal[
+    "cli", "engine_kwarg", "docling_option", "figure_data_config", "constant"
+]
+StepDefaultState = Literal["ran", "skipped", "optional"]
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class PipelinePhase(_Strict):
+    key: ProvenancePhase
+    title: str
+    subtitle: str
+
+
+class OwnerStyle(_Strict):
+    label: str
+    color: str = Field(..., pattern=r"^#[0-9a-f]{6}$")
+
+
+class Evidence(_Strict):
+    """Where a claim is shown: a repository-relative ``path`` or a ``url``."""
+
+    label: str
+    path: str | None = None
+    url: str | None = None
+
+    @model_validator(mode="after")
+    def _one_target(self) -> Evidence:
+        if (self.path is None) == (self.url is None):
+            raise ValueError("evidence names exactly one of path and url")
+        return self
+
+
+class ModelRef(_Strict):
+    """A model a step runs. ``record_path`` is where its record is: a dotted
+    ``run.json`` path, or ``figure_data.<method>.model`` in the template's
+    ``hidden_defaults`` for the figure-to-data step."""
+
+    role: str
+    name: str | None = None
+    repo_id: str | None = None
+    revision: str | None = None
+    record_path: str | None = None
+
+
+class Condition(_Strict):
+    """A knob's value: ``eq`` / ``ne`` *value*, or ``in`` the list *value*."""
+
+    knob: str
+    op: Literal["eq", "ne", "in"]
+    value: Any
+
+    def holds(self, current: Any) -> bool:
+        if self.op == "eq":
+            return current == self.value
+        if self.op == "ne":
+            return current != self.value
+        return current in self.value
+
+
+class PipelineStep(_Strict):
+    """A step of the pipeline as a release runs it."""
+
+    key: str
+    phase: ProvenancePhase
+    title: str
+    owner: ProvenanceOwner
+    code: str | None = None
+    does: str
+    patch: str | None = Field(None, description="What this fork changed in it.")
+    since: str | None = Field(
+        None,
+        description="First release of this fork that ran it; None: Docling's own.",
+    )
+    models: list[ModelRef] = Field(default_factory=list)
+    runs_when: list[Condition] = Field(
+        default_factory=list,
+        description="It runs when any of these holds; empty: whenever it is reached.",
+    )
+    default_state: StepDefaultState = Field(
+        "ran",
+        description=(
+            "Under the defaults: ``ran``, ``skipped`` (off unless turned on) or "
+            "``optional`` (only on request: a step or a converter of its own)."
+        ),
+    )
+    knobs: list[str] = Field(
+        default_factory=list, description="Ids of the knobs of the step."
+    )
+
+
+class KnobCli(_Strict):
+    app: str = "amir-batch"
+    flag: str
+    off_flag: str | None = None
+
+
+class RecordedValue(_Strict):
+    """How a value of a knob is written at its ``record_path`` when it is
+    not written as itself (``figure_types`` true: the model's repo id)."""
+
+    value: Any
+    recorded: Any
+
+
+class Knob(_Strict):
+    """A setting of the pipeline: where it is set, where run.json records
+    it, its default and the other records it changes."""
+
+    id: str
+    title: str
+    does: str
+    step: str | None = None
+    code: str | None = None
+    since: str | None = None
+    exposure: KnobExposure
+    cli: KnobCli | None = None
+    engine_kwarg: str | None = Field(
+        None, description="The ``PdfEngine`` keyword argument that sets it."
+    )
+    config_key: str | None = Field(
+        None, description="Its key in a figure-to-data step config (TOML)."
+    )
+    option_field: str | None = Field(
+        None,
+        description=(
+            "The ``FigureDataOptions`` field it sets, recorded in "
+            "``figure-to-data/runs/<run>.json`` -> ``options``."
+        ),
+    )
+    record_path: str | None = Field(
+        None, description="Dotted ``run.json`` path of its value; None: not recorded."
+    )
+    recorded_when: list[Condition] = Field(
+        default_factory=list,
+        description="``record_path`` holds its value when any of these holds; empty: always.",
+    )
+    recorded_values: list[RecordedValue] = Field(default_factory=list)
+    type: str | None = None
+    default: Any = None
+    choices: list[Any] | None = None
+    implies: list[str] = Field(
+        default_factory=list,
+        description="Prefixes of the other run.json paths a change of it changes.",
+    )
+
+    @property
+    def shapes_output(self) -> bool:
+        """Whether it changes what a bundle or a reading holds (not only where
+        it goes, or whether it is made again)."""
+        return any(
+            value is not None
+            for value in (
+                self.record_path,
+                self.engine_kwarg,
+                self.config_key,
+                self.option_field,
+            )
+        )
+
+
+class PipelineConstant(_Strict):
+    """A value in the code that shapes the output and no option sets."""
+
+    id: str
+    title: str
+    does: str
+    step: str | None = None
+    code: str = Field(..., description="``<file>:<name>`` where it is.")
+    symbol: str | None = Field(
+        None,
+        description=(
+            "``<module>:<NAME>`` the value is read from when the template is "
+            "built; None: a literal inside a function, ``value`` copied from it."
+        ),
+    )
+    value: Any = None
+    record_path: str | None = None
+    since: str | None = None
+
+
+class HiddenDefaults(_Strict):
+    """What run.json records under the defaults, beyond the knobs."""
+
+    engine_config: dict[str, Any] = Field(
+        ...,
+        description="``run.json`` -> ``engine_config`` of a default ``amir-batch``.",
+    )
+    pipeline_options: dict[str, Any] = Field(
+        ..., description="``run.json`` -> ``pipeline_options`` of a default run."
+    )
+    figure_data: dict[str, dict[str, Any]] = Field(
+        ..., description="``FigureDataOptions`` of each method, at its defaults."
+    )
+    unordered_paths: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Lists that are sets in the code, sorted here; run.json writes "
+            "them in any order, so compare them as sets."
+        ),
+    )
+
+
+class MeasuredRun(_Strict):
+    """What a preset was measured at; the peak and the time come from
+    different runs, each named with its own date or release."""
+
+    peak_gib: float = Field(..., description="GPU memory of the conversion process.")
+    peak_measured: str = Field(..., description="When and on what code.")
+    machine: str
+    minutes: float
+    minutes_release: str
+    minutes_note: str | None = None
+    pages: int
+    evidence: list[Evidence] = Field(default_factory=list)
+
+
+class GpuPreset(_Strict):
+    """A configuration for a GPU size, with what was measured for it."""
+
+    id: str
+    title: str
+    min_gpu_gb: int
+    knob_values: dict[str, Any] = Field(
+        ..., description="Knob id -> value (as on the command line)."
+    )
+    flags: list[str] = Field(..., description="``amir-batch`` options it adds.")
+    measured: MeasuredRun | None = None
+    status: Literal["measured", "untested"]
+    tested_on_discrete_card: bool = False
+    figure_data_note: str | None = None
+
+
+class RecommendedConfig(_Strict):
+    id: str
+    title: str
+    kind: Literal["figure_data"]
+    path: str = Field(..., description="Repository-relative path of the config.")
+    flags: list[str] = Field(..., description="``amir-batch`` options that use it.")
+    needs: str
+    evidence: list[Evidence] = Field(default_factory=list)
+
+
+class PipelineCatalogue(_Strict):
+    """The hand-written part of a pipeline template
+    (``pipeline_template/catalogue.json``): prose, owners, where each knob
+    is set and recorded. Defaults, choices, models and constants' values
+    come from the code when the template is built."""
+
+    schema_version: Literal["extrct.pipeline-catalogue/1"] = PIPELINE_CATALOGUE_SCHEMA
+    phases: list[PipelinePhase]
+    owners: dict[ProvenanceOwner, OwnerStyle]
+    steps: list[PipelineStep]
+    knobs: list[Knob]
+    constants: list[PipelineConstant]
+    presets: list[GpuPreset]
+    recommended_configs: list[RecommendedConfig]
+
+
+class PipelineTemplate(_Strict):
+    """Every step, knob, default and constant of one release's pipeline
+    (``extrct.pipeline-template/1``): frozen per release under
+    ``pipeline_template/releases/``, or built live from the running code."""
+
+    schema_version: Literal["extrct.pipeline-template/1"] = PIPELINE_TEMPLATE_SCHEMA
+    version: str
+    tag: str
+    date: str
+    docling_base: str
+    packages: dict[str, str | None] = Field(
+        ..., description="Versions of the packages that shape the output."
+    )
+    origin: TemplateOrigin
+    origin_note: str
+    git_commit: str | None = Field(None, description="Live templates only.")
+    phases: list[PipelinePhase]
+    owners: dict[ProvenanceOwner, OwnerStyle]
+    steps: list[PipelineStep]
+    knobs: list[Knob]
+    hidden_defaults: HiddenDefaults
+    constants: list[PipelineConstant]
+    presets: list[GpuPreset]
+    recommended_configs: list[RecommendedConfig]
+
+    def knob(self, knob_id: str) -> Knob:
+        for knob in self.knobs:
+            if knob.id == knob_id:
+                return knob
+        raise KeyError(f"{self.version}: no knob {knob_id!r}")
+
+    def step(self, key: str) -> PipelineStep:
+        for step in self.steps:
+            if step.key == key:
+                return step
+        raise KeyError(f"{self.version}: no step {key!r}")
+
+
+class NoteItem(_Strict):
+    """One item of release notes. ``steps`` are step keys of the catalogue;
+    ``resolves`` names earlier items as ``<version>:<id>``."""
+
+    id: str
+    text: str
+    steps: list[str] = Field(default_factory=list)
+    evidence: list[Evidence] = Field(default_factory=list)
+    resolves: list[str] = Field(default_factory=list)
+
+
+class ReleaseNotes(_Strict):
+    """What a release faced, solved and left unsolved
+    (``pipeline_template/notes/<version>.json``, editorial)."""
+
+    schema_version: Literal["extrct.release-notes/1"] = RELEASE_NOTES_SCHEMA
+    version: str
+    tag: str
+    date: str
+    docling_base: str
+    written: str
+    headline: str
+    faced: list[NoteItem] = Field(default_factory=list)
+    solved: list[NoteItem] = Field(default_factory=list)
+    unsolved: list[NoteItem] = Field(default_factory=list)
+    reconvert: str | None = None
+
+    @property
+    def items(self) -> list[NoteItem]:
+        return [*self.faced, *self.solved, *self.unsolved]
+
+
+class OneTimeFix(_Strict):
+    """A change made to finished bundles after their conversion, shown as a
+    dated step of its own (``<output root>/one-time-fixes.json``)."""
+
+    key: str
+    date: str
+    title: str
+    does: str
+    why: str
+    settings: dict[str, Any] = Field(default_factory=dict)
+    outcome: list[str] = Field(default_factory=list)
+    bundles: list[str] = Field(default_factory=list)
+    engine_version: str = Field(..., description="The release whose code made it.")
+
+
+class OverlayTemplate(_Strict):
+    version: str
+    origin: TemplateOrigin
+
+
+class OverlayKnob(_Strict):
+    id: str
+    effective: Any = None
+    default: Any = None
+    changed: bool = False
+    recorded: bool = Field(..., description="Whether run.json records its value.")
+    exposure: KnobExposure
+    implied_by: str | None = Field(
+        None, description="The knob whose change set this value."
+    )
+
+
+class OverlayHiddenChange(_Strict):
+    path: str
+    effective: Any = None
+    default: Any = None
+    implied_by: str | None = None
+
+
+class OverlayReproduce(_Strict):
+    command: str
+    python: str | None = None
+    checkout: str | None = None
+
+
+class ConfigOverlay(_Strict):
+    """A bundle's configuration against its release's template: every knob
+    with its effective value and default, the recorded values beyond the
+    knobs that differ from the template, and how to run it again."""
+
+    template: OverlayTemplate
+    knobs: list[OverlayKnob] = Field(default_factory=list)
+    hidden_changes: list[OverlayHiddenChange] = Field(default_factory=list)
+    reproduce: OverlayReproduce

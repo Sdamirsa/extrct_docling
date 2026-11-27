@@ -1,9 +1,14 @@
-# extrct_docling · the Amir Engine 📌
+# extrct_docling · the Amir Engine
 
-> **A fork of [Docling](https://github.com/docling-project/docling) that turns one PDF into one folder an AI agent (or a tired human) can actually use.**
-> Upstream Docling docs follow [further down](#docling-upstream).
+A fork of [Docling](https://github.com/docling-project/docling) that turns one PDF into one folder an AI agent (or a tired human) can use: the manuscript as one HTML file, JSONL for chunks, tables and figures, a page viewer, a self-check and a record of how it was made. Docling's own README is [at the end](#docling-upstream).
 
-## ⚡ TL;DR
+<!-- extrct-pipeline:start -->
+_The pipeline diagram of the latest release is generated here by `scripts/pipeline/render_readme.py`._
+<!-- extrct-pipeline:end -->
+
+Blue: **Docling as released** · orange: **Docling patched in this fork** · teal: **added by extrct_docling** (dashed: off by default). Every version's pipeline, its settings and a GPU-based config picker: [the pipeline site](https://sdamirsa.github.io/extrct_docling/) ([source](website/index.html)).
+
+## Quick start
 
 ```bash
 git clone https://github.com/Sdamirsa/extrct_docling.git && cd extrct_docling
@@ -11,140 +16,85 @@ uv sync --frozen --no-group docs --extra standard --extra feat-ocr-rapidocr-onnx
 uv run amir-batch my-paper.pdf -o out                                   # convert → out/my-paper/
 ```
 
-A folder works too (`amir-batch papers/ -o out`), and so do Word files and ZIP archives of supplements: a `.docx` is turned into a PDF with LibreOffice first and then converted like any PDF, a `.zip` stands for the PDF and Word files inside it.
+Then open `out/my-paper/preview.embedded.html` in a browser (one file, works offline). A folder works too (`amir-batch papers/ -o out`), and so do Word files (turned into a PDF with LibreOffice, then converted like any PDF) and ZIP archives of supplements (the PDF and Word files inside).
 
-Then open `out/my-paper/preview.embedded.html` in any browser (one file, works offline).
-That's it. Everything below is optional reading.
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.10+. On Linux x86_64 with an NVIDIA GPU, CUDA torch comes from PyPI and plain `uv run` is fine. On the **DGX Spark (Linux aarch64, the tested machine)** CUDA torch is installed by hand after the install command (`uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu130`; that machine runs torch 2.14.0+cu130) and every command runs as **`uv run --no-sync ...`**: a plain `uv run` syncs the environment and puts the locked PyPI torch back. Windows, macOS, `make setup` on aarch64 and the default models: [RUN.md § Install](RUN.md#install).
 
-### 💻 Platform notes (Linux · DGX Spark · Windows)
+## Pick a config for your GPU
 
-Same install command everywhere (`uv sync --frozen --no-group docs --extra standard --extra feat-ocr-rapidocr-onnx --extra models-vlm-inline`); only the PyTorch step differs. Needs [uv](https://docs.astral.sh/uv/) and Python 3.10+.
-
-| Platform | Install | GPU |
-|---|---|---|
-| **Linux x86_64** + NVIDIA | install command only | CUDA torch comes from PyPI automatically |
-| **DGX Spark / Jetson (Linux aarch64)** | install command only. Do **not** use `--all-extras` / `make setup` (no `onnxruntime-gpu` wheel for aarch64) | CUDA torch from PyPI; this is the tested machine |
-| **Windows 10/11** + NVIDIA | install command, then<br>`uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu128`<br>and from then on run with **`uv run --no-sync amir-batch ...`** | PyPI torch on Windows is **CPU-only**. `--no-sync` stops uv from swapping the CUDA build back to the CPU one |
-| macOS (Apple Silicon) | install command only | runs on MPS/CPU; the default VLM config is slow, prefer fast mode |
-
-Check the GPU is visible: `uv run python -c "import torch; print(torch.cuda.is_available())"`.
-Paths work with either slash style (`out\my-paper` on Windows is fine); all outputs are UTF-8 and use `/` in their internal links, so a bundle made on Linux opens on Windows and vice versa.
-
-## ▶️ The numbers behind the charts: two recommended step configs
-
-After the conversion, the figure-to-data step reads the data out of every chart. Its recommended settings are two files in [`configs/figure-to-data/`](configs/figure-to-data/README.md); the conversion keeps its defaults.
-
-```bash
-uv run amir-figdata step <output folder> --config configs/figure-to-data/recommended-cloud.toml   # Claude Sonnet 5.5 through OpenRouter
-uv run amir-figdata step <output folder> --config configs/figure-to-data/recommended-local.toml   # Gemma 4 26B in Ollama, nothing leaves the machine
-# or with the conversion, in one command:
-uv run amir-batch <PDFs or a folder> -o <output folder> --figure-data-config configs/figure-to-data/recommended-cloud.toml
-```
-
-## 🖥️ Hardware for the suggested config
-
-| Mode | Command | GPU | Speed (68-page paper) |
+| Your GPU | Flags for `amir-batch` | Measured peak | 68-page paper |
 |---|---|---|---|
-| **Suggested (default)** — VLM figure descriptions; each table by the model that has its text (TableFormer, Granite-Vision VLM for tables without PDF text) | `amir-batch paper.pdf` | **≥ 24 GB GPU** (measured peak **18.8 GiB**) | ~5 min (r7) |
-| Middle — VLM figure descriptions, TableFormer tables | `amir-batch paper.pdf --no-granite-vision-tables` | **≥ 16 GB GPU** (measured peak 11.5 GiB) | ~2.4 min |
-| Fast — no VLMs | `amir-batch paper.pdf --picture-description off --no-granite-vision-tables` | not required (peak 1.6 GiB when a GPU is present; CPU-only is slower, untimed) | ~1 min |
+| none, or 8 GB | `--picture-description off --no-granite-vision-tables` (no VLM: printed captions, figure types, TableFormer tables) | 1.6 GiB | 55 s |
+| 16 GB | `--no-granite-vision-tables` (VLM figure descriptions, TableFormer tables) | 11.5 GiB | 3.5 min |
+| 24 GB | none: the defaults (VLM figure descriptions, each table by the model that has its text) | 18.8 GiB | 5.2 min |
+| 48 GB+ or unified memory | the defaults + `--figure-data-config configs/figure-to-data/recommended-local.toml` (the numbers behind the charts, read by Gemma 4 26B in Ollama: 16 GB of its own, loaded after the conversion) | 18.8 GiB, then Ollama's | 5.2 min + 52 min |
 
-Measured on an NVIDIA GB10 (DGX Spark, 128 GB unified memory) with Docling v2.131.0, HF `transformers` backend, nothing else on the GPU, BiomedCLIP figure typing on (every mode; `--no-figure-types` to skip, ~15 ms per figure). Peak = GPU memory of the conversion process; the minimums leave ~4–5 GiB headroom but haven't been tested on discrete 24 GB / 16 GB cards. First run downloads the Granite-Vision 4.1-4B weights (~13 GB on disk here).
+At any tier, `--figure-data-config configs/figure-to-data/recommended-cloud.toml` reads the charts through a cloud API instead (Claude Sonnet 5.5 through OpenRouter: + 5.0 min and 0.69 USD on this paper; the figures leave the machine). Both configs: [`configs/figure-to-data/`](configs/figure-to-data/README.md). Times: the [showcase](showcase/README.md) paper's `run.json` files and figure-to-data runs, release r7 on an NVIDIA GB10 (DGX Spark, 128 GB unified memory) with another conversion on the same GPU, so upper bounds; CPU-only is untimed. Peaks: GPU memory of the conversion process, measured 2026-10-01/02 on Docling v2.131.0 with the GPU otherwise idle (`.claude/AMIR_STAGE.md`); not tested on discrete 8, 16 or 24 GB cards. The first run downloads Granite-Vision 4.1-4B (about 13 GB on disk).
 
-## 🧠 The suggested config (what `amir-batch` does by default)
-
-| Stage | Model | Why |
-|---|---|---|
-| Layout + reading order | Docling **Heron** layout model | upstream default, fast |
-| Tables | **TableFormer** (cell text from the PDF) for a table whose box holds PDF text; **Granite-Vision 4.1-4B** (VLM, same weights as figures) for a table of contents, an image-only table and a page read by OCR; each one redoes what the other cuts off or leaves out | Granite-Vision retypes cells from the image: on trial tables it left rows out and misread digits; routed, 0.95 of the printed words in 17 of 18 flagged tables instead of 0 (r7) |
-| Figure descriptions | **Granite-Vision 4.1-4B** (VLM) | one paragraph per figure → `figures.jsonl[*].vlm_caption` |
-| Figure type | **BiomedCLIP** (zero-shot, PubMed-trained) | `ct`, `angiography`, `ecg`, `kaplan_meier`, `bar_chart`, ... → `figures.jsonl[*].figure_type` (83.5 % on a 97-figure medical sample vs 16.5 % for Docling's generic classifier) |
-| Noise filter | Docling generic picture classifier + bbox-repeat heuristic | tags + strips logos / badges / QR codes / repeated banners ("noise"); its generic label is *not* a figure type |
-| Chunking | Docling `HybridChunker`, MiniLM tokenizer, 512 tokens | ready for embeddings / RAG |
-
-VLM runtime: HF `transformers` by default; if [vLLM](https://github.com/vllm-project/vllm) is installed it is picked up automatically (`picture_description_engine="vllm"` to force). No LLM API calls: everything runs locally. The outputs are shaped so *your* LLM can read them (chunks, tables, figures as JSONL).
-
-## 📊 Optional step: the numbers behind the charts (`default-plusFigData`)
-
-After the conversion, `--figure-data` reads the data out of every figure typed as a chart and writes it back at the figure, marked as read by a model. It is a step of its own on the finished bundle, so it can also be run later on any output folder (`amir-figdata step <out> --method ...`), and it never changes a conversion's status.
-
-| Method | What reads the figure | The figure goes to | Needs |
-|---|---|---|---|
-| `--figure-data ollama` | a local open model (default **Gemma 4 26B-A4B, 4-bit QAT**) inside a measuring engine: the model lists the charts and the rules cut the figure by that list, axes calibrated, one call per chart, printed numbers preferred | nowhere | [Ollama](https://ollama.com), 16 GB GPU |
-| `--figure-data cloud` | two calls per figure to a cloud model's API endpoint (default **Claude Sonnet 5.5 through [OpenRouter](https://openrouter.ai)**; any OpenAI-compatible endpoint with `--figure-data-base-url`): a short one that lists the charts, by which the figure is cut, then the read, with the figure, a crop per chart and the printed text | the endpoint: OpenRouter and the model host it picks | an API key: `OPENROUTER_API_KEY` in the environment or in `.env` |
-| `--figure-data agent` | one agent session per figure: it looks closer where marks are dense, records chart by chart, and gets our checks back to correct itself | the model's provider (or nowhere, on a local model) | [Claude Code](https://claude.com/claude-code) CLI, logged in |
-
-Measured on 15 figures from 11 papers (10 data charts, 560 values). Sent to Claude Sonnet 5.5, a figure comes back usable either way: one API call per figure returned usable data for all 10 charts and all 560 values for 0.70 USD in 257 s; the agent returned usable data for all 10 and 470 values for 1.12 USD in 382 s. Gemini 3.8 Flash in the same call: 9 of 10 charts usable, 464 values, 0.73 USD, 1,181 s. The local model returned usable data for 6 of 10 charts and two readings that would mislead, so its output needs review. The prompts and checks were tuned on these same figures, so expect less elsewhere. And less it was, on one whole paper with denser figures (68 pages, 12 chart candidates, [round 4](docs/mini-bench/chart-to-data/round-4/README.md)): no method read it completely. Of 573 values in its six main figures, one call to Sonnet 5.5 returned 408 right for 0.91 USD (6 min of reading), one call to Gemini 3.8 Flash 554 for 1.42 USD (30 min; small segments of stacked bars under the wrong class), the agent 251 for 2.97 USD (14 min; nothing wrong, the unlabelled segments left out), the local model 83, with three figures that would mislead. Each run says what it left unread. All three are kept so you can choose by what may leave your machine, what you may spend and how good the numbers must be: **[results and evidence](docs/mini-bench/chart-to-data/round-3/README.md)**, how to run it in [RUN.md](RUN.md#figure-to-data-the-numbers-behind-the-charts).
-
-## 📦 What you get per PDF
+## What you get per PDF
 
 ```
-out/<pdf-name>/
-├── <pdf-name>.html         📄 the manuscript as ONE readable HTML file, figures inlined; every block
-│                              tagged with self_ref/page/bbox + a JSON manifest for agents; nothing
-│                              Docling extracted is dropped (headers, logos, figure text are marked)
-├── preview.embedded.html   👀 clickable viewer, ONE file, images inlined: share this
-├── preview.html            👀 same viewer, links to images/ (small; keep the folder together)
-├── <pdf-name>.md           📝 markdown, figures linked from images/
-├── <pdf-name>.embedded.md  📝 markdown, figures inlined (one file)
-├── chunks.jsonl            🤖 text chunks + headings + page numbers + self_refs
-├── tables.jsonl            🤖 one row per table: caption, markdown, html, cells
-├── figures.jsonl           🤖 one row per figure: caption, figure type, VLM description, noise flag
-├── nodes.jsonl             🤖 every document node with bbox
-├── document.json           🤖 full DoclingDocument (lossless)
-├── structure.json          🧭 outline (heading levels), each element's role / section / caption links, relabelled items
-├── run.json                🧾 engine release + git commit, models, options, timing, package versions, errors,
-│                              quality (label counts + warnings), structure_version, related PDFs
-├── check.json              ✅ self-check: every item in the HTML, PDF text recall per page, export fidelity, issues
-├── provenance.html         🧭 how it was made: every step in order (Docling / patched in this fork / ours / skipped),
-│                              models, settings and outcomes, from run.json and check.json
-├── methods.md              📝 a methods paragraph for a paper + software versions, with this run's numbers
-├── figure-to-data/         📊 only with --figure-data: per chart figure the high-resolution image, the context a reader
-│                              was given, figure-to-data.md / .json (what a model read from it), and runs/ with each run's config
-└── images/                 🖼️ page renders + figure/table crops
+out/
+├── pipeline_extrct_docling-<version>.html   how this folder's bundles were made: the steps per release, checks, fixes, figure readings
+└── my-paper/
+    ├── my-paper.html           the manuscript as ONE HTML file, figures inlined; every block tagged with page + box,
+    │                           a JSON manifest for agents; nothing Docling extracted is dropped (headers, logos, figure text marked)
+    ├── preview.embedded.html   clickable page viewer, one file (preview.html: the same, linking images/)
+    ├── my-paper.md             markdown, figures linked from images/ (my-paper.embedded.md: figures inlined)
+    ├── chunks.jsonl            text chunks + headings + pages + self_refs, ready for embeddings
+    ├── tables.jsonl            one row per table: caption, markdown, html, cells, the model that made it
+    ├── figures.jsonl           one row per figure: caption, figure type, VLM description, noise flag
+    ├── nodes.jsonl             every document node with its box;  document.json: the full DoclingDocument
+    ├── structure.json          outline (heading levels), each element's role, section and caption links
+    ├── run.json                release + git commit, options, models, package versions, timing, errors, quality
+    ├── check.json              self-check: every item in the HTML, PDF text recall per page, export fidelity, issues
+    ├── provenance.html         every step the PDF went through, in order (Docling / patched / ours / skipped), with model, settings, outcome
+    ├── methods.md              a methods paragraph for a paper + software versions, with this run's numbers
+    ├── figure-to-data/         only after the figure-to-data step: per chart figure the image, the reading, each run's config
+    └── images/                 page renders + figure/table crops
 ```
 
-**Citable:** every chunk/table/figure carries a `self_ref` (e.g. `#/texts/12`). Open `preview.html?ref=%23%2Ftexts%2F12` to jump to the highlighted box on the page, or `<pdf-name>.html#texts-12` for the same block in the reading view (its `data-page` / `data-bbox` give the page region). See [docs/hand-off-notes/hand-off-note-for-citation.md](docs/hand-off-notes/hand-off-note-for-citation.md).
+Every chunk, table and figure carries a `self_ref` (e.g. `#/texts/12`): `preview.html?ref=%23%2Ftexts%2F12` opens the page with that box highlighted, `my-paper.html#texts-12` the same block in the reading view ([citation hand-off note](docs/hand-off-notes/hand-off-note-for-citation.md)). VLM descriptions read well but can misstate numbers: check the figure before citing a value. File by file: [RUN.md](RUN.md#what-lands-in-dataoutpdf-stem).
 
-## 🔬 Worked example: one paper, three configs (real output, committed)
+## The numbers behind the charts (figure-to-data)
 
-Input: [`showcase/Public-test-manuscript.pdf`](showcase/Public-test-manuscript.pdf): *Vision-Language and Large Language Model Performance in Gastroenterology* (arXiv preprint, 68 pages; Safavi-Naini et al., [arXiv:2409.00084](https://arxiv.org/abs/2409.00084), published in *npj Digital Medicine* 2025). The paper and its outputs are CC BY-NC-ND 4.0, not MIT: see [`showcase/LICENSE`](showcase/LICENSE).
+A step of its own after the conversion reads the data out of every chart figure and writes it back at the figure, marked as a model's reading; it never changes a conversion's status. Run it with the conversion (`amir-batch ... --figure-data-config <file>`) or later on any output folder (`amir-figdata step <output folder> --config <file>`).
 
-| Config | Output | Time |
-|---|---|---|
-| Fast (no VLM) | [`showcase/fast/`](showcase/fast/Public-test-manuscript/) | 61 s |
-| Middle (VLM on figures only) | [`showcase/figures-vlm/`](showcase/figures-vlm/Public-test-manuscript/) | 2.4 min |
-| Suggested default | [`showcase/default/`](showcase/default/Public-test-manuscript/) | 11.6 min |
+- **Methods**: `ollama` (a local model, nothing leaves the machine), `cloud` (an OpenAI-compatible API endpoint, OpenRouter by default), `agent` (the Claude Code CLI, one session per figure).
+- **The cloud key**: by default the variable `OPENROUTER_API_KEY` (environment or `.env`); [`recommended-cloud.toml`](configs/figure-to-data/recommended-cloud.toml) names `OPENROUTER_API_KEY_GG` (`api_key_env`): put your own variable's name there, or pass `--figure-data-key-env` (`amir-figdata step --api-key-env`).
+- **Latest whole-paper measurement**, [round 5](docs/mini-bench/chart-to-data/round-5/README.md) (2026-11-19, the showcase paper, 573 values in its six main figures, cloud at effort high): Sonnet 5.5 378 right, Gemma 4 26B 148. At the recommended effort medium (a check of 2026-11-20): 258 right, 96 % of what it returned, for 0.70 instead of 1.06 USD. No method reads a dense paper completely; each run says what it left unread.
+- **Evidence**: [the chart-to-data mini bench](docs/mini-bench/chart-to-data/README.md), rounds 1 to 5 (the agent and Gemini 3.8 Flash last in [round 4](docs/mini-bench/chart-to-data/round-4/README.md)); how to run it: [RUN.md](RUN.md#figure-to-data-the-numbers-behind-the-charts).
 
-All three: **68 pages · 15 figures · 17 tables · 126–137 chunks · 0 errors · `check.json` OK.**
-➡️ **[showcase/README.md](showcase/README.md)** compares them side by side (figure descriptions, table accuracy, versions) and helps you pick one.
+## Examples
 
-Known rough edges: some supplementary figures/tables have no detected caption, the figure typer mislabels some charts (2 of 15 here, both with low confidence), and VLM descriptions can misstate numbers. Check the figure itself before citing a value.
+- **[`showcase/`](showcase/README.md)**: one 68-page paper (Safavi-Naini et al., [arXiv:2409.00084](https://arxiv.org/abs/2409.00084)) in three conversion configs, full output committed, plus the figure-to-data step on the default bundle. Made by release r7 (2026-11-20), so its bundles have no `provenance.html` or `methods.md` (both came in r9). The paper and its outputs are **CC BY-NC-ND 4.0, not MIT** ([`showcase/LICENSE`](showcase/LICENSE)).
+- **[`data/test/release-set/`](data/test/release-set/)**: six openly licensed inputs (US public domain and CC BY 4.0 papers, one page as an image only, a Word file), converted with the defaults by every release from r9 on into `conversions/<version>/`; sources, hashes and licence texts in `SOURCES.md`.
 
-## 🧩 What this fork adds on top of Docling
+## What this fork adds on top of Docling
 
-- `docling/engines/`: the Amir Engine (`PdfEngine`), the only new code subtree
-- `amir-batch` CLI: batch conversion with a rich summary table, skip-existing + retries, and a per-bundle self-check (`check.json`: every item in the HTML, PDF text-layer recall per page, export fidelity; `--check-only` re-checks existing bundles; `--compare` A/Bs against full-page GraniteDocling)
-- Markdown and chunks mark model-written text (`<!--<annotation kind="description">-->…<!--<annotation/>-->`) and keep a table's printed PDF text when the table model dropped words
-- Clickable HTML bbox viewer, linked + standalone versions, deep-linkable by `self_ref`
-- Agent-ready JSONL (chunks / tables / figures / nodes) + `run.json` provenance
-- Location for every element: `<h1>` title and `<h2>`..`<h6>` by heading level (from numbering, standard section names and the PDF's own type), `data-role` / `data-section-ref` on each block, tables and figures tied to their caption and number, running lines and watermarks marked as furniture / background instead of headings or body text (`structure.json`, `docling/engines/structure.py`)
-- A conversion that lost its structure does not report plain `SUCCESS`: `run.json` → `quality` has stable warning codes, a blocking one sets `PARTIAL_SUCCESS`
-- Standalone `<pdf-name>.html` that keeps everything Docling extracted (page headers/footers, text inside figures, table footnotes, reference numbers, formula text), marked rather than dropped
-- Noise filter for journal logos and repeated banners, which never hides a picture BiomedCLIP confidently calls a medical image
-- BiomedCLIP medical figure types (`ecg`, `ct`, `ultrasound`, `kaplan_meier`, ...)
-- Repair of words the PDF parser splits around ligatures ("speci fi city" → "specificity"), checked against the PDF's own text
-- Granite-Vision 4.1-4B figure-description preset + Granite-Vision tables, with fixes so they load under current `transformers`
+- **`docling/engines/`, the Amir Engine** (`PdfEngine`), the fork's own code subtree, and the **`amir-batch`** CLI: batch conversion with a summary table, skip-existing and retries, Word and ZIP inputs, supplements paired with their manuscript, and a self-check per bundle (`check.json`; `--check-only` re-checks existing bundles).
+- **One folder per PDF made for agents**: a standalone `<stem>.html` that keeps everything Docling extracted (marked, not dropped), JSONL for chunks, tables, figures and nodes, a clickable viewer deep-linkable by `self_ref`, model-written text marked as such in the markdown and the chunks.
+- **Structure**: the title as `<h1>`, heading levels from numbering, section names and the PDF's own type, each block's role and section, tables and figures tied to their caption and number, running lines and watermarks kept as furniture or background (`structure.json`); a conversion that lost its structure reports `PARTIAL_SUCCESS`, not `SUCCESS`.
+- **Tables by the model that has their text**: TableFormer where the PDF holds the table's text, Granite-Vision 4.1-4B (a VLM) for a table of contents, an image-only table and a page read by OCR, each redoing what the other cuts off or leaves out.
+- **Figures**: Granite-Vision 4.1-4B descriptions, BiomedCLIP medical figure types (`ct`, `ecg`, `kaplan_meier`, ...), and a noise filter for journal logos and repeated banners.
+- **Text the PDF gets wrong**, repaired against the PDF's own text: words split around ligatures, fonts without a Unicode map (decoded, or the page read by OCR), words docling-parse runs together in tight justified text (temporary); plus upstream bugs patched in place (cross-page merges, diagonal watermarks, `<` inside table cells).
+- **The numbers behind the charts**: the figure-to-data step (`amir-figdata`) with a local, a cloud and an agent method.
+- **Provenance**: every bundle's `run.json` names the release, commit and options; `provenance.html` and `methods.md` describe the run; each output folder gets `pipeline_extrct_docling-<version>.html`; releases are git tags you can pin.
 
-More: [RUN.md](RUN.md) (CLI reference) · [.claude/HANDOFF.md](.claude/HANDOFF.md) (architecture + defaults).
+More: [RUN.md](RUN.md) (CLI reference) · [.claude/HANDOFF.md](.claude/HANDOFF.md) (architecture, defaults, known issues).
 
-## 📌 Releases: pin a version
+## Releases: pin a version
 
 Releases of this fork are git tags named `extrct_docling-v<docling version>-r<n>`: the upstream Docling version the fork is built on, plus `-r<n>`, the fork's revision on that base (`-r2` is the next fork release on the same Docling, a Docling upgrade restarts at `-r1`). Every bundle's `run.json` has an `engine` block with that version and, when run from a git checkout, the exact commit (`git_commit`) and whether tracked files had uncommitted changes (`git_dirty`). Any output can be traced back to the code that produced it.
 
 | Release | Date | Based on | What's in it |
 |---|---|---|---|
 | [`extrct_docling-v2.131.0-r9`](https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r9) | 2026-11-25 | Docling v2.131.0 | **docling-parse 7.28, and how each bundle was made.** Docling's PDF parser moves from docling-parse 7.20 to 7.28 (docling-core 2.98 → 2.99): it reads r8's look-alike letters right by itself (r8's letter repair is gone) and splits fewer words ("I mplantation", "L VEF" read whole; on a 352-page supplement document recall 0.974 → 0.991 and tables with low cell recall 76 → 16 of 176). The words it still runs together in tightly justified text are now spaced by the gaps between their glyphs, since r8's second decode does nothing on 7.28: on a JAMA paper the check is clean and recall 0.981 → 0.985; letters never change (`PdfPipelineOptions.repair_parser_text`, temporary). Every bundle has `provenance.html`, a diagram of each step the PDF went through (Docling's, the fork's patches, the engine's) with its model, settings and outcome, and `methods.md`, a methods paragraph for a paper filled from the bundle's own record (`amir-batch --check-only` writes both for existing bundles). A batch run from a worktree records its inputs' paths again. Reconvert the bundles r8 repaired or the check flags first; results: `.claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md` §9. |
+
+<details><summary>Earlier releases (r1–r8)</summary>
+
+| Release | Date | Based on | What's in it |
+|---|---|---|---|
 | [`extrct_docling-v2.131.0-r8`](https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r8) | 2026-11-25 | Docling v2.131.0 | **Reconvert papers whose words run together or whose characters read as look-alikes.** Docling's PDF parser (docling-parse 7.20) joins the words of tightly justified text without space characters ("studiesandsmallrandomizedclinicaltrials", JAMA papers: 17 of 416 bundles, 82 pages) and reads some Calibri subsets as look-alikes ("RepoƌtiŶg SuŵŵaƌǇ", "ϴϱϬϬ" for 8500). A temporary repair (`docling/utils/parser_repair.py`, until the parser upgrade) decodes such a page again with tighter word spacing, kept only where that separates the words and splits none, and takes pdfium's reading for the look-alike characters; Greek letters a Symbol font prints from ASCII codes (μm, π) are left as they are. `run.json` → `quality.parser_repair` names the pages; `check.json` → `text_quality` names pages that still show either fault, or glyph numbers of a font without a Unicode map. A PDF made from a Word file named like a PDF of the batch is bundled as `<name>_docx`, and the PDF keeps the plain name (was `_2`). `PdfPipelineOptions(repair_parser_text=False)` turns the repair off. |
 | [`extrct_docling-v2.131.0-r7`](https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r7) | 2026-11-20 | Docling v2.131.0 | **Reconvert for the tables.** Each table goes to the model that has its text: TableFormer (cell text from the PDF) for a table whose box holds PDF text, Granite-Vision for a table of contents, an image-only table and a page read by OCR, and each redoes what the other cuts off or leaves out. Granite-Vision, the only table model before, retyped cells from the image: on 65 trial papers it left printed rows out and misread digits in tables the check passed (177 for 172, 118/1379 for 1178/1379). Measured on single pages: of 18 flagged tables 17 hold 0.95 of their printed words instead of 0, of 80 random flagged ones 68, of 40 that passed 38; the table stage is about 100 times faster. `tables.jsonl` → `structure_model` names the model. The OTSL parser no longer ends a cell at a printed `<` ("p<0.001"). The footnotes of tables and figures are in the markdown and the chunks too, as in the HTML (350 footnotes were in the HTML only). Two recommended configs of the figure-to-data step in `configs/figure-to-data/` (cloud: Sonnet 5.5, effort medium; local: Gemma 4 in Ollama), for `amir-figdata step --config` and `amir-batch --figure-data-config`; the step reads several bundles at a time (`--workers`, each in a process of its own). |
 | [`extrct_docling-v2.131.0-r6`](https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r6) | 2026-11-20 | Docling v2.131.0 | **Reconvert PDFs whose text does not say what the page prints:** a font embedded without a Unicode map leaves its glyph codes in the PDF's text (`6DPSOH VL]H` where the page prints "Sample size"), and r5 converted such pages to unreadable text with status `SUCCESS` (found in 5 of 87 PDFs, 135 pages; one supplement on all of its 57). The conversion now reads the PDF's text through its fonts (`docling/utils/text_layer.py`): glyph numbers of the standard order are decoded exactly, a page that cannot be decoded is read by OCR, and `run.json` → `quality.text_layer` and `check.json` → `text_layer` name the pages. `amir-batch <folder> --only <file.pdf>` converts chosen PDFs of a folder again and leaves the other bundles as they are. Also: the cloud method's read call asks for `medium` reasoning effort (was `high`: a third cheaper and twice as fast, with fewer values from dense charts; `amir-figdata read --effort high` for those); the pre-push scan no longer takes a paper's name for a key. |
@@ -153,6 +103,8 @@ Releases of this fork are git tags named `extrct_docling-v<docling version>-r<n>
 | [`extrct_docling-v2.131.0-r3`](https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r3) | 2026-11-04 | Docling v2.131.0 | Bundle self-check (`check.json`: every item in the HTML, PDF text-layer recall per page, export fidelity vs `document.json`, ligature splits, degenerate tables, empty chunks; `--check-only` re-checks existing bundles); `amir-batch` skips complete bundles (same file, release and options), retries engine exceptions, exits 1 / 3 / 0 for failures / check issues / clean, builds one engine per batch and suffixes colliding folder names; VLM captions no longer end in `<\|end_of_text\|>`; markdown and chunks mark VLM descriptions and carry a table's printed PDF text when the table model dropped words; heading-only chunks dropped; crops and noise flags matched by `self_ref`; table PDF-text recall read from the right region on cropped or rotated pages; Granite-Vision truncation logged; failed export steps recorded in `run.json` (written last, `complete: true`) instead of aborting the bundle; HTML manifest built from this run's files; `picture_area_threshold` 0.03 (was 0.05); `run.json` adds `engine.release`, `source.binary_hash`, torch CUDA build; a Granite-Vision table whose generation loops (budget hit) or whose grid is degenerate is redone by TableFormer matched to the PDF text cells (`tableformer_fallback`, default on) |
 | [`extrct_docling-v2.131.0-r2`](https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r2) | 2026-11-03 | Docling v2.131.0 | The HTML also keeps captions and footnotes of code blocks (a boxed prompt Docling reads as code loses its "Table SI.x" caption in Docling's HTML) and any other child of a text item; `html_written_by` in the manifest names the release that wrote the HTML when it differs from the one that converted the PDF (`rebuild_document_html`) |
 | [`extrct_docling-v2.131.0-r1`](https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r1) | 2026-11-03 | Docling v2.131.0 | First release: everything listed above, plus a cap on Granite-Vision table generation (it used the tokenizer's unset ~1e30 `model_max_length`, so a boxed prompt laid out like a table generated for over an hour) and, for a table whose model-typed cells miss words printed in its box, that box's PDF text in the HTML |
+
+</details>
 
 Pin it from another project:
 
@@ -167,6 +119,12 @@ uv add "docling-slim[standard,feat-ocr-rapidocr-onnx,models-vlm-inline] @ git+ht
 
 In code, `docling.engines.ENGINE_VERSION` gives the release (`"2.131.0-r9"`).
 
+## Licence and how to cite
+
+The code is under the MIT licence, as Docling's ([`LICENSE`](LICENSE)); the models have their own licences (see their packages). The showcase paper and its conversions are CC BY-NC-ND 4.0 ([`showcase/LICENSE`](showcase/LICENSE)); the release set's inputs keep their own licences, quoted in `data/test/release-set/SOURCES.md`.
+
+To cite a conversion, name the release and commit its `run.json` records under `engine` (the tag links above), and cite Docling (the Docling Technical Report, arXiv:2408.09869; BibTeX in [Docling's README](#docling-upstream) under References). Each bundle's `methods.md` holds a methods paragraph with that run's versions, models and numbers.
+
 ---
 
 <a id="docling-upstream"></a>
@@ -176,6 +134,8 @@ In code, `docling.engines.ENGINE_VERSION` gives the release (`"2.131.0-r9"`).
     <img loading="lazy" alt="Docling" src="https://github.com/docling-project/docling/raw/main/docs/assets/docling_processing.png" width="100%"/>
   </a>
 </p>
+
+<details><summary><b>Docling (upstream) README</b></summary>
 
 # Docling (upstream)
 
@@ -338,3 +298,5 @@ The project was started by the AI for knowledge team at IBM Research Zurich.
 [docling_document]: https://docling-project.github.io/docling/concepts/docling_document/
 [integrations]: https://docling-project.github.io/docling/integrations/
 [extraction]: https://docling-project.github.io/docling/_generated/examples/extraction/
+
+</details>

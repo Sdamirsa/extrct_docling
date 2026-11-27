@@ -1,9 +1,10 @@
-# Claude Code router — docling-slim
+# Claude Code router — extrct_docling (package `docling-slim`)
 
 The user's intent dictates which artifact handles a request. Consult this first.
 
 ## Local stack
-- Language: python  •  Build: `uv build`  •  Test: `uv run pytest`  •  Lint: `ruff check .`
+- Language: python  •  Build: `uv build`  •  Test: `uv run --no-sync pytest`  •  Lint: `uv run --no-sync ruff check .`
+- On this machine (DGX Spark, CUDA torch installed by hand) every command is `uv run --no-sync`: a plain `uv run`, `uv sync`, `make check` or `make test` puts the PyPI torch back (`.claude/HANDOFF.md` §6).
 - See `.claude/rules/*` for path-scoped conventions.
 
 ## Workflows (skills auto-trigger; also explicit `/skill-name`)

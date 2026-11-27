@@ -1,21 +1,32 @@
 # Running `amir-batch`
 
-How to convert PDFs in `samples/` through `PdfEngine` (the Amir Engine), and
-what happens to PDFs that were already processed.
+How to convert PDFs through `PdfEngine` (the Amir Engine), and what happens
+to PDFs that were already processed. Local working sets live in `data/`
+(git-ignored except `data/README.md` and `data/test/`); without `-o` the
+bundles go to `data/out/`.
+
+The commands below are written `uv run ...`. Where CUDA torch was installed
+by hand (the DGX Spark and other Linux aarch64 machines, Windows; see
+[Install](#install)) write `uv run --no-sync ...` instead: a plain `uv run`
+syncs the environment to `uv.lock` and puts the PyPI torch back.
 
 ## TL;DR — the command you need right now
 
-The working set is `samples/aca-papers/` (18 papers and 5 supplements); its
-bundles go to `samples/aca-papers_out/`. Everything older (earlier sample
-sets and their outputs) is under `samples/archived/`.
+The working set is `data/aca-papers/` (18 papers and 5 supplements); its
+bundles go to `data/aca-papers_out/`. The two trial sets are
+`data/nirct_validation22/` and
+`data/nirct_remaining127_pdfs/nirct_remaining127/` (bundles in
+`data/nirct_validation22_out/` and `data/nirct_remaining127_out/`);
+everything older (earlier sample sets and their outputs) is under
+`data/archived/`. Run `ls data` for what is there now.
 
 ```bash
-uv run --no-sync amir-batch samples/aca-papers -o samples/aca-papers_out \
+uv run --no-sync amir-batch data/aca-papers -o data/aca-papers_out \
     --supplement "PULSE Supplementary.pdf=Wang_et_al_2026_A_knowledge_enhanced_domain_aware_large_language.pdf"
 ```
 
 The numbers behind the charts are a step after it, with one of the two recommended step configs
-(`configs/figure-to-data/README.md`): `uv run --no-sync amir-figdata step samples/aca-papers_out --config
+(`configs/figure-to-data/README.md`): `uv run --no-sync amir-figdata step data/aca-papers_out --config
 configs/figure-to-data/recommended-cloud.toml` (Claude Sonnet 5.5 through OpenRouter, five bundles at a
 time) or `recommended-local.toml` (Gemma 4 in Ollama); `amir-batch ... --figure-data-config <file>` does
 both in one command.
@@ -38,9 +49,9 @@ new release reconverts every older bundle it is pointed at, on purpose, and
 the simple command is also the right one:
 
 ```bash
-uv run amir-batch samples/ -o samples/out              # converts only what is new
-uv run amir-batch samples/ -o samples/out --no-skip-existing   # redo everything
-uv run amir-batch samples/ -o samples/out --check-only # re-check existing bundles, no conversion
+uv run amir-batch data/papers -o data/papers_out                     # converts only what is new
+uv run amir-batch data/papers -o data/papers_out --no-skip-existing  # redo everything
+uv run amir-batch data/papers -o data/papers_out --check-only        # re-check existing bundles, no conversion
 ```
 
 Bundles written before `-r3` have no `complete` field, so they are converted
@@ -49,6 +60,66 @@ once more and then skipped from then on.
 A PDF whose engine raised is retried once (`--retries N` to change). Ctrl-C
 stops the batch, prints the rows done so far and exits 130; the interrupted
 bundle has no `complete: true`, so the next run redoes it.
+
+## Install
+
+```bash
+git clone https://github.com/Sdamirsa/extrct_docling.git && cd extrct_docling
+uv sync --frozen --no-group docs --extra standard --extra feat-ocr-rapidocr-onnx --extra models-vlm-inline
+```
+
+The same install command everywhere; only the PyTorch step differs. Needs
+[uv](https://docs.astral.sh/uv/) and Python 3.10+.
+
+| Platform | After the install command | Run with |
+|---|---|---|
+| **Linux x86_64** + NVIDIA | nothing: CUDA torch comes from PyPI | `uv run ...` |
+| **DGX Spark / Jetson (Linux aarch64)**, the tested machine | CUDA torch by hand: `uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu130` (the DGX Spark runs torch 2.14.0+cu130). Do **not** use `--all-extras` / `make setup`: there is no `onnxruntime-gpu` wheel for aarch64 | **`uv run --no-sync ...`**; a plain `uv run`, `uv sync` or `make check` puts the locked PyPI torch back. Package upgrades go in with `uv pip install <name>==<version>` |
+| **Windows 10/11** + NVIDIA | `uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu128` (PyPI torch on Windows is CPU-only) | **`uv run --no-sync ...`**, which stops uv from swapping the CUDA build back to the CPU one |
+| macOS (Apple Silicon) | nothing | `uv run ...`; runs on MPS/CPU, the default VLM config is slow, prefer the fast config |
+
+Check the GPU is visible: `uv run --no-sync python -c "import torch; print(torch.cuda.is_available())"`.
+Paths work with either slash style (`out\my-paper` on Windows is fine); all
+outputs are UTF-8 and use `/` in their internal links, so a bundle made on
+Linux opens on Windows and vice versa.
+
+### Hardware
+
+| Config | Command | GPU | 68-page paper |
+|---|---|---|---|
+| **Default**: VLM figure descriptions; each table by the model that has its text (TableFormer, Granite-Vision VLM for tables without PDF text) | `amir-batch paper.pdf` | **≥ 24 GB** (measured peak **18.8 GiB**) | 311 s |
+| Middle: VLM figure descriptions, TableFormer tables | `amir-batch paper.pdf --no-granite-vision-tables` | **≥ 16 GB** (measured peak 11.5 GiB) | 213 s |
+| Fast: no VLM | `amir-batch paper.pdf --picture-description off --no-granite-vision-tables` | not required (peak 1.6 GiB when a GPU is present; CPU-only is slower, untimed) | 55 s |
+
+Times: `run.json` → `timing.duration_seconds` of the three `showcase/`
+bundles (release r7, 2026-11-20, NVIDIA GB10 / DGX Spark with 128 GB unified
+memory, HF `transformers` backend, BiomedCLIP figure typing on, another
+conversion running on the same GPU, so upper bounds). Peaks: GPU memory of
+the conversion process, measured 2026-10-01/02 on Docling v2.131.0 before
+the fork's first release, nothing else on the GPU (`.claude/AMIR_STAGE.md`);
+the minimums leave about 4 to 5 GiB headroom but have not been tested on
+discrete 24 GB / 16 GB cards. The first run downloads the Granite-Vision
+4.1-4B weights (about 13 GB on disk). The figure-to-data step with the local
+config needs a GPU with 16 GB for Gemma 4 26B in Ollama, loaded after the
+conversion models are released. The four tiers with their exact commands:
+[README § Pick a config for your GPU](README.md#pick-a-config-for-your-gpu).
+
+### The default config (what `amir-batch` does without flags)
+
+| Stage | Model | Why |
+|---|---|---|
+| Layout + reading order | Docling **Heron** layout model | upstream default, fast |
+| Tables | **TableFormer** (cell text from the PDF) for a table whose box holds PDF text; **Granite-Vision 4.1-4B** (VLM, same weights as figures) for a table of contents, an image-only table and a page read by OCR; each one redoes what the other cuts off or leaves out | Granite-Vision retypes cells from the image: on trial tables it left rows out and misread digits; routed, 0.95 of the printed words in 17 of 18 flagged tables instead of 0 (r7) |
+| Figure descriptions | **Granite-Vision 4.1-4B** (VLM) | one paragraph per figure → `figures.jsonl[*].vlm_caption` |
+| Figure type | **BiomedCLIP** (zero-shot, PubMed-trained) | `ct`, `angiography`, `ecg`, `kaplan_meier`, `bar_chart`, ... → `figures.jsonl[*].figure_type` (83.5 % on a 97-figure medical sample vs 16.5 % for Docling's generic classifier) |
+| Noise filter | Docling generic picture classifier + bbox-repeat heuristic | tags + strips logos / badges / QR codes / repeated banners ("noise"); its generic label is *not* a figure type |
+| Chunking | Docling `HybridChunker`, MiniLM tokenizer, 512 tokens | ready for embeddings / RAG |
+
+VLM runtime: HF `transformers` by default; if
+[vLLM](https://github.com/vllm-project/vllm) is installed it is picked up
+automatically (`picture_description_engine="vllm"` to force). The conversion
+makes no LLM API calls: everything runs locally. The outputs are shaped so
+*your* LLM can read them (chunks, tables, figures as JSONL).
 
 
 ## Which files of the input are processed
@@ -92,7 +163,7 @@ uv run amir-batch <pdf-or-dir> [<pdf-or-dir> ...] [OPTIONS]
 
 | Option | Default | What it does |
 |---|---|---|
-| `-o, --output-dir` | `samples/out` | Root output directory; one subfolder per PDF stem. |
+| `-o, --output-dir` | `data/out` | Root output directory; one subfolder per PDF stem. |
 | `-c, --compare / --no-compare` | off | Runs standard vs. full-page-VLM A/B per PDF (writes `standard/`, `full_page_vlm/`, `comparison.md` instead of the normal bundle). |
 | `--preview / --no-preview` | on | Renders the clickable HTML bbox viewer (`preview.html`). |
 | `--vlm-preset` | `granite_docling` | Full-page VLM preset, only used with `--compare`. |
@@ -103,6 +174,7 @@ uv run amir-batch <pdf-or-dir> [<pdf-or-dir> ...] [OPTIONS]
 | `--picture-area-threshold` | `0.03` | Smallest picture (fraction of the page area) that gets a VLM caption. Docling's default of 0.05 left real charts at 4-5 % of the page uncaptioned. |
 | `--skip-existing / --no-skip-existing` | **on** | Skip a PDF whose bundle is complete and error-free for the same file (binary hash, else name + size), engine release and options; otherwise reconvert and print why. |
 | `--retries` | `1` | Rerun a PDF that many more times when the engine raises, before marking it `EXCEPTION`. |
+| `--only FILE.pdf` | none | Convert only the PDFs with these file names (repeatable) and leave the other bundles as they are, whatever release wrote them; the whole input is still read, so a supplement keeps its manuscript. |
 | `--check-only` | off | Run the bundle self-check on existing bundles (writes `check.json`, rewrites `provenance.html` and `methods.md`), no conversion. |
 | `--pair-supplements / --no-pair-supplements` | **on** | A PDF named like another of the batch plus `Supplementary` (`supplement`, `supp`, `SI`, `appendix`, an optional number) is recorded as that manuscript's supplement: `run.json` of both gets `related` (role, file name, size, hash, bundle folder), the supplement `document_role: "supplement"`, and every element of its HTML `data-document-role`. |
 | `--supplement SUPP.pdf=MANUSCRIPT.pdf` | none | Pair two PDFs of the batch whose names do not say so (repeatable); recorded with `pairing: "explicit"`. |
@@ -110,23 +182,33 @@ uv run amir-batch <pdf-or-dir> [<pdf-or-dir> ...] [OPTIONS]
 | `--figure-data-model` | the backend's own | `gemma4:26b-a4b-it-qat` on Ollama, `anthropic/claude-sonnet-5.5` on the cloud endpoint (OpenRouter's name), `claude-sonnet-5-5` for the agent. |
 | `--figure-data-backend` | the method's own | Where the model runs. `cloud`: `openai-compatible` (an API endpoint). `agent`: `claude-cli` (the Claude Code CLI with its own login) or `ollama` (the agent on a local model). |
 | `--figure-data-base-url` | `https://openrouter.ai/api/v1` | `cloud`: the chat-completions endpoint, any that speaks the OpenAI format (a provider, a gateway, a local Ollama at `http://127.0.0.1:11434/v1`). |
-| `--figure-data-key-env` | `OPENROUTER_API_KEY` | `cloud`: the variable that holds the endpoint's API key, read from the environment, else from `.env`. |
+| `--figure-data-key-env` | `OPENROUTER_API_KEY` | `cloud`: the variable that holds the endpoint's API key, read from the environment, else from `.env`. `recommended-cloud.toml` sets `OPENROUTER_API_KEY_GG`. |
 | `--figure-data-ollama-url` | `http://127.0.0.1:11434` | `ollama`, and `agent` on the `ollama` backend: where Ollama listens. |
 | `--figure-data-when` | `end` | `end`: read the figures once the whole batch is converted (the conversion models are released first, the reading model loads once). `each`: after each PDF. |
+| `--figure-data-config FILE` | none | A step config (`configs/figure-to-data/recommended-cloud.toml`, `recommended-local.toml`): sets `--figure-data` and the `--figure-data-*` options; options given on the command line win, an unknown key is refused. The conversion's options are not in it. |
+| `--figure-data-effort` | the method's own | `cloud` and `agent`: how hard the model is asked to think (`low`, `medium`, `high`); `cloud` medium, `agent` high. |
+| `--figure-data-workers` | `1` | `cloud` and `agent`, with `--figure-data-when end`: bundles read at the same time, each in a process of its own. |
 
 ## Figure-to-data: the numbers behind the charts
 
-An optional step after the conversion (`default-plusFigData` is the
-suggested default plus `--figure-data ollama`). It never changes a
-conversion's status, and it can be run on its own at any later time:
+An optional step after the conversion, off by default; the recommended
+settings are the two step configs in
+[`configs/figure-to-data/`](configs/figure-to-data/README.md) (cloud:
+Sonnet 5.5 through OpenRouter; local: Gemma 4 26B in Ollama). It never
+changes a conversion's status, and it can be run on its own at any later
+time:
 
 ```bash
-uv run amir-batch samples/ -o samples/out --figure-data ollama     # convert, then read the charts
-uv run amir-figdata step samples/out --pdf-dir samples --method agent   # on an existing output folder
-uv run amir-figdata prepare samples/out --pdf-dir samples         # or phase by phase
-uv run amir-figdata read samples/out --method cloud
-uv run amir-figdata embed samples/out
+uv run amir-batch data/papers -o data/out --figure-data-config configs/figure-to-data/recommended-cloud.toml   # convert, then read the charts
+uv run amir-figdata step data/out --config configs/figure-to-data/recommended-local.toml   # on an existing output folder
+uv run amir-figdata step data/out --pdf-dir data/papers --method agent   # a method by hand; --pdf-dir when run.json's path no longer holds
+uv run amir-figdata prepare data/out --pdf-dir data/papers   # or phase by phase
+uv run amir-figdata read data/out --method cloud
+uv run amir-figdata embed data/out
 ```
+
+Without `--config` or `--method`, `amir-figdata step` and `read` use
+`ollama`.
 
 Three phases: **prepare** (no model: each chart candidate is captured from
 the PDF at high resolution with its printed text), **read** (one of three
@@ -145,14 +227,25 @@ batch summary's `check` column shows them as `charts shown/read/candidates`).
 
 Measured on 15 figures: [docs/mini-bench/chart-to-data/round-3](docs/mini-bench/chart-to-data/round-3/README.md).
 On one whole paper, command by command (time, cost, what each leaves in
-the bundle): [round-4](docs/mini-bench/chart-to-data/round-4/README.md).
-There the conversion took 11 to 12 minutes and the step 6 minutes
-(`cloud`, Sonnet 5.5), 14 (`agent`), 27 (`ollama`) or 30 (`cloud`,
-Gemini 3.8 Flash) for 12 chart candidates, some of them grids of up to
-eleven charts.
+the bundle): [round-4](docs/mini-bench/chart-to-data/round-4/README.md)
+(2026-11-19, all four setups, before r7's table routing: the conversion took
+11 to 12 minutes and the step 6 minutes (`cloud`, Sonnet 5.5), 14
+(`agent`), 27 (`ollama`) or 30 (`cloud`, Gemini 3.8 Flash) for 12 chart
+candidates, some of them grids of up to eleven charts). The latest round,
+[round-5](docs/mini-bench/chart-to-data/round-5/README.md) (2026-11-19,
+`ollama` and `cloud` with Sonnet 5.5 at effort high, three papers): on the
+showcase paper 148 and 378 of 573 values right, reading in 2,023 and 421 s.
+With the two recommended configs on the r7 showcase bundle (2026-11-20,
+`cloud` at effort medium): 5.0 min and 0.69 USD (cloud), 52 min (local),
+prepare to embed (`showcase/README.md`).
 
-**The cloud method's API key.** Put it in a `.env` file in the folder you
-run from (or any folder above it), or export it; `.env` is git-ignored:
+**The cloud method's API key.** The method reads the variable named by
+`--figure-data-key-env` (`amir-figdata`: `--api-key-env`; a config:
+`api_key_env`), by default `OPENROUTER_API_KEY`. `recommended-cloud.toml`
+names `OPENROUTER_API_KEY_GG`, the maintainer's: put your own variable's
+name there, or override it on the command line. Export the variable, or put
+it in a `.env` file in the folder you run from (or any folder above it);
+`.env` is git-ignored:
 
 ```
 OPENROUTER_API_KEY=sk-or-...
@@ -167,9 +260,10 @@ cheaper and four and a half times slower than Sonnet 5.5). For another
 endpoint: `--figure-data-base-url <url> --figure-data-key-env <VARIABLE>
 --figure-data-model <its model name>`. An endpoint on this machine (a
 local Ollama's `/v1`) needs no key. The call asks the model to think
-(`reasoning_effort` medium since r6; `amir-figdata read --effort high`
-costs half as much again and returns the unlabelled values of dense
-charts that medium leaves out) and allows 64,000 output tokens; an
+(`reasoning_effort` medium since r6 in `amir-batch` and `amir-figdata
+step`; `amir-figdata read` asks for `high` unless `--effort` says
+otherwise; high costs half as much again and returns the unlabelled values
+of dense charts that medium leaves out) and allows 64,000 output tokens; an
 endpoint that rejects the reply schema or the reasoning setting is asked
 again without it.
 
@@ -186,19 +280,8 @@ Defaults are VLM-heavy (`--granite-vision-tables` on, `--picture-description
 granite_vision_4b`) — expect first-run model downloads and a noticeably
 longer per-PDF time than a bare-bones run. If you're just checking that a new
 PDF parses, add `--picture-description off --no-granite-vision-tables` for a
-fast pass.
-
-**These defaults were broken until 2026-08-07** — both flags load
-`ibm-granite/granite-vision-4.1-4b`, whose connector is a Blip2-style
-Q-Former that the installed `transformers` doesn't support running under
-`sdpa` attention (huggingface/transformers#28005), and the picture-description
-path was additionally loading the model via a plain `AutoModel` that has no
-`.generate()`. Every PDF failed with `EXCEPTION` at pipeline-init time. Fixed
-in `docling/models/inference_engines/vlm/transformers_engine.py`,
-`docling/models/stages/table_structure/table_structure_model_granite_vision.py`,
-and `docling/engines/vlm_specs.py` — verified end-to-end on a real PDF with
-default flags: `SUCCESS`, non-empty `figures.jsonl[*].vlm_caption`, table
-structure model loads and runs. See `.claude/AMIR_STAGE.md` log for the entry.
+fast pass. (Granite-Vision 4.1-4B loads only through the fork's patches to
+Docling's `transformers` engine; history in `.claude/HANDOFF.md` §9.)
 
 The terminal report (rich table) shows one row per PDF: status, duration,
 page count, figures (with noise count), tables, chunks, errors, the bundle
@@ -214,7 +297,7 @@ failed components in the errs column. Exit code is `1` if any row ends
 table), else `0` — so `amir-batch … && next` stops only on real failures.
 `--check-only` follows the same rule.
 
-## What lands in `samples/out/<pdf-stem>/`
+## What lands in `data/out/<pdf-stem>/`
 
 ```
 <stem>.md              # primary markdown, noise pictures stripped
@@ -234,7 +317,16 @@ methods.md             # a methods paragraph for a paper + software versions, wi
 images/                # page renders + picture/table crops
 preview.html           # bbox viewer — needs images/ alongside it, see below
 preview.embedded.html  # same viewer, images inlined — a single shareable file
+figure-to-data/        # only after the figure-to-data step (see above)
 ```
+
+Beside the bundles, the output folder itself holds `_converted/` (the PDFs
+made from Word files or taken out of ZIP archives) and one page
+`pipeline_extrct_docling-<version>.html`: how the folder's bundles were
+made, per converting release, with the checks, any one-time fixes and the
+figure readings; `<version>` is the newest release whose code touched the
+folder, and the page is rewritten by `amir-batch`, `--check-only` and
+`amir-figdata step`.
 
 `<stem>.html` is the one-file version of the manuscript for humans *and* agents:
 Docling's HTML export (headings, lists, tables with merged cells, captions,
@@ -277,7 +369,7 @@ the rest are mostly formula spacing and text-layer artefacts. To (re)build it
 for an existing bundle without reconverting:
 
 ```bash
-uv run --frozen python -c "from pathlib import Path; from docling.engines import rebuild_document_html as r; [r(p.parent) for p in Path('samples/out').glob('*/document.json')]"
+uv run --no-sync python -c "from pathlib import Path; from docling.engines import rebuild_document_html as r; [r(p.parent) for p in Path('data/out').glob('*/document.json')]"
 ```
 
 **A PDF whose text does not say what the page prints** (since r6). Some
@@ -318,7 +410,7 @@ pages that still show either fault.
 
 `preview.html` is **not standalone** (use `preview.embedded.html` for that) — it references `images/page_NNNN.png`
 etc. by relative path. Sharing just the `.html` file renders a blank page;
-share the whole `samples/out/<stem>/` folder (or zip it). See
+share the whole `data/out/<stem>/` folder (or zip it). See
 [docs/hand-off-notes/hand-off-note-for-citation.md](docs/hand-off-notes/hand-off-note-for-citation.md)
 for what to hand to another agent/student and how it's used for citing
 extraction sources.
@@ -327,6 +419,6 @@ extraction sources.
 
 ```bash
 make validate   # mutating hooks on the changeset
-make check       # read-only checks
-uv run pytest tests/test_engines/   # targeted tests for this engine
+make check       # read-only checks (its ruff lines use plain `uv run`: not where torch was installed by hand)
+uv run --no-sync pytest tests/test_engines/ -q   # targeted tests for this engine
 ```

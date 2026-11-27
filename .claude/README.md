@@ -1,14 +1,17 @@
 # `.claude/` — Navigation Index
 
-This directory configures Claude Code for **docling-slim** (the extrct_docling
-fork hosting the **Amir Engine** build). The structure mirrors the official
-taxonomy.
+This directory configures Claude Code for **extrct_docling** (package
+`docling-slim`), the Docling fork hosting the **Amir Engine**. The structure
+mirrors the official taxonomy.
 
 ## Project-specific entry points
 
+- [STATUS.md](STATUS.md) — read first: current focus, next steps, watch-outs (rewritten by `/project-memory`).
+- [HANDOFF.md](HANDOFF.md) — architecture, defaults, known issues, setup.
 - [AMIR_TODO.md](AMIR_TODO.md) — phased build plan for the Amir Engine.
-- [AMIR_STAGE.md](AMIR_STAGE.md) — current phase, next action, blockers.
+- [AMIR_STAGE.md](AMIR_STAGE.md) — phase tables; its log ends 2026-11-04 (later: `Project-log.jsonl`).
 - [REPO_CONTEXT.md](REPO_CONTEXT.md) — condensed Docling architecture + where to plug Amir Engine in.
+- `plans/<date>-<topic>/PLAN.md` — work planned for a later session.
 
 ## What lives here
 

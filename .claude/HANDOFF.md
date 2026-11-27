@@ -1,6 +1,6 @@
 # Hand-off — `extrct_docling` (Amir Engine on Docling)
 
-> Use this as the first thing you read when you take over the repo. Cross-references: [REPO_CONTEXT.md](REPO_CONTEXT.md) (architecture map), [AMIR_STAGE.md](AMIR_STAGE.md) (live status), [AMIR_TODO.md](AMIR_TODO.md) (phase plan), [AMIR_cheatsheet.html](AMIR_cheatsheet.html) (commands).
+> Use this as the first thing you read when you take over the repo. Cross-references: [STATUS.md](STATUS.md) (current focus and next steps, rewritten by `/project-memory`), [REPO_CONTEXT.md](REPO_CONTEXT.md) (architecture map), [AMIR_STAGE.md](AMIR_STAGE.md) (phase tables; its log ends 2026-11-04, later history in `Project-log.jsonl`), [AMIR_TODO.md](AMIR_TODO.md) (phase plan), [AMIR_cheatsheet.html](AMIR_cheatsheet.html) (commands).
 
 ## 1 · TL;DR
 
@@ -34,16 +34,17 @@ extrct_docling/
 │       ├── provenance.py             # provenance.html (every step the PDF went through) + methods.md, from the bundle's own files
 │       ├── templates/                # fixed prose shipped in the wheel: provenance.html page, provenance_steps.json (step titles, sentences, owners), methods.md
 │       ├── sources.py                # inputs that are not PDFs: a .docx becomes a PDF (Docling's LibreOffice helper), a .zip stands for the PDF and Word files inside it
-│       └── cli.py                    # `amir-batch` typer CLI
+│       ├── cli.py                    # `amir-batch` typer CLI
 │       └── figure_data/              # the figure-to-data step (2026-11-18): prepare.py, methods/ (ollama, cloud + endpoint, agent + toolbox, claude_cli), reading.py, report.py, step.py, publish.py; the measured engine (pipeline, panels, evidence, readers, verify); `amir-figdata` CLI; design in .claude/reference/figure-data/
 ├── tests/test_engines/               # engine tests (pdf_engine, html_export, export_check, cli, figure_data); tests/data/figure_data/ holds the 5-figure smoke set + agent-made truth
-├── tools/figure-labeler/             # local HTML labelling kit (pack.py → self-contained folder; validate.py); packs under samples/figure-labeler-packs/ (git-ignored)
+├── tools/figure-labeler/             # local HTML labelling kit (pack.py → self-contained folder; validate.py); packs under data/figure-labeler-packs/ (git-ignored)
 ├── showcase/                         # demo bundles of the first author's paper — CC BY-NC-ND 4.0, NOT MIT (showcase/LICENSE)
-├── samples/                          # gitignored except README — working set `aca-papers/` → `aca-papers_out/`; earlier sets and outputs under `archived/`
+├── data/                             # was samples/ until 2026-11-27; git-ignored except README.md and test/ — sets `aca-papers/`, `nirct_validation22/`, `nirct_remaining127_pdfs/` with their bundles in `aca-papers_out/`, `nirct_validation22_out/`, `nirct_remaining127_out/`; `round-4-showcase/`, `figure-labeler-packs/`; earlier sets and outputs under `archived/`; `test/` (tracked) the truths per task and the release set; `amir-batch` writes to `data/out/` without `-o`
 ├── .claude/                          # project-local agent config
+│   ├── STATUS.md                     # current focus, next steps, watch-outs (rewritten by /project-memory)
 │   ├── REPO_CONTEXT.md               # architecture cheat-sheet
 │   ├── AMIR_TODO.md                  # phase plan
-│   ├── AMIR_STAGE.md                 # live status + log
+│   ├── AMIR_STAGE.md                 # phase tables + log up to 2026-11-04
 │   ├── AMIR_cheatsheet.html          # commands reference
 │   ├── HANDOFF.md                    # this file
 │   ├── issues-with-docling/          # open upstream bugs we ship around
@@ -68,13 +69,13 @@ from pathlib import Path
 from docling.engines import PdfEngine
 
 out = PdfEngine().convert(
-    Path("samples/my.pdf"),
-    output_dir=Path("samples/out"),
+    Path("data/my.pdf"),
+    output_dir=Path("data/out"),
     make_html_preview=True,
 )
 ```
 
-Produces `samples/out/<my>/`:
+Produces `data/out/<my>/`:
 
 | File | Content | When written |
 |---|---|---|
@@ -99,7 +100,7 @@ Produces `samples/out/<my>/`:
 The comparison runner (`run_comparison(...)` or `amir-batch --compare`) writes two subfolders and a side-by-side summary:
 
 ```
-samples/out/<my>/
+data/out/<my>/
 ├── standard/         # the bundle above, regular pipeline
 ├── full_page_vlm/    # the bundle above, produced via VlmPipeline (default GraniteDocling)
 └── comparison.md     # status / duration / page / figure / table / chunk counts + first lines of each markdown
@@ -121,7 +122,7 @@ Default `PdfEngine(...)` is intentionally heavy-and-good:
 | `chunk_tokenizer` | `sentence-transformers/all-MiniLM-L6-v2` | HybridChunker tokenizer |
 | `chunk_max_tokens` | `512` | Matches MiniLM `model_max_length` |
 
-**Heavy-mode implications**: first run downloads Granite-Vision 4.1-4b (~13 GB on disk; one model serves both tables and figures). After cache, conversion time per PDF goes from ~12 s (fast mode) to ~60–120 s (default). The maintainer accepted this trade-off — agents that prefer speed pass `picture_description=None, granite_vision_tables=False`.
+**Heavy-mode implications**: first run downloads Granite-Vision 4.1-4b (~13 GB on disk; one model serves both tables and figures). After cache, the 68-page showcase paper took 55 s in fast mode, 213 s with VLM figure descriptions only and 311 s with the defaults (r7, GB10, `run.json` → `timing.duration_seconds` of the three `showcase/` bundles, another conversion on the same GPU). The maintainer accepted this trade-off — agents that prefer speed pass `picture_description=None, granite_vision_tables=False`.
 
 **Why we built our own `granite_vision_4b` preset**: Docling only registers a `granite_vision` picture-description preset pointing at 3.3-2B. The newer 4.1-4B exists in `vlm_model_specs.py` but only as a full-page-VLM convert spec. Our preset lives in `docling/engines/vlm_specs.py` so switching to Qwen3-VL or a newer Granite is a one-line edit (change `default_repo_id`).
 
@@ -137,18 +138,20 @@ step <bundles> --config <file>` or `amir-batch ... --figure-data-config
 <file>`; command-line options win; an unknown key is refused. Runs of the
 two sets and the showcase use the cloud one.
 
+On this machine (DGX Spark, CUDA torch installed by hand) every command is `uv run --no-sync ...` (§6); on Linux x86_64 plain `uv run` works too.
+
 ```bash
-uv run amir-figdata step <output folder> --config configs/figure-to-data/recommended-cloud.toml   # the recommended step
-uv run amir-batch <pdf-or-folder>...                       # convert (rich progress + summary table)
-uv run amir-batch samples/ -o samples/out                  # custom output root
-uv run amir-batch samples/ --compare                       # standard + full-page VLM A/B
-uv run amir-batch samples/ --no-preview                    # skip HTML
-uv run amir-batch samples/ --picture-description off       # skip VLM captions (much faster)
-uv run amir-batch samples/ --no-granite-vision-tables      # use TableFormer instead of Granite-Vision
-uv run amir-batch samples/ --no-skip-existing              # redo bundles that are already complete (default: skip them)
-uv run amir-batch samples/ --check-only                    # re-run the bundle self-check on existing bundles, no conversion (also rewrites provenance.html + methods.md)
-uv run amir-batch samples/ --retries 2                     # engine exceptions are retried N times (default 1)
-uv run amir-batch --help                                   # all flags
+uv run --no-sync amir-figdata step <output folder> --config configs/figure-to-data/recommended-cloud.toml   # the recommended step
+uv run --no-sync amir-batch <pdf-or-folder>...                  # convert into data/out/ (rich progress + summary table)
+uv run --no-sync amir-batch data/aca-papers -o data/aca-papers_out   # custom output root
+uv run --no-sync amir-batch data/aca-papers --compare           # standard + full-page VLM A/B
+uv run --no-sync amir-batch data/aca-papers --no-preview        # skip HTML
+uv run --no-sync amir-batch data/aca-papers --picture-description off    # skip VLM captions (much faster)
+uv run --no-sync amir-batch data/aca-papers --no-granite-vision-tables   # use TableFormer instead of Granite-Vision
+uv run --no-sync amir-batch data/aca-papers --no-skip-existing  # redo bundles that are already complete (default: skip them)
+uv run --no-sync amir-batch data/aca-papers --check-only        # re-run the bundle self-check on existing bundles, no conversion (also rewrites provenance.html + methods.md)
+uv run --no-sync amir-batch data/aca-papers --retries 2         # engine exceptions are retried N times (default 1)
+uv run --no-sync amir-batch --help                              # all flags
 ```
 
 The CLI is `docling/engines/cli.py` (typer + rich), wired via `pyproject.toml` `[project.scripts]` as `amir-batch`. One `PdfEngine` is built per batch (models load once); the summary has a `check` column (`check.json` summary), rows with a failed export step show `SUCCESS*`, and the exit code is 1 when any row is FAILURE/PARTIAL_SUCCESS/EXCEPTION/SUCCESS*/MISSING/INCOMPLETE, 3 when the only problems are bundle-check issues, else 0 (same rule for `--check-only`). Output folders are sanitized stems; collisions within a batch (or with a folder holding a different PDF) get `_2`, `_3`... Ctrl-C ends the batch with exit 130.
@@ -157,8 +160,15 @@ The CLI is `docling/engines/cli.py` (typer + rich), wired via `pyproject.toml` `
 
 ```bash
 # aarch64 / Jetson / DGX Spark — `make setup` and `uv sync --all-extras` are BROKEN
-# (no onnxruntime-gpu wheel). Use this targeted install instead:
+# (no onnxruntime-gpu wheel). Use this targeted install instead, once:
 uv sync --frozen --no-group docs --extra standard --extra feat-ocr-rapidocr-onnx --extra models-vlm-inline   # onnx extra keeps RapidOCR working; models-vlm-inline brings open-clip-torch for figure types
+
+# Then CUDA torch by hand (this machine runs torch 2.14.0+cu130, torchvision 0.29.0+cu130):
+uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu130
+
+# From then on: `uv run --no-sync ...` only. A plain `uv run`, `uv sync`, `make check` or
+# `make test` syncs the env to uv.lock and puts the PyPI torch back. Upgrade one package
+# with `uv pip install <name>==<version>` (as for docling-parse 7.28 in r9, §9).
 
 # Reinstall the package whenever pyproject scripts/entries change:
 uv pip install -e .
@@ -170,8 +180,8 @@ The `standard` extra includes `format-pdf`, `models-local` (torch), `feat-ocr-ra
 
 ```bash
 make validate                              # full pre-commit gate (ruff, ty, tach, etc.)
-make check                                 # read-only checks
-make test                                  # full pytest
+make check                                 # read-only checks (plain `uv run` inside: not on this machine, §6)
+make test                                  # full pytest (plain `uv run` inside: not on this machine, §6)
 uv run --no-sync pytest tests/test_engines/ -q   # engine tests (about 2.5 min — 128 pass, 1 skip on 2026-11-25, docling-parse 7.28)
 ```
 
@@ -188,8 +198,10 @@ uv run --no-sync pytest tests/test_engines/ -q   # engine tests (about 2.5 min �
 
 ## 9 · Known issues + non-obvious things to know
 
-- **Reading-order column-flip on mixed-layout pages** — `samples/archived/test-pdf-ai-manuscript.pdf` is the reproducer. Docling's layout post-processor emits the right column before the left when a full-width region (abstract spillover) sits above a two-column body. Documented in `.claude/issues-with-docling/reading-order-mixed-layout-page.md`. Not yet filed upstream. Workaround #1 (`force_backend_text=True`) is hypothesised, untested. We ship as-is; revisit when a downstream consumer's hierarchy depends on order.
+- **`samples/` became `data/` on 2026-11-27** (`mv samples data`; `amir-batch` writes to `data/out/` without `-o`). Records written before keep their `samples/...` paths and are not rewritten: the dated entries below, the logs, the mini-bench configs and timings, `tests/data/figure_data/testset-5.json`, and the bundles' own `run.json` (`source.input`). Read `samples/<x>` there as `data/<x>`.
+- **Reading-order column-flip on mixed-layout pages** — `data/archived/test-pdf-ai-manuscript.pdf` is the reproducer. Docling's layout post-processor emits the right column before the left when a full-width region (abstract spillover) sits above a two-column body. Documented in `.claude/issues-with-docling/reading-order-mixed-layout-page.md`. Not yet filed upstream. Workaround #1 (`force_backend_text=True`) is hypothesised, untested. We ship as-is; revisit when a downstream consumer's hierarchy depends on order.
 - **Upstream bug, patched in the fork: cross-page merges on pages of another size.** `ReadingOrderModel` converted the box of a paragraph's continuation with the height of the page the paragraph *starts* on, so a continuation from a landscape page (612 pt high) onto a portrait one (792 pt) landed 180 pt too low (showcase p7 `#/texts/44`: t 537 instead of 717). The fork passes the continuation's own page height (`readingorder_model.py`, `materialize_siblings`; test `tests/test_readingorder_cross_page_merge.py`); to be filed upstream. `check.json`'s `uncovered_text` is what catches this class of bug.
+- **Granite-Vision 4.1-4B loads only through the fork's patches** (both default flags load `ibm-granite/granite-vision-4.1-4b`; until 2026-08-07 every PDF failed with `EXCEPTION` at pipeline init). Its connector is a Blip2-style Q-Former that the installed `transformers` does not run under `sdpa` attention (huggingface/transformers#28005), and the picture-description path loaded the model through a plain `AutoModel` without `.generate()`. Fixed in `docling/models/inference_engines/vlm/transformers_engine.py`, `docling/models/stages/table_structure/table_structure_model_granite_vision.py` and `docling/engines/vlm_specs.py`; verified end to end with the default flags (`AMIR_STAGE.md`, 2026-08-07). After a `transformers` upgrade, convert one PDF with the defaults before anything else.
 - **OCR is rarely active** on born-digital PDFs — `pypdfium2` provides the text. RapidOCR fires only on figure-region crops and usually returns empty. The "RapidOCR returned empty result!" warning is normal. If you ever process scans, the right upgrade is `run_comparison(vlm_preset="nanonets_ocr2")`, not switching the OCR engine.
 - **vLLM** is not installed in this env. The engine defaults to `picture_description_engine="default"` which uses `AUTO_INLINE` and gracefully falls back to transformers. Forcing `"vllm"` without `pip install vllm` crashes the pipeline at convert time, not at engine construction.
 - **`run.json` uses `serialize_as_any=True`** on `pipeline_options.model_dump()` so subclass fields like `layout_options.model_spec` survive (otherwise pydantic strips them — see Docling commit history).
@@ -230,6 +242,7 @@ git submodule add -b dgx https://github.com/Sdamirsa/extrct_docling.git vendor/e
 git submodule update --init --recursive
 cd vendor/extrct_docling
 uv sync --frozen --no-group docs --extra standard --extra feat-ocr-rapidocr-onnx --extra models-vlm-inline   # onnx extra keeps RapidOCR working; models-vlm-inline brings open-clip-torch for figure types
+# aarch64 / Windows: then CUDA torch by hand and `uv run --no-sync` from then on (§6)
 
 # Then use the package the same way as in this repo:
 python -c "from docling.engines import PdfEngine; print(PdfEngine)"
@@ -244,11 +257,11 @@ git add vendor/extrct_docling && git commit -m "pin extrct_docling@extrct_doclin
 
 ## 12 · What to do next (if you take over)
 
-Start from `.claude/STATUS.md` (rewritten by every `/project-memory`); its Next steps are current. **The docling-parse upgrade is done** (7.28 in r9; results in `.claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md` §9). The sample sets stay r7/r8 conversions with r8's check (§9) until the maintainer asks for an r9 reconversion. Next after it: (1) fonts whose codes are the embedded font's glyph numbers (`34449183_supplement1` p374; `check.json` → `text_quality.unmapped_pages` names such pages): decode them through the font's `cmap` in `docling/utils/text_layer.py`, measured on the pages the check names, before any OCR fallback; (2) report the fused-words residue to docling-parse (draft, not filed: `.claude/issues-with-docling/docling-parse-fused-words-justified-text.md`); (3) remove `docling/utils/parser_repair.py` when a docling-parse release separates these words (`test_docling_parse_runs_the_words_of_tight_text_together` then fails). Figure-to-data: the chart-to-data mini bench (`docs/mini-bench/chart-to-data/`, round 1 and `round-2/`, 2026-11-17) found most failures in the call path and fixed them (OCR words, tick-label panel split, overview gate, compact streamed replies); round 3 (2026-11-18, `round-3/`) built the step as its own part after the conversion with three reading methods (`ollama`, `cloud`, `agent`; `amir-batch --figure-data ...`, `amir-figdata step`), described in `.claude/reference/figure-data/STANDALONE-STEP.md`; measured on the 15 bench figures: `cloud` with Sonnet 5.5 through OpenRouter 10 of 10 data charts usable and 560 of 560 values for 0.70 USD, `agent` 10 of 10 and 470 for 1.12 USD, `cloud` with Gemini 3.8 Flash 9 of 10, `ollama` 6 of 10 with 2 misleading; round 4 (2026-11-19, `round-4/`) ran `amir-batch --figure-data` end to end with the four setups on the showcase paper (bundles in `samples/round-4-showcase/`, not published): of 573 values in its six main figures `cloud` Sonnet 5.5 had 408 right (0.91 USD, 18 min the whole command), `cloud` Gemini 3.8 Flash 554 (1.42 USD, 42 min), `agent` 251 (2.97 USD, 27 min), `ollama` 83 with three figures that would mislead; the page viewer now shows the readings (`visualizer.rebuild_html_preview`), an embedded bitmap is captured with its soft mask, the end-to-end test is `tests/test_engines/test_figure_data_batch.py`; a split-only check on 51 figures followed the same day (`round-4-plus-splitter/`, nothing built from it yet): one overview call to Sonnet 5.5 or Gemini 3.8 Flash cuts 49 of 51 figures right, the rule splitter, Docling's layout detector (Heron) and FigEx2 24 each, Gemma 28; a model's boxes clip labels and become usable crops as seeds of the rules' own cutter (220 of 236 charts whole); without a cloud call, Gemma's chart count choosing between the rules' cut and Heron's gets 35 of 51; a final test the same day (`round-4-plus-splitter/final-test/`) decided the design: the reading model lists the charts (Gemma 4 26B in the local engine's overview call; one extra call to the reading model in the cloud method, Sonnet 5.5 by default), the rule splitter's cut is taken when it has that many charts, else the rules' cutter (`panels._cut_between`) is started from the model's boxes: 37 of 51 figures cut right locally and 46 with a cloud model against 24 today; the figure's caption in that call and a second call ruling between the two cuts were tested and add nothing; Heron and FigEx2 are out; round 5 (2026-11-19, `round-5/`) built that rule (`panels.cut_from_list`; the local engine lists in its overview call, the cloud method in one extra call at low effort, `prepare.relist` cuts the prepared folder again and every run starts from the rules' cut) and ran `amir-batch --figure-data` with both on three papers: the cut right on 14 and 15 of 18 figures against 6, on the showcase paper 148 of 573 values right locally (96 before) and 378 with Sonnet (421 before: one dense single chart lost the crops a wrong cut had given it), the dense figures' sample 46 of 60 (38); a cloud reply that wraps its JSON in a sentence is now read instead of thrown away; release r5 also lets `amir-batch` take Word files and ZIP archives (`sources.py`); open after it: the read call's reasoning effort (still high), values inside one dense chart, grids of 14 to 18 small charts, the agent method (it works from the rules' cut), and the other open points of `round-4/LOG.md` section 11, a round on more papers. Background: `.claude/reference/figure-data/DESIGN.md` (decisions, wiring, schema) and `RESULTS-2026-11-09.md` (5-figure Gemma 4 test: panels and vector/printed routes exact, VLM pointing unusable → move numbers to deterministic colour geometry; then the 50-figure human set and the four-model comparison): export self-checks in `amir-batch`, Granite-Vision vs TableFormer measured on the converted batches, the upstream Granite-Vision `max_new_tokens` report, small `-r3` items. Longer-standing options:
+Start from `.claude/STATUS.md` (rewritten by every `/project-memory`); its Next steps are current. **The docling-parse upgrade is done** (7.28 in r9; results in `.claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md` §9). The sample sets stay r7/r8 conversions with r8's check (§9) until the maintainer asks for an r9 reconversion. Next after it: (1) fonts whose codes are the embedded font's glyph numbers (`34449183_supplement1` p374; `check.json` → `text_quality.unmapped_pages` names such pages): decode them through the font's `cmap` in `docling/utils/text_layer.py`, measured on the pages the check names, before any OCR fallback; (2) report the fused-words residue to docling-parse (draft, not filed: `.claude/issues-with-docling/docling-parse-fused-words-justified-text.md`); (3) remove `docling/utils/parser_repair.py` when a docling-parse release separates these words (`test_docling_parse_runs_the_words_of_tight_text_together` then fails). Figure-to-data: the chart-to-data mini bench (`docs/mini-bench/chart-to-data/`, round 1 and `round-2/`, 2026-11-17) found most failures in the call path and fixed them (OCR words, tick-label panel split, overview gate, compact streamed replies); round 3 (2026-11-18, `round-3/`) built the step as its own part after the conversion with three reading methods (`ollama`, `cloud`, `agent`; `amir-batch --figure-data ...`, `amir-figdata step`), described in `.claude/reference/figure-data/STANDALONE-STEP.md`; measured on the 15 bench figures: `cloud` with Sonnet 5.5 through OpenRouter 10 of 10 data charts usable and 560 of 560 values for 0.70 USD, `agent` 10 of 10 and 470 for 1.12 USD, `cloud` with Gemini 3.8 Flash 9 of 10, `ollama` 6 of 10 with 2 misleading; round 4 (2026-11-19, `round-4/`) ran `amir-batch --figure-data` end to end with the four setups on the showcase paper (bundles in `data/round-4-showcase/`, not published): of 573 values in its six main figures `cloud` Sonnet 5.5 had 408 right (0.91 USD, 18 min the whole command), `cloud` Gemini 3.8 Flash 554 (1.42 USD, 42 min), `agent` 251 (2.97 USD, 27 min), `ollama` 83 with three figures that would mislead; the page viewer now shows the readings (`visualizer.rebuild_html_preview`), an embedded bitmap is captured with its soft mask, the end-to-end test is `tests/test_engines/test_figure_data_batch.py`; a split-only check on 51 figures followed the same day (`round-4-plus-splitter/`, nothing built from it yet): one overview call to Sonnet 5.5 or Gemini 3.8 Flash cuts 49 of 51 figures right, the rule splitter, Docling's layout detector (Heron) and FigEx2 24 each, Gemma 28; a model's boxes clip labels and become usable crops as seeds of the rules' own cutter (220 of 236 charts whole); without a cloud call, Gemma's chart count choosing between the rules' cut and Heron's gets 35 of 51; a final test the same day (`round-4-plus-splitter/final-test/`) decided the design: the reading model lists the charts (Gemma 4 26B in the local engine's overview call; one extra call to the reading model in the cloud method, Sonnet 5.5 by default), the rule splitter's cut is taken when it has that many charts, else the rules' cutter (`panels._cut_between`) is started from the model's boxes: 37 of 51 figures cut right locally and 46 with a cloud model against 24 today; the figure's caption in that call and a second call ruling between the two cuts were tested and add nothing; Heron and FigEx2 are out; round 5 (2026-11-19, `round-5/`) built that rule (`panels.cut_from_list`; the local engine lists in its overview call, the cloud method in one extra call at low effort, `prepare.relist` cuts the prepared folder again and every run starts from the rules' cut) and ran `amir-batch --figure-data` with both on three papers: the cut right on 14 and 15 of 18 figures against 6, on the showcase paper 148 of 573 values right locally (96 before) and 378 with Sonnet (421 before: one dense single chart lost the crops a wrong cut had given it), the dense figures' sample 46 of 60 (38); a cloud reply that wraps its JSON in a sentence is now read instead of thrown away; release r5 also lets `amir-batch` take Word files and ZIP archives (`sources.py`); open after it: the read call's reasoning effort (then high; medium since r6), values inside one dense chart, grids of 14 to 18 small charts, the agent method (it works from the rules' cut), and the other open points of `round-4/LOG.md` section 11, a round on more papers. Background: `.claude/reference/figure-data/DESIGN.md` (decisions, wiring, schema) and `RESULTS-2026-11-09.md` (5-figure Gemma 4 test: panels and vector/printed routes exact, VLM pointing unusable → move numbers to deterministic colour geometry; then the 50-figure human set and the four-model comparison): export self-checks in `amir-batch`, Granite-Vision vs TableFormer measured on the converted batches, the upstream Granite-Vision `max_new_tokens` report, small `-r3` items. Longer-standing options:
 
-1. **Conversion quality on hard layouts.** Figure-text leaks under §9 "Conversion weak spot, open" (the SSRN paper is fixed, see §9). (The old "real GPU validation pass" item is done — see the 2026-08-07 and 2026-10-01 rows in `AMIR_STAGE.md`.) Older bundles (`showcase/`, earlier sample runs) predate `<stem>.html`; `rebuild_document_html(pdf_dir)` backfills it without reconverting.
+1. **Conversion quality on hard layouts.** Figure-text leaks under §9 "Conversion weak spot, open" (the SSRN paper is fixed, see §9). (The old "real GPU validation pass" item is done — see the 2026-08-07 and 2026-10-01 rows in `AMIR_STAGE.md`.) Bundles made before r1 (e.g. `data/archived/out/`, `data/archived/S_20pdfs_out/`) predate `<stem>.html`; `rebuild_document_html(pdf_dir)` backfills it without reconverting. `showcase/` has it (r7) but predates r9's `provenance.html` and `methods.md`, which `amir-batch --check-only` writes for existing bundles; the showcase is not regenerated for that.
 2. **Reading-order bug** — test workaround #1 (`force_backend_text=True`) on `test-pdf-ai-manuscript.pdf`. If it fixes the column flip, expose a `reading_order` knob on `PdfEngine`. Otherwise file upstream per the checklist in `issues-with-docling/reading-order-mixed-layout-page.md`.
-3. **Tokenizer / VLM upgrades**, per "Future considerations" in `AMIR_TODO.md`: swap `sentence-transformers/all-MiniLM-L6-v2` → `Qwen/Qwen3-Embedding-4B` (bump `chunk_max_tokens` to 1024–2048) and `Qwen/Qwen2.5-VL-3B-Instruct` → Qwen3-VL once vLLM ships stable support. Both are one-line changes in `docling/engines/vlm_specs.py` / `pdf_engine.py`.
+3. **Tokenizer / VLM upgrades**, per "Future considerations" in `AMIR_TODO.md`: swap `sentence-transformers/all-MiniLM-L6-v2` → `Qwen/Qwen3-Embedding-4B` (bump `chunk_max_tokens` to 1024–2048), and try Qwen3-VL as the figure-description VLM once vLLM ships stable support. The default description VLM is Granite-Vision 4.1-4B (`granite_vision_4b`); Qwen2.5-VL-3B is only the `qwen25_vl_3b` preset (`AMIR_TODO.md` still names it as the one to swap). Both are small changes in `docling/engines/vlm_specs.py` / `pdf_engine.py`.
 4. **onnxruntime-gpu on aarch64** — there's a separate hand-off at `.claude/private-hand-off/onnxruntime-gpu-aarch64.md` (gitignored) for getting GPU OCR working system-wide on the DGX Spark.
 
 If the maintainer asks for "the full picture" again, point them at:

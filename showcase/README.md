@@ -19,7 +19,7 @@ Medicine* 8, 797 (2025), [doi:10.1038/s41746-025-02174-0](https://doi.org/10.103
 | Folder | Command | Figures | Tables | GPU | Time* |
 |---|---|---|---|---|---|
 | [`fast/`](fast/Public-test-manuscript/) | `amir-batch paper.pdf --picture-description off --no-granite-vision-tables` | caption + figure type | TableFormer | not required (peak 1.6 GiB) | **55 s** |
-| [`figures-vlm/`](figures-vlm/Public-test-manuscript/) | `amir-batch paper.pdf --no-granite-vision-tables` | + VLM description | TableFormer | ≥ 16 GB (peak 11.5 GiB) | **3.6 min** |
+| [`figures-vlm/`](figures-vlm/Public-test-manuscript/) | `amir-batch paper.pdf --no-granite-vision-tables` | + VLM description | TableFormer | ≥ 16 GB (peak 11.5 GiB) | **3.5 min** |
 | [`default/`](default/Public-test-manuscript/) | `amir-batch paper.pdf` | + VLM description | each table by the model that has its text | ≥ 24 GB (peak 18.8 GiB) | **5.2 min** |
 | [`figure-to-data/cloud/`](figure-to-data/cloud/Public-test-manuscript/) | `default/` + `amir-figdata step <bundle> --config configs/figure-to-data/recommended-cloud.toml` | + the numbers behind the charts, read by Claude Sonnet 5.5 | as `default/` | as `default/` | + **5.0 min**, 0.69 USD |
 | [`figure-to-data/local/`](figure-to-data/local/Public-test-manuscript/) | `default/` + `amir-figdata step <bundle> --config configs/figure-to-data/recommended-local.toml` | + the numbers behind the charts, read by Gemma 4 26B in Ollama | as `default/` | as `default/` plus Ollama | + **52 min** |
@@ -28,9 +28,12 @@ Medicine* 8, 797 (2025), [doi:10.1038/s41746-025-02174-0](https://doi.org/10.103
 `extrct_docling-v2.131.0-r7` (Docling v2.131.0), BiomedCLIP figure typing on,
 with a conversion of another set running on the same GPU, so the times are
 upper bounds. Time = the `amir-batch` duration (conversion + figure typing +
-all outputs) as `run.json` records it, or the duration of the step. The peaks
-are the GPU memory of the conversion process as measured with release r3,
-nothing else on the GPU.
+all outputs) as `run.json` records it (`timing.duration_seconds`: 55, 213
+and 311 s), or the duration of the step from prepare to embed (the reading
+alone: 238 and 3,067 s, `run.json` → `figure_to_data.seconds`). The peaks
+are the GPU memory of the conversion process, measured on 2026-10-01/02 on
+Docling v2.131.0 before the fork's first release, nothing else on the GPU
+(`.claude/AMIR_STAGE.md`), and not measured again since.
 
 The conversion calls no external API: it runs locally. Its only VLM is
 [Granite-Vision 4.1-4B](https://huggingface.co/ibm-granite/granite-vision-4.1-4b)
@@ -90,7 +93,8 @@ three tables of `default/` here had Granite-Vision cells holding 0.90 to
 ## 📈 The figure-to-data step
 
 `figure-to-data/cloud/` and `figure-to-data/local/` are `default/` with the
-step run on it: for every chart, the values it shows, written at the figure
+step run on it (as of 2026-11-27 only `cloud/` is in git: upstream's
+`.gitignore` rule `[Ll]ocal` keeps the `local/` folder out): for every chart, the values it shows, written at the figure
 in the HTML, the markdown, the chunks, `document.json` and the viewer (a
 `data` tag on the figure), each with the note that these are a model's
 readings, not the authors' numbers. The full reading of a figure is in
@@ -144,7 +148,10 @@ chunks, no degenerate table, no table whose cells miss printed words.
 
 All folders were regenerated on 2026-11-20 from release
 `extrct_docling-v2.131.0-r7` (Docling v2.131.0, with BiomedCLIP figure
-typing), on a clean checkout of the tag (`git_dirty: false`).
+typing), on a clean checkout of the tag (`git_dirty: false`). So they have no
+`provenance.html` or `methods.md`: those came with r9 (`amir-batch
+--check-only` writes both for an existing bundle), and the showcase has not
+been regenerated since.
 
 Each `run.json` has the engine release, the git commit and the exact package
 versions. Reproduce any folder with the command in the table above plus

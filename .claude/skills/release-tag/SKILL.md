@@ -1,7 +1,7 @@
 ---
 name: release-tag
 description: |
-  Cuts a release of this fork as an annotated git tag `extrct_docling-v<docling version>-r<n>` (Docling base version from pyproject.toml + the fork's revision on that base), with ENGINE_VERSION, README "Releases", HANDOFF and the stage log updated, tests + `make validate` green, and a sensitive-content scan (secrets, machine paths, usernames, never-push files) of everything about to be published. Use when the user says "tag a release", "cut a release", "make a release version", "tag this version", "new release", "release it so I can pin it". NOT for ordinary commits (use `commit`). NOT for creating a GitHub Release page — on this fork that fires upstream's PyPI-publish workflow (see step 8).
+  Cuts a release of this fork as an annotated git tag `extrct_docling-v<docling version>-r<n>` (Docling base version from pyproject.toml + the fork's revision on that base), with ENGINE_VERSION, README "Releases", HANDOFF and the stage log updated, the release notes, frozen pipeline template, site and release-set conversion made by the `release-pipeline` skill, `release_check.py` + tests + `make validate` green, and a sensitive-content scan (secrets, machine paths, usernames, never-push files) of everything about to be published. Use when the user says "tag a release", "cut a release", "make a release version", "tag this version", "new release", "release it so I can pin it". NOT for ordinary commits (use `commit`). NOT for creating a GitHub Release page — on this fork that fires upstream's PyPI-publish workflow (see step 8).
 ---
 
 # release-tag
@@ -24,14 +24,24 @@ ride along.
    - Tag `extrct_docling-v<base>-r<n>`; `ENGINE_VERSION = "<base>-r<n>"`.
 
 3. **Update, in one commit:**
-   - `ENGINE_VERSION` in `docling/engines/run_snapshot.py`.
-   - `README.md` § "Releases: pin a version": new row on top (date, base,
-     what changed — from `git log --oneline <previous tag>..HEAD`) and the two
-     pin commands.
+   - `ENGINE_VERSION` in `docling/engines/run_snapshot.py` (first: the
+     template is frozen under it).
+   - The `release-pipeline` skill, steps (a)–(d)
+     (`.claude/skills/release-pipeline/SKILL.md`): the release notes
+     `docling/engines/pipeline_template/notes/<base>-r<n>.json` (faced,
+     solved, unsolved; every open item of the previous release carried or
+     resolved), the frozen template `pipeline_template/releases/<base>-r<n>.json`
+     (`scripts/pipeline/freeze.py --version`, whose differences feed the
+     row), `README.md` § "Releases: pin a version" (new row on top, the
+     previous one into the earlier releases' `<details>` with its range
+     updated, the two pin commands), the README's pipeline diagram and
+     `website/`.
    - `.claude/HANDOFF.md`: "Current release" line and the submodule pin in §11.
    - `.claude/AMIR_STAGE.md`: a Log row for the release.
 
-4. **Gates.** `uv run --no-sync pytest tests/test_engines -q` and
+4. **Gates.** `uv run --no-sync python scripts/pipeline/release_check.py`
+   (every line PASS: frozen template, notes, README diagram, site and their
+   tests), `uv run --no-sync pytest tests/test_engines -q` and
    `make validate` (rerun until clean). Never `uv sync` / plain `uv run` /
    `make check` here: they re-sync the env and can replace the manually
    installed CUDA torch.
@@ -48,7 +58,8 @@ ride along.
 5. **Commit** `Release extrct_docling <base>-r<n>` (hooks on, no `--no-verify`).
 
 6. **Sensitive-content check.** Write the tag notes to a scratch file (what
-   changed, base Docling version, the two pin commands), then:
+   changed: the notes' headline and the README row; base Docling version,
+   the two pin commands), then:
 
    ```bash
    bash .claude/skills/release-tag/check_sensitive.sh origin/dgx <notes-file>
@@ -58,7 +69,9 @@ ride along.
    - **FAIL** (must fix before pushing): never-push files (`.env`,
      `.mcp.json`, `settings.local.json`, `.claude/private-hand-off/`,
      `.claude/worktrees/`, `data/` (also under its old name) except its
-     README, `.gitignore` and `test/`, `*.log`, keys);
+     README, `.gitignore` and `test/`, `*.log`, keys); a file under
+     `data/test/release-set/inputs/` whose sha256 is not listed in
+     `data/test/release-set/SOURCES.md` (its source and licence unrecorded);
      token patterns (GitHub, Hugging Face, OpenAI/Anthropic, AWS, Slack,
      private keys, `api_key = "…"`); this machine's home path, username,
      hostname, `/tmp/claude…` scratch paths, private IPs.
@@ -81,14 +94,29 @@ ride along.
    one, ask, then delete it (`git tag -d …` and `git push origin --delete …`)
    and cut the next `-r<n>`.
 
+   **Then the release set** (`release-pipeline` step (e)), once the tag
+   exists (a local tag is enough): convert `data/test/release-set/inputs/`
+   from a sparse worktree of the tag with
+   `scripts/pipeline/convert_release_set.py`, add its table to
+   `data/test/release-set/README.md`, commit
+   `data/test/release-set/conversions/<base>-r<n>/` in a follow-up commit
+   (its bundles say `git_dirty: false`: the worktree is clean), and run
+   `release_check.py` again. Push that commit with the same rule as above,
+   after step 6's check on it.
+
 8. **No GitHub Release page.** Actions are enabled on the fork, and
    upstream's `.github/workflows/pypi.yml` and `discord-release.yml` run on
    `release: published` with no fork guard (a PyPI trusted-publish attempt
    of the Docling packages, a Discord post). A tag push triggers nothing.
    If the user wants a release page: ask, `gh workflow disable pypi.yml` and
    `gh workflow disable discord-release.yml` on the fork, then
-   `gh release create <tag> --notes-file <notes-file>`. After any push,
-   `gh run list --limit 3` should show no new runs.
+   `gh release create <tag> --notes-file <notes-file>`. After the push of
+   `dgx`, expect exactly one new run, the site
+   (`.github/workflows/extrct-pages.yml`, on a push that changes
+   `website/**`): `gh run list --workflow extrct-pages.yml --limit 1` shows
+   it, and `gh run list --limit 5` shows no PyPI (`pypi.yml`) or Discord
+   (`discord-release.yml`) run. The release set's follow-up commit does not
+   touch `website/`, so its push starts none.
 
 9. **Outputs that should carry the release.** Bundles converted from a clean
    checkout of the tag get `run.json` → `engine.version`, `git_commit`,
@@ -98,6 +126,8 @@ ride along.
 
 ## Report
 
-Tag name and commit, what's in the release, the smoke conversion (PDF,
-pages, minutes), the check's result (and every REVIEW line), push status, and
-whether any workflow ran.
+Tag name and commit, what's in the release, the notes' counts (faced /
+solved / unsolved, carried and resolved) and the freeze differences, the
+smoke conversion (PDF, pages, minutes), every `release_check.py` line, the
+check's result (and every REVIEW line), the release set's table and its
+follow-up commit, push status, and which workflows ran (the site's only).

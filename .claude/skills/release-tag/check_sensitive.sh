@@ -32,6 +32,18 @@ while IFS= read -r path; do
   fail "file must not be pushed: $path"
 done < <(git diff --name-only --diff-filter=AM "$range" | grep -P "$never" || true)
 
+# 1b. Every input of the release set (published in full) is listed by its
+#     sha256 in SOURCES.md, which says where it comes from and its licence.
+set_inputs="data/test/release-set/inputs/"
+set_sources="data/test/release-set/SOURCES.md"
+sha256() { if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1; }
+listed="$(git show "HEAD:$set_sources" 2>/dev/null || true)"
+while IFS= read -r path; do
+  [ -z "$path" ] && continue
+  sum="$(git cat-file blob "HEAD:$path" | sha256)"
+  grep -qF "$sum" <<<"$listed" || fail "release-set input whose sha256 is not in $set_sources: $path ($sum)"
+done < <(git ls-tree -r --name-only HEAD -- "$set_inputs")
+
 # 2. Added lines (outside this skill, whose docs name the patterns).
 added="$(git diff "$range" -- . ":(exclude)$self_dir" | grep -E '^\+[^+]' || true)"
 for f in "${extra_files[@]}"; do

@@ -1,0 +1,476 @@
+{
+  "schema_version": "extrct.release-notes/1",
+  "version": "2.131.0-r9",
+  "tag": "extrct_docling-v2.131.0-r9",
+  "date": "2026-11-25",
+  "docling_base": "2.131.0",
+  "written": "reconstructed 2026-11-27",
+  "headline": "docling-parse 7.28 reads the look-alike characters right, the words it still joins are spaced by the gaps between their glyphs, and every bundle draws the steps it went through.",
+  "faced": [
+    {
+      "id": "upgrade-half-fix",
+      "text": "Measured on four PDFs, docling-parse 7.28 reads the look-alike letters right (38760584 p21: 649 → 0, dictionary words 38.5 → 97.7 %) and splits fewer words, but leaves some words of JAMA's justified text joined (41811324 p2: 4.6 → 1.3 % of the words fused).",
+      "steps": [
+        "parse_pages"
+      ],
+      "evidence": [
+        {
+          "label": "Parser report, the upgrade",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#9-the-upgrade-2026-11-25-release-r9"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "redecode-inert",
+      "text": "r8's second decode does nothing on 7.28: since 7.25 a run's gaps are judged in em of the run's own letter spacing, so the space factors no longer move them (7.28 joins words up to 0.129 em apart).",
+      "steps": [
+        "parser_repair"
+      ],
+      "evidence": [
+        {
+          "label": "Parser report, the upgrade",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#9-the-upgrade-2026-11-25-release-r9"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "glyph-gaps-measured",
+      "text": "In the fused runs the gap between two glyphs at a word's end is 0.107-0.145 of the line's height, and inside a word at most -0.003.",
+      "steps": [
+        "parser_repair"
+      ],
+      "evidence": [
+        {
+          "label": "Parser report, the upgrade",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#9-the-upgrade-2026-11-25-release-r9"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "worktree-input-paths",
+      "text": "Batches run from a worktree whose input folders are links recorded `run.json` → `source.input` as the file name only, on 333 bundles, so a later `amir-figdata embed` re-check skipped page recall.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Parser report, the r8 reconversion",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#8-the-r8-reconversion-of-2026-11-25"
+        },
+        {
+          "label": "Lessons, L-7",
+          "path": ".claude/LESSONS.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "record-scattered",
+      "text": "A bundle's record was spread over `run.json`, `check.json` and `structure.json`; nothing showed the steps the PDF went through in order, or gave a methods paragraph for a paper.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Project log, 2026-11-25",
+          "path": ".claude/Project-log.jsonl"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "solved": [
+    {
+      "id": "docling-parse-7-28",
+      "text": "Docling's PDF parser moves from docling-parse 7.20 to 7.28 (docling-core 2.98 → 2.99), and r8's look-alike repair and its pdfium page read are gone; 7.28 also reads words 7.20 split (\"I mplantation\", \"L VEF\") whole. On a 352-page supplement recall goes 0.974 → 0.991 and tables with low cell recall 76 → 16 of 176.",
+      "steps": [
+        "parse_pages",
+        "parser_repair"
+      ],
+      "evidence": [
+        {
+          "label": "README at r9, release row",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r9/README.md"
+        },
+        {
+          "label": "Parser report, the upgrade",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#9-the-upgrade-2026-11-25-release-r9"
+        }
+      ],
+      "resolves": [
+        "2.131.0-r8:lookalike-letters"
+      ]
+    },
+    {
+      "id": "glyph-gap-repair",
+      "text": "The repair is rebuilt on the glyphs: on a line holding a run of 18+ letters, a gap wider than 0.06 of the line's height with no space there becomes a space, letters never change, guards as in r8. On the JAMA paper 41811324 the check is clean and recall 0.981 → 0.985 (7.28 alone: 4 issues, 0.978).",
+      "steps": [
+        "parser_repair"
+      ],
+      "evidence": [
+        {
+          "label": "Parser report, the upgrade",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#9-the-upgrade-2026-11-25-release-r9"
+        },
+        {
+          "label": "parser_repair.py at r9",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r9/docling/utils/parser_repair.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "residue-cleared",
+      "text": "7.28 clears r8's residue that the 0.20 decode could not separate: the scanner manual (21 pages) and AMIE-Mx p20 hold no fused page.",
+      "steps": [
+        "parse_pages"
+      ],
+      "evidence": [
+        {
+          "label": "Parser report, the upgrade",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#9-the-upgrade-2026-11-25-release-r9"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "provenance-files",
+      "text": "Every bundle has `provenance.html`, a diagram of each step the PDF went through (Docling's, the fork's patches, the engine's) with its model, settings and outcome, and `methods.md`, a methods paragraph filled from the bundle's own record; `amir-batch --check-only` writes both for existing bundles.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "README at r9, release row",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r9/README.md"
+        },
+        {
+          "label": "provenance.py at r9",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r9/docling/engines/provenance.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "worktree-paths-kept",
+      "text": "A path given under the current directory is recorded as given, even when a link in it leads elsewhere, so a batch run from a worktree records its inputs' paths again.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "run_snapshot.py at r9",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r9/docling/engines/run_snapshot.py"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "unsolved": [
+    {
+      "id": "glyph-number-fonts",
+      "text": "Fonts whose codes are the embedded font's glyph numbers (34449183_supplement1 p374, named by `check.json` → `text_quality.unmapped_pages`) stay garbled in both readers. Next fix: decode them through the font's `cmap` in `docling/utils/text_layer.py`, measured on the pages the check names, before any OCR fallback.",
+      "steps": [
+        "text_layer"
+      ],
+      "evidence": [
+        {
+          "label": "Status, next steps",
+          "path": ".claude/STATUS.md"
+        },
+        {
+          "label": "Parser report, what was found",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#1-what-was-found"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "sample-sets-not-reconverted",
+      "text": "The maintainer's sample sets (416 bundles: 392 r7 conversions, 24 r8 reconversions, every `check.json` r8's since 2026-11-27) are not converted with r9. A reconversion takes about 14 h and needs about 25 GB of free disk; the bundles the check flags go first.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "Status, next steps",
+          "path": ".claude/STATUS.md"
+        },
+        {
+          "label": "Hand-off, the sample sets",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "fused-words",
+      "text": "docling-parse 7.28 still joins some words of tightly justified text, so r9's glyph-gap repair stays, temporary: it goes when a docling-parse release separates these words (`test_docling_parse_runs_the_words_of_tight_text_together` then fails). The upstream report is drafted, not filed.",
+      "steps": [
+        "parse_pages",
+        "parser_repair"
+      ],
+      "evidence": [
+        {
+          "label": "Status, next steps",
+          "path": ".claude/STATUS.md"
+        },
+        {
+          "label": "Upstream issue draft: fused words",
+          "path": ".claude/issues-with-docling/docling-parse-fused-words-justified-text.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-typer-mislabels",
+      "text": "BiomedCLIP types 13 of the 15 figures of the showcase paper right; the two misses are line charts typed `kaplan_meier` (confidence 0.49) and `box_plot` (0.66), so a low confidence is the hint to check.",
+      "steps": [
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure types",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "vlm-descriptions-misstate-numbers",
+      "text": "Granite-Vision's figure descriptions read well but can misstate numbers: on the showcase paper one calls GPT-4's 73.7 % \"near-perfect\".",
+      "steps": [
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure descriptions",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-data-needs-review",
+      "text": "Figure readings are a model's and need review: the local method made 6 of 10 bench charts usable with 2 that would mislead and had 148 of 573 values of the showcase paper's six main figures right, the cloud call at medium effort 258 (it leaves the unlabelled values of dense charts out). Values inside one dense chart and grids of 14 to 18 small charts stay open for every method.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 3",
+          "path": "docs/mini-bench/chart-to-data/round-3/README.md"
+        },
+        {
+          "label": "Chart-to-data bench, round 5",
+          "path": "docs/mini-bench/chart-to-data/round-5/README.md"
+        },
+        {
+          "label": "Showcase README, figure-to-data",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "captions-not-detected",
+      "text": "Some supplementary figures and tables have no detected caption, although caption-like headings such as \"Table S11\" or \"Algorithm 1\" now become captions.",
+      "steps": [
+        "layout",
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "README at r1, known rough edges",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/README.md"
+        },
+        {
+          "label": "README, known rough edges",
+          "path": "README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "reading-order-column-flip",
+      "text": "On a page with a full-width region above a two-column body, Docling's reading order puts the right column before the left; not filed upstream.",
+      "steps": [
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: reading order",
+          "path": ".claude/issues-with-docling/reading-order-mixed-layout-page.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upstream-reports-not-filed",
+      "text": "Fork patches of bugs in upstream Docling's code are not reported upstream: Granite-Vision's unbounded table generation, the box of a cross-page continuation, the diagonal watermark and the OTSL parser's \"<\".",
+      "steps": [
+        "table_structure",
+        "layout_cleanup",
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue drafts",
+          "path": ".claude/issues-with-docling/README.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-text-leaks",
+      "text": "Text printed inside a figure (axis labels, panel text) leaks into the body text of the markdown and the chunks when the layout model misses the figure.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "markdown-lacks-html-content",
+      "text": "Text printed inside 156 data figures (16,813 words; 30 to 38 % of their distinctive numbers appear nowhere in the markdown) is in the HTML only, 136 formulas are a placeholder in the markdown, and the chunker drops 10 lines of content the layout took for headings (137 words).",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Quality report on the r5 bundles, text",
+          "path": ".claude/reference/quality/2026-11-20-r5-bundles-tables-and-text.md#2-text"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "image-only-tables",
+      "text": "Tables without PDF text still go to Granite-Vision, which retypes their cells: 79 image tables of the r5 sets were never measured, the showcase's image table 15 comes out 12 × 8 against about 10 × 8, and the check, counting words, cannot see a wrong number.",
+      "steps": [
+        "table_structure",
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "Quality report on the r5 bundles, what the check cannot see",
+          "path": ".claude/reference/quality/2026-11-20-r5-bundles-tables-and-text.md#what-the-check-cannot-see-measured"
+        },
+        {
+          "label": "Showcase README, tables",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "tableformer-weak-spots",
+      "text": "TableFormer, now the model of most tables, splits a spanning header, adds a footnote line inside the box as a row, splits a word where the font changes (\"S afety\") and can drop a PDF cell in its matching (logged). On the showcase paper table 14 comes out 7 × 3 against 8 × 3, and on AMIE-Mx p37 20 cells hold two or more rows' URLs.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, table routing",
+          "path": ".claude/HANDOFF.md"
+        },
+        {
+          "label": "Showcase README, tables",
+          "path": "showcase/README.md"
+        },
+        {
+          "label": "Quality report on the r5 bundles, TableFormer",
+          "path": ".claude/reference/quality/2026-11-20-r5-bundles-tables-and-text.md#tableformer-on-the-same-pages-measured"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "text-layer-limits",
+      "text": "Not covered by the font reading: a glyph-order font whose characters on a page hold no space, digit or punctuation (a one-word heading) is left as it is, single unmapped symbols of a readable font are counted and not repaired, and glyph numbers past 182 come out as U+FFFD.",
+      "steps": [
+        "text_layer"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "heading-levels-without-pdf",
+      "text": "Levels of unnumbered, unnamed headings are ranked by the type read from the PDF; a URL source or a rebuilt old bundle falls back to box sizes, which vary ±10 % between headings set alike.",
+      "steps": [
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "Structure rules",
+          "path": ".claude/reference/structure/RULES.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upright-watermark",
+      "text": "An upright watermark in large type across the text (\"DRAFT\") is still assigned to the paragraph it overlaps; no sample at hand, and `few_text_blocks` flags the collapse it would cause.",
+      "steps": [
+        "layout_cleanup"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: watermark",
+          "path": ".claude/issues-with-docling/watermark-cell-swallows-page.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-segfault",
+      "text": "A long `amir-batch` run can die with a segmentation fault (exit 139, no Python trace; the one traced was in RapidOCR's `cv2.resize`): 2026-11-19 at the 38th document after 6.2 h, and twice on 2026-11-24, at 179 of 326 PDFs and on a 246-page supplement. Each PDF converted on the next pass, which skips the bundles already complete.",
+      "steps": [
+        "ocr"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        },
+        {
+          "label": "Upstream issue draft: OpenCV segfault",
+          "path": ".claude/issues-with-docling/opencv5-resize-segfault-aarch64.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "reconvert": "The bundles r8 repaired or the check flags first, then the rest when convenient: docling-parse 7.28 changes normal pages too, for the better on the four measured."
+}

@@ -1,0 +1,428 @@
+{
+  "schema_version": "extrct.release-notes/1",
+  "version": "2.131.0-r1",
+  "tag": "extrct_docling-v2.131.0-r1",
+  "date": "2026-11-03",
+  "docling_base": "2.131.0",
+  "written": "reconstructed 2026-11-27",
+  "headline": "The first release of the fork types medical figures, writes an HTML that keeps everything Docling extracted, and caps Granite-Vision's table generation.",
+  "faced": [
+    {
+      "id": "generic-figure-labels",
+      "text": "Docling's figure classifier (26 generic classes, none medical) labelled 16.5 % of a 97-figure hand-labelled sample of cardiology case reports and medical-AI papers right: an ECG came out as `line_chart`, an angiogram as `photograph`.",
+      "steps": [
+        "picture_classifier"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-10-01",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "labels-in-text",
+      "text": "docling-core's markdown and chunk serializers wrote the generic classifier label under every picture (\"Line chart\" under an ECG, inside the RAG chunks too).",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-10-02",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "noise-hides-content",
+      "text": "The noise filter hid content as logos or icons: a page-wide 3-D CT rendering (8.2 % of the page), and 6 echo frames inside a composite figure, found by labelling all 68 classifier-hidden pictures of 37 papers by eye.",
+      "steps": [
+        "noise_filter"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-10-01 and 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "html-missing-items",
+      "text": "On 18 papers Docling's HTML serializer left out 7,458 of 10,940 `document.json` items: text inside figures (6,892), page headers and footers (489), noise pictures (44) and a table footnote.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Project log, 2026-11-03",
+          "path": ".claude/Project-log.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "ligature-splits",
+      "text": "docling-parse split words at ligatures (\"speci fi city\"): 82 words in 2 of 18 papers.",
+      "steps": [
+        "parse_pages"
+      ],
+      "evidence": [
+        {
+          "label": "Project log, 2026-11-03",
+          "path": ".claude/Project-log.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "granite-runaway",
+      "text": "The release build hung on a supplement of 41 boxed prompts the layout model reads as tables: 75+ min on one PDF, GPU memory 17 → 57 GB, because Granite-Vision took the tokenizer's unset `model_max_length` (~1e30) as `max_new_tokens`.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "granite-cell-words",
+      "text": "Granite-Vision retypes cell text from the image: 10 of 88 tables kept < 95 % of the words printed in their box (worst 0.82; 0.22 on the supplement, likely a capped runaway).",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "solved": [
+    {
+      "id": "biomedclip-figure-types",
+      "text": "Each figure is typed zero-shot by BiomedCLIP (`figures.jsonl` → `figure_type`): 83.5 % top-1 and 87.6 % with valid alternates on the same 97 figures, 14 ms per figure, 0.8 GB. Docling's generic label is kept for the noise filter only.",
+      "steps": [
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-10-01",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "figure_typing.py at r1",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/docling/engines/figure_typing.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "labels-out-of-text",
+      "text": "Model-guessed picture labels are kept out of the markdown and the chunks (the type stays in `figures.jsonl` and `document.json`); a set of 19 PDFs converted again holds no label text in any markdown or chunk.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-10-02",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "noise-filter-guards",
+      "text": "Classifier noise labels count only below 5 % of the page area (all 43 true logos, badges and QR codes of 25 papers were at most 1.65 %), and a BiomedCLIP imaging type at 0.9 or more un-hides a picture. Of the 68 hidden pictures that rule un-hides exactly the 6 echo frames and none of the 62 badges and logos.",
+      "steps": [
+        "noise_filter",
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-10-01 and 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "picture_filter.py at r1",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/docling/engines/picture_filter.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "html-full-ingestion",
+      "text": "`<stem>.html` holds every `document.json` item, 0 missing and 0 duplicated: furniture and noise pictures marked, figure text in a collapsed block, footnotes after their table. Against the PDFs' own text layer it holds 99.5 % of the words.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "html_export.py at r1",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/docling/engines/html_export.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "ligature-repair",
+      "text": "A word split at a ligature is rejoined only into a word pdfium reads on the same page, before every export.",
+      "steps": [
+        "text_repairs"
+      ],
+      "evidence": [
+        {
+          "label": "text_repair.py at r1",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/docling/engines/text_repair.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "granite-budget",
+      "text": "Granite-Vision's table generation is capped per page at max(2048, 3 × the PDF-text tokens of the crops + 512); on 88 tables the output never came near it (median 1.4 ×, max 2,328 tokens). The supplement converts in 16 min with GPU memory flat at 16.5 GB, 99.7 % of its PDF words in the HTML.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Granite-Vision table model at r1",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/docling/models/stages/table_structure/table_structure_model_granite_vision.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "table-pdf-text",
+      "text": "A table whose cells hold < 95 % of the words printed in its box keeps the box's PDF text (`amir__pdf_text`, shown in the HTML with `data-cell-text-recall`): PDF-word coverage of the HTML rose 99.44 → 99.65 % on 4 papers and 99.51 → 99.60 % on 14.",
+      "steps": [
+        "text_repairs",
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "engine-record",
+      "text": "`run.json` records the engine release, git commit and dirty flag and the torch, open-clip-torch and docling-slim versions, so an output traces back to the code that made it.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Project log, 2026-11-03",
+          "path": ".claude/Project-log.jsonl"
+        },
+        {
+          "label": "Code at extrct_docling-v2.131.0-r1",
+          "url": "https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r1"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "unsolved": [
+    {
+      "id": "granite-vision-table-cells",
+      "text": "Granite-Vision, the default table model, retypes the cells from the page image: on the showcase paper table 3 comes out 14 × 10 against a true 8 × 11, which TableFormer gets right.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, table accuracy",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Stage log, 2026-10-02",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "ssrn-watermark-collapse",
+      "text": "A 20-page SSRN paper comes out as 5 text blocks with no headings and status SUCCESS, its text complete (99.8 % of the PDF words); put down to the layout model at the time.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items and 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "no-self-check",
+      "text": "Item coverage and PDF text-layer recall were measured by scratch scripts outside the engine, so a bundle does not record whether it is complete.",
+      "steps": [
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "Project log, 2026-11-04",
+          "path": ".claude/Project-log.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-reruns-everything",
+      "text": "`amir-batch` has no skip of finished bundles, so a batch that dies is converted again from the start.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-08-07",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-segfault",
+      "text": "An intermittent segmentation fault in RapidOCR's `cv2.resize` (OpenCV 5.0.0, Linux aarch64) kills a whole `amir-batch` run with exit 139; workaround: one process per PDF and a retry.",
+      "steps": [
+        "ocr"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: OpenCV segfault",
+          "path": ".claude/issues-with-docling/opencv5-resize-segfault-aarch64.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "reading-order-column-flip",
+      "text": "On a page with a full-width region above a two-column body, Docling's reading order puts the right column before the left; not filed upstream.",
+      "steps": [
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: reading order",
+          "path": ".claude/issues-with-docling/reading-order-mixed-layout-page.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-text-leaks",
+      "text": "Text printed inside a figure (axis labels, panel text) leaks into the body text of the markdown and the chunks when the layout model misses the figure.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-typer-mislabels",
+      "text": "BiomedCLIP types 13 of the 15 figures of the showcase paper right; the two misses are line charts typed `kaplan_meier` (confidence 0.49) and `box_plot` (0.66), so a low confidence is the hint to check.",
+      "steps": [
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure types",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "vlm-descriptions-misstate-numbers",
+      "text": "Granite-Vision's figure descriptions read well but can misstate numbers: on the showcase paper one calls GPT-4's 73.7 % \"near-perfect\".",
+      "steps": [
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure descriptions",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "captions-not-detected",
+      "text": "Some supplementary figures and tables have no detected caption.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "README at r1, known rough edges",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/README.md"
+        },
+        {
+          "label": "README, known rough edges",
+          "path": "README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upstream-reports-not-filed",
+      "text": "The fork's fix of Granite-Vision's unbounded table generation, a bug of upstream Docling's code, is not reported upstream.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, what to do next",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "reconvert": null
+}

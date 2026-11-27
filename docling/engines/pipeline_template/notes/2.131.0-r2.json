@@ -1,0 +1,238 @@
+{
+  "schema_version": "extrct.release-notes/1",
+  "version": "2.131.0-r2",
+  "tag": "extrct_docling-v2.131.0-r2",
+  "date": "2026-11-03",
+  "docling_base": "2.131.0",
+  "written": "reconstructed 2026-11-27",
+  "headline": "The HTML keeps the captions and footnotes of code blocks, which Docling's HTML serializer leaves out.",
+  "faced": [
+    {
+      "id": "code-block-captions",
+      "text": "All 23 sample PDFs converted from r1 in one pass with 0 errors, and their check found 9 captions missing from a supplement's HTML: Docling read each boxed prompt as a code block with its \"Table SI.x\" caption, and its HTML code serializer never renders a code block's captions.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-03 (r2)",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "solved": [
+    {
+      "id": "floating-item-captions",
+      "text": "The HTML renders the captions and footnotes of every floating item besides figures and tables, and any child of a text item not already in its output. On the 23 bundles 0 of 12,692 items are missing, and PDF text-layer word recall is 99.60-99.82 % per batch.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Project log, 2026-11-04",
+          "path": ".claude/Project-log.jsonl"
+        },
+        {
+          "label": "html_export.py at r2",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r2/docling/engines/html_export.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "html-written-by",
+      "text": "The 23 HTMLs were rebuilt from their r1 bundles without a conversion (`rebuild_document_html`), and the manifest's `html_written_by` names r2 next to the r1 that converted the PDF.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-03 (r2)",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Code at extrct_docling-v2.131.0-r2",
+          "url": "https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r2"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "unsolved": [
+    {
+      "id": "granite-vision-table-cells",
+      "text": "Granite-Vision, the default table model, retypes the cells from the page image: on the showcase paper table 3 comes out 14 × 10 against a true 8 × 11, which TableFormer gets right.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, table accuracy",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Stage log, 2026-10-02",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "ssrn-watermark-collapse",
+      "text": "A 20-page SSRN paper comes out as 5 text blocks with no headings and status SUCCESS, its text complete (99.8 % of the PDF words); put down to the layout model at the time.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items and 2026-11-03",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "no-self-check",
+      "text": "Item coverage and PDF text-layer recall were measured by scratch scripts outside the engine, so a bundle does not record whether it is complete.",
+      "steps": [
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "Project log, 2026-11-04",
+          "path": ".claude/Project-log.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-reruns-everything",
+      "text": "`amir-batch` has no skip of finished bundles, so a batch that dies is converted again from the start.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-08-07",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-segfault",
+      "text": "An intermittent segmentation fault in RapidOCR's `cv2.resize` (OpenCV 5.0.0, Linux aarch64) kills a whole `amir-batch` run with exit 139; workaround: one process per PDF and a retry.",
+      "steps": [
+        "ocr"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: OpenCV segfault",
+          "path": ".claude/issues-with-docling/opencv5-resize-segfault-aarch64.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "reading-order-column-flip",
+      "text": "On a page with a full-width region above a two-column body, Docling's reading order puts the right column before the left; not filed upstream.",
+      "steps": [
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: reading order",
+          "path": ".claude/issues-with-docling/reading-order-mixed-layout-page.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-text-leaks",
+      "text": "Text printed inside a figure (axis labels, panel text) leaks into the body text of the markdown and the chunks when the layout model misses the figure.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-typer-mislabels",
+      "text": "BiomedCLIP types 13 of the 15 figures of the showcase paper right; the two misses are line charts typed `kaplan_meier` (confidence 0.49) and `box_plot` (0.66), so a low confidence is the hint to check.",
+      "steps": [
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure types",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "vlm-descriptions-misstate-numbers",
+      "text": "Granite-Vision's figure descriptions read well but can misstate numbers: on the showcase paper one calls GPT-4's 73.7 % \"near-perfect\".",
+      "steps": [
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure descriptions",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "captions-not-detected",
+      "text": "Some supplementary figures and tables have no detected caption.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "README at r1, known rough edges",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/README.md"
+        },
+        {
+          "label": "README, known rough edges",
+          "path": "README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upstream-reports-not-filed",
+      "text": "The fork's fix of Granite-Vision's unbounded table generation, a bug of upstream Docling's code, is not reported upstream.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, what to do next",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "reconvert": null
+}

@@ -1,0 +1,355 @@
+{
+  "schema_version": "extrct.release-notes/1",
+  "version": "2.131.0-r4",
+  "tag": "extrct_docling-v2.131.0-r4",
+  "date": "2026-11-16",
+  "docling_base": "2.131.0",
+  "written": "reconstructed 2026-11-27",
+  "headline": "A diagonal watermark no longer folds each page into one text block, and every element says where it sits: heading levels, roles and caption links.",
+  "faced": [
+    {
+      "id": "watermark-collapse-cause",
+      "text": "A downstream extraction pipeline reported, on 18 papers, a 20-page paper with 5 text blocks and no headings (status SUCCESS); the cause is an upstream bug, a diagonal watermark's page-sized cell box absorbing every cluster in `LayoutPostprocessor`. An accepted manuscript (\"ARTICLE IN PRESS\") lost 12 headings to the same bug.",
+      "steps": [
+        "layout_cleanup"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-16",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Upstream issue draft: watermark",
+          "path": ".claude/issues-with-docling/watermark-cell-swallows-page.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "no-element-location",
+      "text": "The same report: there was no way to tell where an element sits in the paper.",
+      "steps": [
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-16",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "cross-page-box",
+      "text": "A paragraph continued from a landscape page (612 pt high) onto a portrait one (792 pt) was boxed 180 pt too low (showcase p7 `#/texts/44`: t 537 instead of 717), because the continuation was converted with the first page's height.",
+      "steps": [
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: cross-page box",
+          "path": ".claude/issues-with-docling/cross-page-merge-bbox-page-height.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "solved": [
+    {
+      "id": "watermark-overlay",
+      "text": "A cell skewed by more than 5° whose upright box takes 10 % of the page or more is kept out of the clusters and written to the background layer: the SSRN paper goes from 5 to 89 text items and 0 to 20 headings, the accepted manuscript from 40 to 52 headings. A/B on 52 PDFs: 50 unchanged.",
+      "steps": [
+        "layout_cleanup",
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: watermark",
+          "path": ".claude/issues-with-docling/watermark-cell-swallows-page.md"
+        },
+        {
+          "label": "Code at extrct_docling-v2.131.0-r4",
+          "url": "https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r4"
+        }
+      ],
+      "resolves": [
+        "2.131.0-r3:ssrn-watermark-collapse"
+      ]
+    },
+    {
+      "id": "structure-pass",
+      "text": "A structure pass (`structure.json`) sets the title, heading levels (of 776 headings on 52 PDFs: 213 by numbering, 181 by standard names, 261 by the PDF's own type, 121 by position), roles and section refs on every block, captions tied to their table or figure, and lines repeated in the margin as page headers and footers.",
+      "steps": [
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, 2026-11-16",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Structure rules at r4",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r4/.claude/reference/structure/RULES.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "quality-warnings",
+      "text": "`run.json` → `quality` counts labels per page and raises warnings with stable codes; a blocking one (`few_text_blocks`, `no_body_text`) sets `PARTIAL_SUCCESS`, so a collapsed conversion no longer reports plain SUCCESS.",
+      "steps": [
+        "quality"
+      ],
+      "evidence": [
+        {
+          "label": "structure.py at r4",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r4/docling/engines/structure.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "supplement-pairing",
+      "text": "`amir-batch` pairs a supplement with its manuscript by file name or `--supplement`, recorded in `run.json` → `document_role` and `related`.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "README at r4, release row",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r4/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "cross-page-box-fix",
+      "text": "A continuation is boxed with its own page's height, and `check.json` → `uncovered_text` names printed words that lie in no item box, which is how this class of bug shows.",
+      "steps": [
+        "assemble",
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: cross-page box",
+          "path": ".claude/issues-with-docling/cross-page-merge-bbox-page-height.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-data-v1",
+      "text": "Figure-to-data v1 (`--figure-data`, `amir-figdata`; off by default) reads the values of chart figures: on 5 test figures (650 values) it finds 35 of 35 panels and reads printed labels and vector pies exactly.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Figure-to-data results, 2026-11-09",
+          "path": ".claude/reference/figure-data/RESULTS-2026-11-09.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "unsolved": [
+    {
+      "id": "granite-vision-table-cells",
+      "text": "Granite-Vision, the default table model, retypes the cells from the page image: on the showcase paper table 3 comes out 14 × 10 against a true 8 × 11, which TableFormer gets right.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, table accuracy",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Stage log, 2026-10-02",
+          "path": ".claude/AMIR_STAGE.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-segfault",
+      "text": "An intermittent segmentation fault in RapidOCR's `cv2.resize` (OpenCV 5.0.0, Linux aarch64) kills a whole `amir-batch` run with exit 139; running the same command again skips the bundles already complete.",
+      "steps": [
+        "ocr"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: OpenCV segfault",
+          "path": ".claude/issues-with-docling/opencv5-resize-segfault-aarch64.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "reading-order-column-flip",
+      "text": "On a page with a full-width region above a two-column body, Docling's reading order puts the right column before the left; not filed upstream.",
+      "steps": [
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: reading order",
+          "path": ".claude/issues-with-docling/reading-order-mixed-layout-page.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-text-leaks",
+      "text": "Text printed inside a figure (axis labels, panel text) leaks into the body text of the markdown and the chunks when the layout model misses the figure.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-typer-mislabels",
+      "text": "BiomedCLIP types 13 of the 15 figures of the showcase paper right; the two misses are line charts typed `kaplan_meier` (confidence 0.49) and `box_plot` (0.66), so a low confidence is the hint to check.",
+      "steps": [
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure types",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "vlm-descriptions-misstate-numbers",
+      "text": "Granite-Vision's figure descriptions read well but can misstate numbers: on the showcase paper one calls GPT-4's 73.7 % \"near-perfect\".",
+      "steps": [
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure descriptions",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "captions-not-detected",
+      "text": "Some supplementary figures and tables have no detected caption, although caption-like headings such as \"Table S11\" or \"Algorithm 1\" now become captions.",
+      "steps": [
+        "layout",
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "README at r1, known rough edges",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/README.md"
+        },
+        {
+          "label": "README, known rough edges",
+          "path": "README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upstream-reports-not-filed",
+      "text": "Fork patches of bugs in upstream Docling's code are not reported upstream: Granite-Vision's unbounded table generation, the box of a cross-page continuation and the diagonal watermark.",
+      "steps": [
+        "table_structure",
+        "layout_cleanup",
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue drafts",
+          "path": ".claude/issues-with-docling/README.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "tableformer-weak-spots",
+      "text": "TableFormer, the fallback for looping tables, gives the dense URL list of AMIE-Mx p37 a coarse row structure: 20 cells hold two or more rows' URLs.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, Granite-Vision budget",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-data-v1-pointing",
+      "text": "The positions Gemma 4 26B points at are not on the marks: values measured from them are 12.3 % of the axis off on average (14 of 73 within 5 %), stacked bars lose their middle segments, and 35 panels take 21.7 GPU-minutes.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Figure-to-data results, 2026-11-09",
+          "path": ".claude/reference/figure-data/RESULTS-2026-11-09.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "heading-levels-without-pdf",
+      "text": "Levels of unnumbered, unnamed headings are ranked by the type read from the PDF; a URL source or a rebuilt old bundle falls back to box sizes, which vary ±10 % between headings set alike.",
+      "steps": [
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "Structure rules",
+          "path": ".claude/reference/structure/RULES.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upright-watermark",
+      "text": "An upright watermark in large type across the text (\"DRAFT\") is still assigned to the paragraph it overlaps; no sample at hand, and `few_text_blocks` flags the collapse it would cause.",
+      "steps": [
+        "layout_cleanup"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: watermark",
+          "path": ".claude/issues-with-docling/watermark-cell-swallows-page.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "reconvert": "Watermarked PDFs converted with r1 to r3 (SSRN's \"Preprint not peer reviewed\", a journal's \"ARTICLE IN PRESS\"). Labels of some items (title, captions, furniture) differ from r3 bundles, so locators made against an r3 bundle of the same PDF may not hold."
+}

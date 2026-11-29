@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/6",
     "image_path": "images/picture_007.png",
-    "page": 22,
+    "page": 21,
     "bbox": [
       70.67,
       107.13,
@@ -65,7 +65,7 @@
           "x": null,
           "series": "Average",
           "value": 72.5,
-          "err_lo": 71.5,
+          "err_lo": 72.0,
           "err_hi": 74.0,
           "label_printed": null,
           "source": "vlm",
@@ -98,7 +98,7 @@
           "x": null,
           "series": "Average",
           "value": 74.5,
-          "err_lo": 71.5,
+          "err_lo": 72.0,
           "err_hi": 77.5,
           "label_printed": null,
           "source": "vlm",
@@ -205,7 +205,7 @@
         }
       ],
       "notes": [
-        "Red circle marks the best average at 1; yellow circles at 0 and 0.6 mark lowest-type points."
+        "Red marker at 1 (best); yellow markers at 0 and 0.6."
       ]
     },
     {
@@ -378,7 +378,7 @@
           "category": "1.8",
           "x": null,
           "series": "Average",
-          "value": 48.5,
+          "value": 49.0,
           "err_lo": 44.0,
           "err_hi": 53.0,
           "label_printed": null,
@@ -389,7 +389,7 @@
           "category": "2",
           "x": null,
           "series": "Average",
-          "value": 35.0,
+          "value": 35.5,
           "err_lo": 25.0,
           "err_hi": 44.0,
           "label_printed": null,
@@ -397,7 +397,9 @@
           "confidence": 0.8
         }
       ],
-      "notes": []
+      "notes": [
+        "Red marker at 1 (best); yellow marker at 0."
+      ]
     },
     {
       "id": "c",
@@ -503,7 +505,7 @@
           "category": "0.8",
           "x": null,
           "series": "Average",
-          "value": 80.5,
+          "value": 81.0,
           "err_lo": 77.5,
           "err_hi": 86.0,
           "label_printed": null,
@@ -548,7 +550,7 @@
           "x": null,
           "series": "Average",
           "value": 71.5,
-          "err_lo": 69.0,
+          "err_lo": 66.0,
           "err_hi": 72.0,
           "label_printed": null,
           "source": "vlm",
@@ -588,7 +590,9 @@
           "confidence": 0.8
         }
       ],
-      "notes": []
+      "notes": [
+        "Red marker at 0 (best); yellow marker at 1.4."
+      ]
     },
     {
       "id": "d",
@@ -684,7 +688,7 @@
           "category": "0.6",
           "x": null,
           "series": "Average",
-          "value": 68.5,
+          "value": 69.0,
           "err_lo": 66.0,
           "err_hi": 72.0,
           "label_printed": null,
@@ -729,7 +733,7 @@
           "x": null,
           "series": "Average",
           "value": 81.5,
-          "err_lo": 74.5,
+          "err_lo": 75.0,
           "err_hi": 91.0,
           "label_printed": null,
           "source": "vlm",
@@ -780,17 +784,17 @@
           "confidence": 0.8
         }
       ],
-      "notes": []
+      "notes": [
+        "Red marker at 1.4 (best); yellow marker at 2."
+      ]
     }
   ],
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Four line charts of GPT-3.5 accuracy (%) versus model temperature (0 to 2), with min-max range bands, for raw and best prompts, without and after determining the random seed.",
-  "uncertain": [
-    "Range band values are approximate visual readings."
-  ]
+  "description": "Four line charts of GPT-3.5 accuracy (%) versus model temperature (0 to 2), with a min-to-max range band, for raw and best prompts, without and with a determined seed.",
+  "uncertain": []
 }

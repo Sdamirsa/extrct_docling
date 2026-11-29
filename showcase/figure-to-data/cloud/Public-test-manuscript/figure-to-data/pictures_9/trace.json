@@ -7,10 +7,10 @@
  ],
  "reasoning_effort": "medium",
  "usage": {
-  "prompt_tokens": 6981,
-  "completion_tokens": 244,
-  "total_tokens": 7225,
-  "cost": 0.016402,
+  "prompt_tokens": 6973,
+  "completion_tokens": 213,
+  "total_tokens": 7186,
+  "cost": 0.016076,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.016402,
-   "upstream_inference_prompt_cost": 0.013962,
-   "upstream_inference_completions_cost": 0.00244
+   "upstream_inference_cost": 0.016076,
+   "upstream_inference_prompt_cost": 0.013946,
+   "upstream_inference_completions_cost": 0.00213
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,12 +30,12 @@
   }
  },
  "reply": {
-  "description": "Heatmap-style strips showing per-question correctness (green correct, red incorrect, with a few yellow and light-grey cells) for about 37 LLM configurations, aligned with question characteristics (difficulty quartile, length tertile, taxonomy, topic and organ-system membership).",
+  "description": "Heatmap-style strip chart showing per-question correctness (green correct, red incorrect, other colours for other outcomes) for many LLMs across questions, with tracks for question difficulty, length, and taxonomy/topic categories.",
   "has_data": false,
   "panels": [],
   "not_read": [
-   "Per-question correct/incorrect status for each LLM row is shown as colour strips with no numeric values or axis ticks, so none were tabulated.",
-   "Question characteristic strips (difficulty quartiles, length tertiles, taxonomy, diagnosis/treatment/investigation/complications, organ systems) are binary or colour-coded marks with no values, so none were tabulated."
+   "Per-question colour strips for about 36 LLM rows (green/red/yellow/grey outcome per question) are dense and have no numeric values or tick scale, so no values were extracted.",
+   "Difficulty quartile, length tertile, taxonomy and organ-category tracks are per-question indicator strips with no numeric scale; not tabulated."
   ]
  },
  "reply_text": null,
@@ -43,9 +43,9 @@
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 4464,
-   "completion_tokens": 114,
-   "total_tokens": 4578,
-   "cost": 0.010068,
+   "completion_tokens": 113,
+   "total_tokens": 4577,
+   "cost": 0.010058,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -54,9 +54,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.010068,
+    "upstream_inference_cost": 0.010058,
     "upstream_inference_prompt_cost": 0.008928,
-    "upstream_inference_completions_cost": 0.00114
+    "upstream_inference_completions_cost": 0.00113
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -65,7 +65,7 @@
    }
   },
   "reply": {
-   "description": "Heatmap-style barcode plot showing per-question correct (green) or incorrect (red) answers for many LLMs, aligned with question difficulty, length, taxonomy and topic annotations.",
+   "description": "Heatmap-style strips showing per-question correctness (green correct, red incorrect) for many LLMs, aligned with question difficulty, length, taxonomy and subspecialty annotations.",
    "has_data": true,
    "charts": [
     {

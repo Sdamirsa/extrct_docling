@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/14",
     "image_path": "images/picture_015.png",
-    "page": 66,
+    "page": 65,
     "bbox": [
       71.76,
       104.03,
@@ -521,7 +521,7 @@
         }
       ],
       "notes": [
-        "Only the Correct segments are tabulated; other segments are small."
+        "Only the Correct segment is tabulated; the other segments are small and unlabeled."
       ]
     },
     {
@@ -735,9 +735,9 @@
           "value": 70.7,
           "err_lo": null,
           "err_hi": null,
-          "label_printed": null,
-          "source": "vlm",
-          "confidence": 0.8
+          "label_printed": "70.7%",
+          "source": "printed",
+          "confidence": 0.85
         },
         {
           "category": "Claude3-Opus API",
@@ -1027,7 +1027,7 @@
         }
       ],
       "notes": [
-        "Only the Correct segments are tabulated."
+        "Only the Correct segment is tabulated."
       ]
     },
     {
@@ -1241,9 +1241,9 @@
           "value": 60.1,
           "err_lo": null,
           "err_hi": null,
-          "label_printed": null,
-          "source": "vlm",
-          "confidence": 0.8
+          "label_printed": "60.1%",
+          "source": "printed",
+          "confidence": 0.85
         },
         {
           "category": "Claude3-Opus API",
@@ -1252,9 +1252,9 @@
           "value": 61.8,
           "err_lo": null,
           "err_hi": null,
-          "label_printed": null,
-          "source": "vlm",
-          "confidence": 0.8
+          "label_printed": "61.8%",
+          "source": "printed",
+          "confidence": 0.85
         },
         {
           "category": "Claude3.5-Sonnet API",
@@ -1533,19 +1533,19 @@
         }
       ],
       "notes": [
-        "Only the Correct segments are tabulated."
+        "Only the Correct segment is tabulated."
       ]
     }
   ],
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Three stacked bar charts showing the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for about 34 LLM configurations, split by question length (Long, Medium, Short).",
+  "description": "Three stacked-bar charts show the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for about 36 LLM configurations, split by question length (Long, Medium, Short). The values here are only the Correct percentages printed on the bars.",
   "uncertain": [
-    "In all three charts the 2OP, EOP, NOP, Error and Incorrect segments are not tabulated; they are mostly small and unlabeled, and Incorrect is the remainder up to 100%.",
-    "Some Correct labels are overlapped, so those values were read from the bar height."
+    "2OP, EOP, NOP, Error and Incorrect segments of all bars in all three charts are not tabulated; they are mostly small and unlabeled, and Incorrect is the remainder up to 100.",
+    "Some Correct values in Long and Short have overlapping or garbled labels, so a few are read from bar height: Gemma2-9b Poe (Long) and Llama3-8b-Q8 Local (Short)."
   ]
 }

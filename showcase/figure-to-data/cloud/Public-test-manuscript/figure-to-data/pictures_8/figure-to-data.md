@@ -1,12 +1,12 @@
-# Figure data: pictures_8 of Public-test-manuscript (page 58)
+# Figure data: pictures_8 of Public-test-manuscript (page 57)
 
 > **Machine-read from the figure.** Nothing here is taken from the paper's text or tables, and none of it was checked by a person.
-> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-20, figure-to-data step 3.
+> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-29, figure-to-data step 3.
 > Values can be wrong or missing: check them against `figure.png` before relying on them.
 
 **Caption in the paper:** Supplementary Figure S2. Confusion matrix of GPT-3.5 performance in the extraction of selected options from the raw textual response of LLMs.
 
-**What the figure shows (model):** Confusion matrix heatmap comparing blinded human validation (rows) with GPT-3.5 extracted options (columns) from LLM textual responses, with cell counts.
+**What the figure shows (model):** Confusion matrix heatmap comparing blinded human validation labels (rows) with the option GPT-3.5 extracted from LLM textual responses (columns), shown as counts.
 
 ## Chart chart 1: GPT-3.5 Extracted Option from LLM Textual Response (heatmap)
 
@@ -78,7 +78,7 @@ x axis "GPT-3.5 extracted option" categorical; y axis "Blinded Human Validation"
 | Error |  | GPT: Require Evaluation | 3 |  |  | 3 | printed | 0.95 |
 | Error |  | Parsing Failed | 0 |  |  | 0 | printed | 0.95 |
 
-- Note: Colour scale 0 to 25; 9 rows x 7 columns = 63 cells.
+- Note: Color scale 0-25; pink boxes outline the A-E by A-E block.
 
 ## Checks
 
@@ -87,4 +87,4 @@ x axis "GPT-3.5 extracted option" categorical; y axis "Blinded Human Validation"
 Column `from`: `printed` a number printed in the figure; `vector` measured on the PDF's drawing by code; `raster` measured on the pixels at a mark the model pointed to; `vlm`, `agent` the model's own reading against the axis.
 
 ---
-Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261120-162816_cloud_anthropic-claude-sonnet-5.5.json`.
+Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261129-181132_cloud_anthropic-claude-sonnet-5.5.json`.

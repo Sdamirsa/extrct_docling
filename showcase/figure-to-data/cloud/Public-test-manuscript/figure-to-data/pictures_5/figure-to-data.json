@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/5",
     "image_path": "images/picture_006.png",
-    "page": 21,
+    "page": 20,
     "bbox": [
       73.41,
       229.61,
@@ -353,16 +353,16 @@
         }
       ],
       "notes": [
-        "Within 2021-09, the 43.83% and 39.51% orange points are assigned to GPT3.5-0613 and GPT3.5-Instruct respectively by guess; the figure does not say which is which."
+        "Series assignment of points at 2021-09 inferred from legend colors and labels."
       ]
     }
   ],
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Two panels showing GPT model accuracy on gastroenterology MCQs: (a) accuracy of GPT-3.5 Turbo 0125 and GPT-4 0613 across three ACG self-assessment versions; (b) accuracy of various GPT models by training data cutoff date.",
+  "description": "Accuracy of GPT models on gastroenterology MCQs: (a) over three ACG self-assessment versions 2021-2023 for GPT-3.5 Turbo 0125 and GPT-4 0613; (b) accuracy of various GPT models by training data cutoff date.",
   "uncertain": []
 }

@@ -8,9 +8,9 @@
  "reasoning_effort": "medium",
  "usage": {
   "prompt_tokens": 6254,
-  "completion_tokens": 2000,
-  "total_tokens": 8254,
-  "cost": 0.032508,
+  "completion_tokens": 1995,
+  "total_tokens": 8249,
+  "cost": 0.032458,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.032508,
+   "upstream_inference_cost": 0.032458,
    "upstream_inference_prompt_cost": 0.012508,
-   "upstream_inference_completions_cost": 0.02
+   "upstream_inference_completions_cost": 0.01995
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,7 +30,7 @@
   }
  },
  "reply": {
-  "description": "Horizontal stacked bars showing the percentage of answers (Correct, 2OP, EOP, NOP, Error, Incorrect) for gastroenterology image multiple-choice questions, by model, platform and image-input condition, with significance versus the no-image reference.",
+  "description": "Horizontal stacked bars showing the percentage of answers by outcome (Correct, 2OP, EOP, NOP, Error, Incorrect) for each VLM and input condition on gastroenterology multiple-choice questions with images; only the Correct percentages are printed.",
   "has_data": true,
   "panels": [
    {
@@ -53,7 +53,12 @@
      "max": null
     },
     "series": [
-     "Correct"
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
     ],
     "points": [
      {
@@ -275,13 +280,13 @@
     ],
     "box": null,
     "notes": [
-     "Significance vs reference: GPT4 Web ns; GPT4 API ns; Claude3Opus Web LLM caption ****, direct ns, human hint **; Claude3Opus API caption ns, direct ns, hint *; Claude3Sonnet API caption ns, direct ****, hint ns; Gemini caption ****, direct ns, hint ****.",
-     "Only the Correct segments are labelled; other segments (2OP, EOP, NOP, Error, Incorrect) are not tabulated."
+     "Significance versus the 'no image' reference per group printed at right: ns, ****, **, * etc.",
+     "Significance: GPT4 Web ns/ns/ns; GPT4 API ns/ns/ns; Claude3Opus Web ****, ns, **; Claude3Opus API ns, ns, *; Claude3Sonnet API ns, ****, ns; Gemini ****, ns, ****."
     ]
    }
   ],
   "not_read": [
-   "Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) of all 24 bars were not read; they are visible but unlabelled."
+   "Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) are not labelled and were not read; Incorrect fills the remainder up to 100%."
   ]
  },
  "reply_text": null,
@@ -289,9 +294,9 @@
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 3687,
-   "completion_tokens": 138,
-   "total_tokens": 3825,
-   "cost": 0.008754,
+   "completion_tokens": 151,
+   "total_tokens": 3838,
+   "cost": 0.008884,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -300,9 +305,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.008754,
+    "upstream_inference_cost": 0.008884,
     "upstream_inference_prompt_cost": 0.007374,
-    "upstream_inference_completions_cost": 0.00138
+    "upstream_inference_completions_cost": 0.00151
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -311,7 +316,7 @@
    }
   },
   "reply": {
-   "description": "Horizontal stacked bar chart of answer outcome percentages (correct, 2OP, EOP, NOP, error, incorrect) for GPT4, Claude3 and Gemini models under four image-input conditions, with significance marks versus the no-image reference.",
+   "description": "Horizontal stacked bar chart of answer outcome percentages (correct, 2OP, EOP, NOP, error, incorrect) for GPT4, Claude3 Opus, Claude3 Sonnet and Gemini Advanced under four input conditions, with significance labels against the no-image reference.",
    "has_data": true,
    "charts": [
     {
@@ -320,7 +325,7 @@
      "box": [
       0,
       0,
-      1000,
+      945,
       1000
      ]
     }

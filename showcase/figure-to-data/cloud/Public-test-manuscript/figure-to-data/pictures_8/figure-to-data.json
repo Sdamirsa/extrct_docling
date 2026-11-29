@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/8",
     "image_path": "images/picture_009.png",
-    "page": 58,
+    "page": 57,
     "bbox": [
       72.85,
       208.3,
@@ -767,16 +767,16 @@
         }
       ],
       "notes": [
-        "Colour scale 0 to 25; 9 rows x 7 columns = 63 cells."
+        "Color scale 0-25; pink boxes outline the A-E by A-E block."
       ]
     }
   ],
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Confusion matrix heatmap comparing blinded human validation (rows) with GPT-3.5 extracted options (columns) from LLM textual responses, with cell counts.",
+  "description": "Confusion matrix heatmap comparing blinded human validation labels (rows) with the option GPT-3.5 extracted from LLM textual responses (columns), shown as counts.",
   "uncertain": []
 }

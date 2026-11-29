@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>How Public-test-manuscript.pdf was made</title>
+<style>
+:root{--bg:#f5f6f8;--paper:#fff;--ink:#1c2230;--muted:#5c6577;--line:#d3d9e2;
+--docling:#2a6bb0;--docling-bg:#eaf2fb;--docling_patched:#b25d0b;--docling_patched-bg:#fcf1e4;
+--amir_engine:#0f7a6e;--amir_engine-bg:#e6f4f1;--skip:#8d94a1;--good:#17803d;--bad:#b42318;
+color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--paper:#1a1f28;--ink:#e5e8ee;
+--muted:#9aa2b1;--line:#343c49;--docling:#82b4ec;--docling-bg:#1b2a3c;--docling_patched:#efa75e;
+--docling_patched-bg:#33271a;--amir_engine:#5ec7ba;--amir_engine-bg:#15302c;--skip:#7c8492;
+--good:#4cc27a;--bad:#f2766b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px 48px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em}
+.muted{color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}
+.eyebrow{margin:0;color:var(--muted);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.top h1{margin:2px 0 14px;font-size:1.6rem;line-height:1.25;word-break:break-word}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 18px;margin:0 0 16px}
+.facts div{min-width:0}
+.facts dt{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.facts dd{margin:0;word-break:break-word}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:10px 0 0;
+border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:2px solid var(--c);background:var(--cb)}
+.o-docling{--c:var(--docling);--cb:var(--docling-bg)}
+.o-docling_patched{--c:var(--docling_patched);--cb:var(--docling_patched-bg)}
+.o-amir_engine{--c:var(--amir_engine);--cb:var(--amir_engine-bg)}
+.st-skipped,.st-not_recorded{--c:var(--skip);--cb:transparent}
+.legend .st-skipped .sw{border-style:dashed}
+.map{margin:22px 0 30px}
+.map ol{display:flex;flex-wrap:wrap;gap:14px 30px;list-style:none;margin:0;padding:0}
+.map li{position:relative;flex:1 1 150px;min-width:0}
+.map li+li::before{content:"\2192";position:absolute;left:-23px;top:-6px;color:var(--muted);font-size:1.15rem}
+.map p{margin:0 0 6px;font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{display:inline-flex;gap:5px;align-items:baseline;padding:2px 9px;border-radius:10px;
+border:1.5px solid var(--c);background:var(--cb);color:var(--ink);text-decoration:none;font-size:.8rem}
+.pill span{color:var(--c);font-weight:700;font-variant-numeric:tabular-nums}
+.pill.st-skipped,.pill.st-not_recorded{border-style:dashed;color:var(--muted)}
+.phase{position:relative;padding-left:46px}
+.phase::before{content:"";position:absolute;left:15px;top:34px;bottom:-30px;border-left:2px solid var(--line)}
+.phase:last-child::before{display:none}
+.phase h2{position:relative;margin:0 0 14px;font-size:1.1rem;font-weight:650}
+.phase h2 small{display:block;font-size:.8rem;font-weight:400;color:var(--muted)}
+.badge{position:absolute;left:-46px;top:0;width:32px;height:32px;border-radius:50%;display:grid;
+place-items:center;background:var(--ink);color:var(--paper);font-size:.9rem;font-weight:700}
+.steps{list-style:none;margin:0 0 34px;padding:0}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);
+border-left:5px solid var(--c);border-radius:10px;padding:12px 16px 10px}
+.card+.card{margin-top:26px}
+.card+.card::before{content:"";position:absolute;left:26px;top:-27px;height:19px;border-left:2px solid var(--line)}
+.card+.card::after{content:"";position:absolute;left:21px;top:-9px;border:6px solid transparent;border-top:7px solid var(--line)}
+.card.st-skipped,.card.st-not_recorded{background:transparent;border-style:dashed;color:var(--muted)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.head h3{margin:0;font-size:1.02rem;font-weight:650;flex:1 1 auto}
+.no{color:var(--c);font-weight:700;font-variant-numeric:tabular-nums}
+.tag{font-size:.74rem;padding:1px 8px;border-radius:999px;background:var(--cb);color:var(--c);
+border:1px solid var(--c);white-space:nowrap}
+.st-skipped .tag,.st-not_recorded .tag{border-style:dashed}
+.body{display:grid;grid-template-columns:1.25fr 1fr;gap:4px 24px}
+.does{margin:6px 0}
+.patch,.why{margin:6px 0;font-size:.88rem}
+.patch span{color:var(--docling_patched);font-weight:600}
+.why span{font-weight:600}
+.settings{margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.84rem}
+.settings div{display:flex;gap:5px;min-width:0}
+.settings dt{color:var(--muted)}
+.settings dd{margin:0;word-break:break-word}
+.outcome{margin:6px 0;padding-left:18px;font-size:.92rem}
+.outcome li{margin:2px 0}
+.outcome b{font-variant-numeric:tabular-nums}
+.outcome .error{color:var(--bad)}
+.none{margin:6px 0;color:var(--muted);font-size:.88rem;font-style:italic}
+details{margin-top:6px;font-size:.84rem}
+summary{cursor:pointer;color:var(--muted)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;
+max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.code{margin:4px 0 0;text-align:right;color:var(--muted);font-size:.76rem;word-break:break-word}
+.notes{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+.notes h2{font-size:.9rem;margin:0 0 4px;color:var(--ink)}
+.notes a{color:inherit}
+@media (max-width:760px){.body{grid-template-columns:1fr}.phase{padding-left:0}
+.phase::before{display:none}.badge{position:static;display:inline-grid;width:26px;height:26px;
+margin-right:8px;font-size:.8rem;vertical-align:1px}.phase h2 small{margin-top:2px}
+.map ol{flex-direction:column;gap:22px}.map li{flex:none}
+.map li+li::before{content:"\2193";left:0;top:-23px}.top h1{font-size:1.3rem}}
+@media (min-width:761px){.facts .wide{grid-column:span 2}}
+</style>
+<script type="application/json" id="extrct-provenance">{"schema_version": "extrct.provenance/1", "bundle": "Public-test-manuscript", "file_name": "Public-test-manuscript.pdf", "pages": 67, "sha256": "d1929f919daaaab8818b792a126283b26ec2fa4639bbf947d56f1ca6d1dc3033", "document_role": "manuscript", "converted_from": null, "engine": {"name": "extrct_docling", "version": "2.131.0-r9", "release": "extrct_docling-v2.131.0-r9", "repository": "https://github.com/Sdamirsa/extrct_docling", "git_commit": "fdcb8bd13564c3d18f64ed5702b933d7447b7d0e", "git_dirty": false}, "started_at": "2026-11-29T17:07:38.513509+00:00", "duration_seconds": 182.624, "status": "SUCCESS", "check_ok": true, "issue_codes": {}, "errors": [], "steps": [{"key": "parse_pages", "phase": "read", "title": "Parse pages", "does": "Reads every character of the PDF with its font and position, and renders each page as an image.", "owner": "docling", "patch": null, "code": "docling/backend/docling_parse_backend.py", "state": "ran", "reason": null, "model": null, "settings": {"parser": "docling-parse 7.28.0", "image scale": "1.5", "force_backend_text": "off"}, "recorded": {"docling-parse": "7.28.0", "images_scale": 1.5, "force_backend_text": false, "generate_page_images": true}, "outcome": ["67 pages"], "errors": []}, {"key": "text_layer", "phase": "read", "title": "Read the text through its fonts", "does": "Checks how each font maps its codes to letters: a font that stores glyph numbers is decoded, and a page whose text cannot be read is handed to OCR.", "owner": "docling_patched", "patch": "added by the fork (r6) for fonts embedded without a Unicode map", "code": "docling/utils/text_layer.py", "state": "skipped", "reason": "no page needed it", "model": null, "settings": {}, "recorded": {"quality.text_layer": null, "check.text_layer": {"skipped": null, "issues": [], "glyph_order_pages": [], "unreadable_pages": [], "partly_unreadable_pages": []}}, "outcome": [], "errors": []}, {"key": "parser_repair", "phase": "read", "title": "Repair the parser's text", "does": "Finds words the parser ran together in tightly justified text and puts a space where their glyphs stand apart; letters never change. (On docling-parse 7.20, r8 also replaced letters read as look-alikes by a second reader's, pdfium.)", "owner": "docling_patched", "patch": "added by the fork (r8; by the gaps between glyphs since r9), until docling-parse separates these words itself", "code": "docling/utils/parser_repair.py", "state": "skipped", "reason": "no page needed it", "model": null, "settings": {"repair": "on"}, "recorded": {"repair_parser_text": true, "quality.parser_repair": null, "check.text_quality": {"skipped": null, "issues": [], "fused_pages": [], "lookalike_pages": [], "unmapped_pages": []}}, "outcome": [], "errors": []}, {"key": "ocr", "phase": "read", "title": "OCR", "does": "Recognises text in the page image where the PDF holds none: bitmap regions, and whole pages whose text cannot be read.", "owner": "docling_patched", "patch": "a page whose text layer is unreadable is read whole", "code": "docling/models/base_ocr_model.py", "state": "ran", "reason": null, "model": null, "settings": {"engine": "chosen at run time (auto)", "mode": "default", "scale": "3"}, "recorded": {"do_ocr": true, "ocr_options": {"mode": "default", "lang": [], "scale": 3.0, "force_full_page_ocr": false}}, "outcome": ["bitmap regions only"], "errors": []}, {"key": "layout", "phase": "page", "title": "Layout detection", "does": "An object-detection model marks the regions of each page: paragraphs, headings, tables, figures, captions, page headers and footers.", "owner": "docling", "patch": null, "code": "docling/models/stages/layout/layout_model.py", "state": "ran", "reason": null, "model": "docling-project/docling-layout-heron", "settings": {"revision": "main", "runtime": "transformers", "score threshold": "0.3"}, "recorded": {"layout_options": {"keep_empty_clusters": false, "skip_cell_assignment": false, "create_orphan_clusters": true, "engine_options": {"engine_type": "transformers", "score_threshold": 0.3, "torch_dtype": null, "compile_model": false}, "model_spec": {"name": "layout_heron", "repo_id": "docling-project/docling-layout-heron", "revision": "main", "engine_overrides": {"onnxruntime": {"repo_id": "docling-project/docling-layout-heron-onnx", "revision": null, "torch_dtype": null, "min_engine_version": null, "extra_config": {"model_filename": "model.onnx"}}}}}}, "outcome": ["2,047 items in the final document: text 1,728, list item 132, page footer 67, section header 64"], "errors": []}, {"key": "layout_cleanup", "phase": "page", "title": "Layout clean-up", "does": "Resolves overlapping regions, gives each the parser's text inside it and drops empty ones.", "owner": "docling_patched", "patch": "a diagonal watermark is kept out of the text", "code": "docling/utils/layout_postprocessor.py", "state": "ran", "reason": null, "model": null, "settings": {"keep_empty_clusters": "off", "skip_cell_assignment": "off", "create_orphan_clusters": "on"}, "recorded": {"keep_empty_clusters": false, "skip_cell_assignment": false, "create_orphan_clusters": true}, "outcome": [], "errors": []}, {"key": "table_structure", "phase": "page", "title": "Table structure", "does": "Rebuilds the rows, columns and cells of each table region.", "owner": "docling_patched", "patch": "each table routed by where its text is: TableFormer when the PDF holds it, Granite-Vision for a table of contents, an image-only table or an OCR page; each the other's fallback; generation capped", "code": "docling/models/stages/table_structure/", "state": "ran", "reason": null, "model": "Granite-Vision 4.1-4B + TableFormer, routed per table", "settings": {"tableformer_fallback": "on", "pdf_text_first": "on"}, "recorded": {"do_table_structure": true, "granite_vision_tables": true, "table_structure_options": {"tableformer_fallback": true, "pdf_text_first": true}, "check.tables": {"skipped": null, "issues": [], "count": 16, "by_structure_model": {"granite_vision": 1, "tableformer": 15}, "low_recall": [], "degenerate": []}}, "outcome": ["16 tables: TableFormer 15, Granite-Vision 1"], "errors": []}, {"key": "assemble", "phase": "page", "title": "Assemble the document", "does": "Puts the regions in reading order, joins paragraphs that run on across pages, and builds the document tree.", "owner": "docling_patched", "patch": "a paragraph continued on a page of another size keeps its position", "code": "docling/models/stages/reading_order/readingorder_model.py", "state": "ran", "reason": null, "model": null, "settings": {"Docling heading hierarchy": "off"}, "recorded": {"heading_hierarchy_options": {"enabled": false, "use_bookmarks": true, "use_numbering": true, "use_style": true, "use_font_style": true, "style_size_tolerance": 0.05, "numbering_schemes": null, "max_level": 6, "bookmark_match_threshold": 0.8}}, "outcome": [], "errors": []}, {"key": "picture_classifier", "phase": "figures", "title": "Picture classifier", "does": "An image classifier sorts each picture into a kind: chart, photograph, logo, diagram and others.", "owner": "docling", "patch": null, "code": "docling/models/stages/picture_classifier/", "state": "ran", "reason": null, "model": "docling-project/DocumentFigureClassifier-v2.5", "settings": {"revision": "main", "runtime": "transformers", "used by": "the noise filter"}, "recorded": {"do_picture_classification": true, "picture_classification_options": {"engine_options": {"engine_type": "transformers", "top_k": null, "torch_dtype": null, "compile_model": false}, "model_spec": {"name": "document_figure_classifier_v2", "repo_id": "docling-project/DocumentFigureClassifier-v2.5", "revision": "main", "engine_overrides": {}}}}, "outcome": ["15 pictures classified; top: bar chart 8, flow chart 3, line chart 2"], "errors": []}, {"key": "picture_description", "phase": "figures", "title": "Picture description", "does": "A vision-language model writes a short description of each picture.", "owner": "docling", "patch": null, "code": "docling/models/stages/picture_description/", "state": "ran", "reason": null, "model": "ibm-granite/granite-vision-4.1-4b", "settings": {"revision": "dd48e97503", "smallest picture": "3% of the page", "runtime": "default", "max new tokens": "200"}, "recorded": {"do_picture_description": true, "picture_description_options": {"batch_size": 8, "scale": 2.0, "picture_area_threshold": 0.03, "classification_allow": null, "classification_deny": null, "classification_min_confidence": 0.0, "engine_options": {"engine_type": "auto_inline", "prefer_vllm": false}, "model_spec": {"name": "Granite-Vision-4.1-4B", "default_repo_id": "ibm-granite/granite-vision-4.1-4b", "revision": "dd48e97503de471803850df70843cf9eb5da8712", "prompt": "What is shown in this image? Describe it in 1-2 concise factual sentences.", "response_format": "plaintext", "supported_engines": null, "engine_overrides": {"transformers": {"repo_id": null, "revision": null, "torch_dtype": "bfloat16", "min_engine_version": null, "extra_config": {"transformers_model_type": "automodel-imagetexttotext"}}}, "api_overrides": {}, "trust_remote_code": true, "stop_strings": [], "temperature": 0.0, "max_new_tokens": 200, "extra_generation_config": {"skip_special_tokens": true}}, "prompt": "Describe this image in a few sentences.", "generation_config": {"max_new_tokens": 200, "do_sample": false}}, "picture_description": "granite_vision_4b", "picture_description_engine": "default", "picture_area_threshold": 0.03}, "outcome": ["15 of 15 pictures described"], "errors": []}, {"key": "enrichment", "phase": "figures", "title": "Code, formula and chart enrichment", "does": "Optional models that turn code and formulas into text and read the data of charts.", "owner": "docling", "patch": null, "code": "docling/models/stages/code_formula/, chart_extraction/", "state": "skipped", "reason": "off", "model": null, "settings": {"code": "off", "formulas": "off", "charts": "off"}, "recorded": {"code": false, "formulas": false, "charts": false, "code_formula_options": {"engine_options": {"engine_type": "auto_inline", "prefer_vllm": false}, "model_spec": {"name": "CodeFormulaV2", "default_repo_id": "docling-project/CodeFormulaV2", "revision": "main", "prompt": "", "response_format": "plaintext", "supported_engines": null, "engine_overrides": {"transformers": {"repo_id": null, "revision": null, "torch_dtype": null, "min_engine_version": null, "extra_config": {"transformers_model_type": "automodel-imagetexttotext", "extra_generation_config": {"skip_special_tokens": false}, "torch_dtype": "bfloat16"}}}, "api_overrides": {}, "trust_remote_code": false, "stop_strings": ["<\/doctag>", "<end_of_utterance>"], "temperature": 0.0, "max_new_tokens": 4096, "extra_generation_config": {}}, "scale": 2.0, "max_size": null, "extract_code": true, "extract_formulas": true}, "chart_extraction_options": {"engine_options": {"engine_type": "transformers", "device": null, "load_in_8bit": true, "llm_int8_threshold": 6.0, "quantized": false, "torch_dtype": null, "trust_remote_code": true, "use_kv_cache": true, "compile_model": false}, "model_spec": {"name": "Granite-Vision-4.1-4B", "default_repo_id": "ibm-granite/granite-vision-4.1-4b", "revision": "dd48e97503de471803850df70843cf9eb5da8712", "prompt": "<chart2csv>", "response_format": "plaintext", "supported_engines": ["transformers", "api_ollama", "api_openai", "api_lmstudio"], "engine_overrides": {"transformers": {"repo_id": null, "revision": null, "torch_dtype": "bfloat16", "min_engine_version": null, "extra_config": {"transformers_model_type": "automodel-imagetexttotext"}}}, "api_overrides": {"api_lmstudio": {"params": {"model": "granite-vision-4.1-4b"}}, "api_ollama": {"params": {"model": "granite-vision-4.1-4b"}}, "api_openai": {"params": {"model": "granite-vision-4.1-4b"}}}, "trust_remote_code": true, "stop_strings": [], "temperature": 0.0, "max_new_tokens": 4096, "extra_generation_config": {}}, "chart2csv": true, "chart2summary": false, "chart2code": false, "output_format": "granite_vision_charts", "use_natural_language_prompts": false}}, "outcome": [], "errors": []}, {"key": "text_repairs", "phase": "cleanup", "title": "Text repairs", "does": "Removes end-of-text tokens a vision model left in descriptions, rejoins words split at a ligature (fi, fl) where the PDF prints them whole, and keeps the PDF's own text with tables whose cells miss printed words.", "owner": "amir_engine", "patch": null, "code": "docling/engines/text_repair.py", "state": "ran", "reason": null, "model": null, "settings": {"PDF text checks": "on"}, "recorded": {"source_kind": "local_path", "check.ligature_splits": {"skipped": null, "issues": [], "per_export": {"md": 0, "embedded.md": 0, "html": 0, "chunks": 0}, "examples": []}, "check.tables.low_recall": []}, "outcome": ["0 ligature splits left in the exports", "0 tables keep the PDF text of their box"], "errors": []}, {"key": "structure", "phase": "cleanup", "title": "Structure pass", "does": "Settles what each element is: running page headers and footers, captions tied to their table or figure, the title, heading levels.", "owner": "amir_engine", "patch": null, "code": "docling/engines/structure.py", "state": "ran", "reason": null, "model": null, "settings": {"rules version": "1", "document role": "manuscript", "margin line repeated on": "3+ pages"}, "recorded": {"structure_version": "1", "document_role": "manuscript", "structure.json": {"outline": 63, "relabels": {"caption-pattern": 12, "largest-heading-on-first-page": 1}}}, "outcome": ["63 section headings in the outline", "title found", "13 labels changed by rule: caption-pattern 12, largest-heading-on-first-page 1"], "errors": []}, {"key": "quality", "phase": "cleanup", "title": "Quality report", "does": "Counts what came out on each page and raises warnings with stable codes, such as no headings or pages without text.", "owner": "amir_engine", "patch": null, "code": "docling/engines/structure.py", "state": "ran", "reason": null, "model": null, "settings": {}, "recorded": {"pages": 67, "label_counts": {"caption": 23, "footnote": 1, "list_item": 132, "page_footer": 67, "picture": 15, "section_header": 64, "table": 16, "text": 1728, "title": 1}, "layer_counts": {"body": 1980, "furniture": 67}, "body_text_items": 351, "body_text_chars": 90603, "section_headers": 63, "pages_without_text": [36, 43, 44, 45], "chars_in_tables_share": 0.205, "repeated_heading_texts": [], "warnings": []}, "outcome": ["351 body text blocks, 63 section headings", "no warnings", "4 pages without text (p36, p43–45)"], "errors": []}, {"key": "figure_types", "phase": "cleanup", "title": "Figure typing", "does": "Types each figure zero-shot with a biomedical image-text model (BiomedCLIP): CT, ECG, Kaplan-Meier curve, bar chart and others.", "owner": "amir_engine", "patch": null, "code": "docling/engines/figure_typing.py", "state": "ran", "reason": null, "model": "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224", "settings": {}, "recorded": {"figure_types": "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224"}, "outcome": ["15 figures typed; top: bar chart 7, flow diagram 3, heatmap 2"], "errors": []}, {"key": "noise_filter", "phase": "cleanup", "title": "Picture noise filter", "does": "Marks logos, badges and pictures repeated on many pages as noise: kept in the HTML, left out of the markdown.", "owner": "amir_engine", "patch": null, "code": "docling/engines/picture_filter.py", "state": "ran", "reason": null, "model": null, "settings": {"noise labels": "11 classifier labels", "repeated on": "3+ pages", "medical-image veto": "type confidence ≥ 0.9"}, "recorded": {"filter_noise_pictures": true, "noise_picture_classes": ["bar_code", "barcode", "icon", "logo", "page_footer", "page_header", "qr_code", "seal", "signature", "stamp", "watermark"], "noise_repeat_threshold": 3, "noise_imaging_veto": {"figure_types": ["angiography", "ct", "endoscopy", "histopathology", "mri", "ophthalmic_imaging", "radiograph", "ultrasound"], "min_confidence": 0.9}}, "outcome": ["0 of 15 pictures marked as noise"], "errors": []}, {"key": "exports", "phase": "write", "title": "Write the bundle", "does": "Writes the document as Docling JSON, per-element and chunked JSONL, tables and figures as JSONL, markdown, a standalone HTML page and a page viewer.", "owner": "amir_engine", "patch": null, "code": "docling/engines/pdf_engine.py", "state": "ran", "reason": null, "model": null, "settings": {"chunk tokenizer": "sentence-transformers/all-MiniLM-L6-v2", "chunk size": "≤ 512 tokens", "standalone files": "on", "page viewer": "on"}, "recorded": {"chunk_tokenizer": "sentence-transformers/all-MiniLM-L6-v2", "chunk_max_tokens": 512, "embed_images": true, "make_html_preview": true, "link_images": true, "save_artifacts": true}, "outcome": ["134 chunks", "14 files: Public-test-manuscript.embedded.md, Public-test-manuscript.html, Public-test-manuscript.md, check.json, chunks.jsonl, document.json, figures.jsonl, images/, nodes.jsonl, preview.embedded.html, preview.html, run.json, structure.json, tables.jsonl", "images/: 67 page renders, 15 figure crops, 16 table crops"], "errors": []}, {"key": "self_check", "phase": "write", "title": "Self-check", "does": "Checks the bundle against the PDF and itself: every item once in the HTML, each page's words in the output, the exports faithful to document.json, table grids, chunks.", "owner": "amir_engine", "patch": null, "code": "docling/engines/export_check.py", "state": "ran", "reason": null, "model": null, "settings": {"checked by": "2.131.0-r9", "source PDF": "showcase/Public-test-manuscript.pdf"}, "recorded": {"ok": true, "issues": [], "page_recall": {"skipped": null, "issues": [], "pdf_words": 16953, "no_text_layer": false, "document_recall": 0.9976, "pages_checked": 60, "min_page": 29, "min_page_recall": 0.9485, "flagged_pages": []}, "export_fidelity": {"skipped": null, "issues": [], "html": 1.0, "md": 1.0, "chunks": 0.9995}, "html_coverage": {"skipped": null, "issues": [], "items": 2047, "tagged_once": 2047, "missing": 0, "missing_by_label": {}, "duplicate": 0, "phantom": 0}, "uncovered_text": {"skipped": null, "issues": [], "no_text_layer": false, "chars": 98526, "uncovered_chars": 0, "words": 15253, "uncovered_words": 0, "pages_checked": 60, "max_page": 1, "max_page_share": 0.0, "flagged_pages": []}}, "outcome": ["no issues", "word recall vs the PDF 0.998 of 16,953 words, lowest page 0.95 (p29)", "export fidelity html 1.000, md 1.000, chunks 1.000", "2,047 of 2,047 items once in the HTML"], "errors": []}], "not_recorded": ["How long each step took: run.json times the Docling conversion as a whole (3 min 3 s), model loading included for the first PDF of a process; the steps after it are not timed.", "Which OCR engine ran: the options let Docling choose one at run time.", "The PDF backend and the table models' repo ids: the options do not name them. The engine uses Docling's default backend (docling-parse) and loads ibm-granite/granite-vision-4.1-4b for Granite-Vision tables."]}</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><p class="eyebrow">How this bundle was made</p><h1>Public-test-manuscript.pdf</h1><dl class="facts"><div><dt>Pages</dt><dd>67</dd></div><div><dt>SHA-256</dt><dd>d1929f919daa…</dd></div><div class="wide"><dt>Release</dt><dd>extrct_docling 2.131.0-r9 · release extrct_docling-v2.131.0-r9 · commit fdcb8bd135</dd></div><div><dt>Converted</dt><dd>2026-11-29 17:07 UTC · 3 min 3 s</dd></div><div><dt>Status</dt><dd class="good">SUCCESS</dd></div><div><dt>Self-check</dt><dd class="good">OK, no issues</dd></div></dl><ul class="legend" aria-label="Legend"><li class="o-docling"><span class="sw"></span>Docling</li><li class="o-docling_patched"><span class="sw"></span>Docling, patched in this fork</li><li class="o-amir_engine"><span class="sw"></span>Amir Engine</li><li class="st-skipped"><span class="sw"></span>skipped, with the reason</li></ul></header>
+<nav class="map" aria-label="All steps"><ol><li><p>Read the PDF</p><div class="pills"><a class="pill o-docling st-ran" href="#step-parse_pages"><span>1</span>Parse pages</a><a class="pill o-docling_patched st-skipped" href="#step-text_layer"><span>2</span>Read the text through its fonts</a><a class="pill o-docling_patched st-skipped" href="#step-parser_repair"><span>3</span>Repair the parser&#x27;s text</a><a class="pill o-docling_patched st-ran" href="#step-ocr"><span>4</span>OCR</a></div></li><li><p>Understand the page</p><div class="pills"><a class="pill o-docling st-ran" href="#step-layout"><span>5</span>Layout detection</a><a class="pill o-docling_patched st-ran" href="#step-layout_cleanup"><span>6</span>Layout clean-up</a><a class="pill o-docling_patched st-ran" href="#step-table_structure"><span>7</span>Table structure</a><a class="pill o-docling_patched st-ran" href="#step-assemble"><span>8</span>Assemble the document</a></div></li><li><p>Figures</p><div class="pills"><a class="pill o-docling st-ran" href="#step-picture_classifier"><span>9</span>Picture classifier</a><a class="pill o-docling st-ran" href="#step-picture_description"><span>10</span>Picture description</a><a class="pill o-docling st-skipped" href="#step-enrichment"><span>11</span>Code, formula and chart enrichment</a></div></li><li><p>Clean-up and structure</p><div class="pills"><a class="pill o-amir_engine st-ran" href="#step-text_repairs"><span>12</span>Text repairs</a><a class="pill o-amir_engine st-ran" href="#step-structure"><span>13</span>Structure pass</a><a class="pill o-amir_engine st-ran" href="#step-quality"><span>14</span>Quality report</a><a class="pill o-amir_engine st-ran" href="#step-figure_types"><span>15</span>Figure typing</a><a class="pill o-amir_engine st-ran" href="#step-noise_filter"><span>16</span>Picture noise filter</a></div></li><li><p>Write and check</p><div class="pills"><a class="pill o-amir_engine st-ran" href="#step-exports"><span>17</span>Write the bundle</a><a class="pill o-amir_engine st-ran" href="#step-self_check"><span>18</span>Self-check</a></div></li></ol></nav>
+<main><section class="phase" id="phase-read"><h2><span class="badge">1</span>Read the PDF <small>Docling&#x27;s PDF pipeline</small></h2><ol class="steps"><li class="card o-docling st-ran" id="step-parse_pages"><div class="head"><span class="no">1</span><h3>Parse pages</h3><span class="tag">Docling</span></div><div class="body"><div><p class="does">Reads every character of the PDF with its font and position, and renders each page as an image.</p><dl class="settings"><div><dt>parser</dt><dd>docling-parse 7.28.0</dd></div><div><dt>image scale</dt><dd>1.5</dd></div><div><dt>force_backend_text</dt><dd>off</dd></div></dl></div><div><ul class="outcome"><li><b>67</b> pages</li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;docling-parse&quot;: &quot;7.28.0&quot;,
+  &quot;images_scale&quot;: 1.5,
+  &quot;force_backend_text&quot;: false,
+  &quot;generate_page_images&quot;: true
+}</pre></details><p class="code"><code>docling/backend/docling_parse_backend.py</code></p></li><li class="card o-docling_patched st-skipped" id="step-text_layer"><div class="head"><span class="no">2</span><h3>Read the text through its fonts</h3><span class="tag">Docling, patched in this fork · skipped</span></div><div class="body"><div><p class="does">Checks how each font maps its codes to letters: a font that stores glyph numbers is decoded, and a page whose text cannot be read is handed to OCR.</p><p class="patch"><span>Fork patch:</span> added by the fork (r6) for fonts embedded without a Unicode map</p><p class="why"><span>Skipped:</span> no page needed it</p></div><div></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;quality.text_layer&quot;: null,
+  &quot;check.text_layer&quot;: {
+    &quot;skipped&quot;: null,
+    &quot;issues&quot;: [],
+    &quot;glyph_order_pages&quot;: [],
+    &quot;unreadable_pages&quot;: [],
+    &quot;partly_unreadable_pages&quot;: []
+  }
+}</pre></details><p class="code"><code>docling/utils/text_layer.py</code></p></li><li class="card o-docling_patched st-skipped" id="step-parser_repair"><div class="head"><span class="no">3</span><h3>Repair the parser&#x27;s text</h3><span class="tag">Docling, patched in this fork · skipped</span></div><div class="body"><div><p class="does">Finds words the parser ran together in tightly justified text and puts a space where their glyphs stand apart; letters never change. (On docling-parse 7.20, r8 also replaced letters read as look-alikes by a second reader&#x27;s, pdfium.)</p><p class="patch"><span>Fork patch:</span> added by the fork (r8; by the gaps between glyphs since r9), until docling-parse separates these words itself</p><p class="why"><span>Skipped:</span> no page needed it</p><dl class="settings"><div><dt>repair</dt><dd>on</dd></div></dl></div><div></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;repair_parser_text&quot;: true,
+  &quot;quality.parser_repair&quot;: null,
+  &quot;check.text_quality&quot;: {
+    &quot;skipped&quot;: null,
+    &quot;issues&quot;: [],
+    &quot;fused_pages&quot;: [],
+    &quot;lookalike_pages&quot;: [],
+    &quot;unmapped_pages&quot;: []
+  }
+}</pre></details><p class="code"><code>docling/utils/parser_repair.py</code></p></li><li class="card o-docling_patched st-ran" id="step-ocr"><div class="head"><span class="no">4</span><h3>OCR</h3><span class="tag">Docling, patched in this fork</span></div><div class="body"><div><p class="does">Recognises text in the page image where the PDF holds none: bitmap regions, and whole pages whose text cannot be read.</p><p class="patch"><span>Fork patch:</span> a page whose text layer is unreadable is read whole</p><dl class="settings"><div><dt>engine</dt><dd>chosen at run time (auto)</dd></div><div><dt>mode</dt><dd>default</dd></div><div><dt>scale</dt><dd>3</dd></div></dl></div><div><ul class="outcome"><li>bitmap regions only</li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;do_ocr&quot;: true,
+  &quot;ocr_options&quot;: {
+    &quot;mode&quot;: &quot;default&quot;,
+    &quot;lang&quot;: [],
+    &quot;scale&quot;: 3.0,
+    &quot;force_full_page_ocr&quot;: false
+  }
+}</pre></details><p class="code"><code>docling/models/base_ocr_model.py</code></p></li></ol></section><section class="phase" id="phase-page"><h2><span class="badge">2</span>Understand the page <small>Docling&#x27;s PDF pipeline</small></h2><ol class="steps"><li class="card o-docling st-ran" id="step-layout"><div class="head"><span class="no">5</span><h3>Layout detection</h3><span class="tag">Docling</span></div><div class="body"><div><p class="does">An object-detection model marks the regions of each page: paragraphs, headings, tables, figures, captions, page headers and footers.</p><dl class="settings"><div><dt>model</dt><dd><code>docling-project/docling-layout-heron</code></dd></div><div><dt>revision</dt><dd>main</dd></div><div><dt>runtime</dt><dd>transformers</dd></div><div><dt>score threshold</dt><dd>0.3</dd></div></dl></div><div><ul class="outcome"><li><b>2,047</b> items in the final document: text <b>1,728</b>, list item <b>132</b>, page footer <b>67</b>, section header <b>64</b></li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;layout_options&quot;: {
+    &quot;keep_empty_clusters&quot;: false,
+    &quot;skip_cell_assignment&quot;: false,
+    &quot;create_orphan_clusters&quot;: true,
+    &quot;engine_options&quot;: {
+      &quot;engine_type&quot;: &quot;transformers&quot;,
+      &quot;score_threshold&quot;: 0.3,
+      &quot;torch_dtype&quot;: null,
+      &quot;compile_model&quot;: false
+    },
+    &quot;model_spec&quot;: {
+      &quot;name&quot;: &quot;layout_heron&quot;,
+      &quot;repo_id&quot;: &quot;docling-project/docling-layout-heron&quot;,
+      &quot;revision&quot;: &quot;main&quot;,
+      &quot;engine_overrides&quot;: {
+        &quot;onnxruntime&quot;: {
+          &quot;repo_id&quot;: &quot;docling-project/docling-layout-heron-onnx&quot;,
+          &quot;revision&quot;: null,
+          &quot;torch_dtype&quot;: null,
+          &quot;min_engine_version&quot;: null,
+          &quot;extra_config&quot;: {
+            &quot;model_filename&quot;: &quot;model.onnx&quot;
+          }
+        }
+      }
+    }
+  }
+}</pre></details><p class="code"><code>docling/models/stages/layout/layout_model.py</code></p></li><li class="card o-docling_patched st-ran" id="step-layout_cleanup"><div class="head"><span class="no">6</span><h3>Layout clean-up</h3><span class="tag">Docling, patched in this fork</span></div><div class="body"><div><p class="does">Resolves overlapping regions, gives each the parser&#x27;s text inside it and drops empty ones.</p><p class="patch"><span>Fork patch:</span> a diagonal watermark is kept out of the text</p><dl class="settings"><div><dt>keep_empty_clusters</dt><dd>off</dd></div><div><dt>skip_cell_assignment</dt><dd>off</dd></div><div><dt>create_orphan_clusters</dt><dd>on</dd></div></dl></div><div><p class="none">No outcome recorded for this step.</p></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;keep_empty_clusters&quot;: false,
+  &quot;skip_cell_assignment&quot;: false,
+  &quot;create_orphan_clusters&quot;: true
+}</pre></details><p class="code"><code>docling/utils/layout_postprocessor.py</code></p></li><li class="card o-docling_patched st-ran" id="step-table_structure"><div class="head"><span class="no">7</span><h3>Table structure</h3><span class="tag">Docling, patched in this fork</span></div><div class="body"><div><p class="does">Rebuilds the rows, columns and cells of each table region.</p><p class="patch"><span>Fork patch:</span> each table routed by where its text is: TableFormer when the PDF holds it, Granite-Vision for a table of contents, an image-only table or an OCR page; each the other&#x27;s fallback; generation capped</p><dl class="settings"><div><dt>model</dt><dd><code>Granite-Vision 4.1-4B + TableFormer, routed per table</code></dd></div><div><dt>tableformer_fallback</dt><dd>on</dd></div><div><dt>pdf_text_first</dt><dd>on</dd></div></dl></div><div><ul class="outcome"><li><b>16</b> tables: TableFormer <b>15</b>, Granite-Vision <b>1</b></li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;do_table_structure&quot;: true,
+  &quot;granite_vision_tables&quot;: true,
+  &quot;table_structure_options&quot;: {
+    &quot;tableformer_fallback&quot;: true,
+    &quot;pdf_text_first&quot;: true
+  },
+  &quot;check.tables&quot;: {
+    &quot;skipped&quot;: null,
+    &quot;issues&quot;: [],
+    &quot;count&quot;: 16,
+    &quot;by_structure_model&quot;: {
+      &quot;granite_vision&quot;: 1,
+      &quot;tableformer&quot;: 15
+    },
+    &quot;low_recall&quot;: [],
+    &quot;degenerate&quot;: []
+  }
+}</pre></details><p class="code"><code>docling/models/stages/table_structure/</code></p></li><li class="card o-docling_patched st-ran" id="step-assemble"><div class="head"><span class="no">8</span><h3>Assemble the document</h3><span class="tag">Docling, patched in this fork</span></div><div class="body"><div><p class="does">Puts the regions in reading order, joins paragraphs that run on across pages, and builds the document tree.</p><p class="patch"><span>Fork patch:</span> a paragraph continued on a page of another size keeps its position</p><dl class="settings"><div><dt>Docling heading hierarchy</dt><dd>off</dd></div></dl></div><div><p class="none">No outcome recorded for this step.</p></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;heading_hierarchy_options&quot;: {
+    &quot;enabled&quot;: false,
+    &quot;use_bookmarks&quot;: true,
+    &quot;use_numbering&quot;: true,
+    &quot;use_style&quot;: true,
+    &quot;use_font_style&quot;: true,
+    &quot;style_size_tolerance&quot;: 0.05,
+    &quot;numbering_schemes&quot;: null,
+    &quot;max_level&quot;: 6,
+    &quot;bookmark_match_threshold&quot;: 0.8
+  }
+}</pre></details><p class="code"><code>docling/models/stages/reading_order/readingorder_model.py</code></p></li></ol></section><section class="phase" id="phase-figures"><h2><span class="badge">3</span>Figures <small>Docling&#x27;s enrichment models, on the assembled document</small></h2><ol class="steps"><li class="card o-docling st-ran" id="step-picture_classifier"><div class="head"><span class="no">9</span><h3>Picture classifier</h3><span class="tag">Docling</span></div><div class="body"><div><p class="does">An image classifier sorts each picture into a kind: chart, photograph, logo, diagram and others.</p><dl class="settings"><div><dt>model</dt><dd><code>docling-project/DocumentFigureClassifier-v2.5</code></dd></div><div><dt>revision</dt><dd>main</dd></div><div><dt>runtime</dt><dd>transformers</dd></div><div><dt>used by</dt><dd>the noise filter</dd></div></dl></div><div><ul class="outcome"><li><b>15</b> pictures classified; top: bar chart <b>8</b>, flow chart <b>3</b>, line chart <b>2</b></li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;do_picture_classification&quot;: true,
+  &quot;picture_classification_options&quot;: {
+    &quot;engine_options&quot;: {
+      &quot;engine_type&quot;: &quot;transformers&quot;,
+      &quot;top_k&quot;: null,
+      &quot;torch_dtype&quot;: null,
+      &quot;compile_model&quot;: false
+    },
+    &quot;model_spec&quot;: {
+      &quot;name&quot;: &quot;document_figure_classifier_v2&quot;,
+      &quot;repo_id&quot;: &quot;docling-project/DocumentFigureClassifier-v2.5&quot;,
+      &quot;revision&quot;: &quot;main&quot;,
+      &quot;engine_overrides&quot;: {}
+    }
+  }
+}</pre></details><p class="code"><code>docling/models/stages/picture_classifier/</code></p></li><li class="card o-docling st-ran" id="step-picture_description"><div class="head"><span class="no">10</span><h3>Picture description</h3><span class="tag">Docling</span></div><div class="body"><div><p class="does">A vision-language model writes a short description of each picture.</p><dl class="settings"><div><dt>model</dt><dd><code>ibm-granite/granite-vision-4.1-4b</code></dd></div><div><dt>revision</dt><dd>dd48e97503</dd></div><div><dt>smallest picture</dt><dd>3% of the page</dd></div><div><dt>runtime</dt><dd>default</dd></div><div><dt>max new tokens</dt><dd>200</dd></div></dl></div><div><ul class="outcome"><li><b>15</b> of <b>15</b> pictures described</li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;do_picture_description&quot;: true,
+  &quot;picture_description_options&quot;: {
+    &quot;batch_size&quot;: 8,
+    &quot;scale&quot;: 2.0,
+    &quot;picture_area_threshold&quot;: 0.03,
+    &quot;classification_allow&quot;: null,
+    &quot;classification_deny&quot;: null,
+    &quot;classification_min_confidence&quot;: 0.0,
+    &quot;engine_options&quot;: {
+      &quot;engine_type&quot;: &quot;auto_inline&quot;,
+      &quot;prefer_vllm&quot;: false
+    },
+    &quot;model_spec&quot;: {
+      &quot;name&quot;: &quot;Granite-Vision-4.1-4B&quot;,
+      &quot;default_repo_id&quot;: &quot;ibm-granite/granite-vision-4.1-4b&quot;,
+      &quot;revision&quot;: &quot;dd48e97503de471803850df70843cf9eb5da8712&quot;,
+      &quot;prompt&quot;: &quot;What is shown in this image? Describe it in 1-2 concise factual sentences.&quot;,
+      &quot;response_format&quot;: &quot;plaintext&quot;,
+      &quot;supported_engines&quot;: null,
+      &quot;engine_overrides&quot;: {
+        &quot;transformers&quot;: {
+          &quot;repo_id&quot;: null,
+          &quot;revision&quot;: null,
+          &quot;torch_dtype&quot;: &quot;bfloat16&quot;,
+          &quot;min_engine_version&quot;: null,
+          &quot;extra_config&quot;: {
+            &quot;transformers_model_type&quot;: &quot;automodel-imagetexttotext&quot;
+          }
+        }
+      },
+      &quot;api_overrides&quot;: {},
+      &quot;trust_remote_code&quot;: true,
+      &quot;stop_strings&quot;: [],
+      &quot;temperature&quot;: 0.0,
+      &quot;max_new_tokens&quot;: 200,
+      &quot;extra_generation_config&quot;: {
+        &quot;skip_special_tokens&quot;: true
+      }
+    },
+    &quot;prompt&quot;: &quot;Describe this image in a few sentences.&quot;,
+    &quot;generation_config&quot;: {
+      &quot;max_new_tokens&quot;: 200,
+      &quot;do_sample&quot;: false
+    }
+  },
+  &quot;picture_description&quot;: &quot;granite_vision_4b&quot;,
+  &quot;picture_description_engine&quot;: &quot;default&quot;,
+  &quot;picture_area_threshold&quot;: 0.03
+}</pre></details><p class="code"><code>docling/models/stages/picture_description/</code></p></li><li class="card o-docling st-skipped" id="step-enrichment"><div class="head"><span class="no">11</span><h3>Code, formula and chart enrichment</h3><span class="tag">Docling · skipped</span></div><div class="body"><div><p class="does">Optional models that turn code and formulas into text and read the data of charts.</p><p class="why"><span>Skipped:</span> off</p><dl class="settings"><div><dt>code</dt><dd>off</dd></div><div><dt>formulas</dt><dd>off</dd></div><div><dt>charts</dt><dd>off</dd></div></dl></div><div></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;code&quot;: false,
+  &quot;formulas&quot;: false,
+  &quot;charts&quot;: false,
+  &quot;code_formula_options&quot;: {
+    &quot;engine_options&quot;: {
+      &quot;engine_type&quot;: &quot;auto_inline&quot;,
+      &quot;prefer_vllm&quot;: false
+    },
+    &quot;model_spec&quot;: {
+      &quot;name&quot;: &quot;CodeFormulaV2&quot;,
+      &quot;default_repo_id&quot;: &quot;docling-project/CodeFormulaV2&quot;,
+      &quot;revision&quot;: &quot;main&quot;,
+      &quot;prompt&quot;: &quot;&quot;,
+      &quot;response_format&quot;: &quot;plaintext&quot;,
+      &quot;supported_engines&quot;: null,
+      &quot;engine_overrides&quot;: {
+        &quot;transformers&quot;: {
+          &quot;repo_id&quot;: null,
+          &quot;revision&quot;: null,
+          &quot;torch_dtype&quot;: null,
+          &quot;min_engine_version&quot;: null,
+          &quot;extra_config&quot;: {
+            &quot;transformers_model_type&quot;: &quot;automodel-imagetexttotext&quot;,
+            &quot;extra_generation_config&quot;: {
+              &quot;skip_special_tokens&quot;: false
+            },
+            &quot;torch_dtype&quot;: &quot;bfloat16&quot;
+          }
+        }
+      },
+      &quot;api_overrides&quot;: {},
+      &quot;trust_remote_code&quot;: false,
+      &quot;stop_strings&quot;: [
+        &quot;&lt;/doctag&gt;&quot;,
+        &quot;&lt;end_of_utterance&gt;&quot;
+      ],
+      &quot;temperature&quot;: 0.0,
+      &quot;max_new_tokens&quot;: 4096,
+      &quot;extra_generation_config&quot;: {}
+    },
+    &quot;scale&quot;: 2.0,
+    &quot;max_size&quot;: null,
+    &quot;extract_code&quot;: true,
+    &quot;extract_formulas&quot;: true
+  },
+  &quot;chart_extraction_options&quot;: {
+    &quot;engine_options&quot;: {
+      &quot;engine_type&quot;: &quot;transformers&quot;,
+      &quot;device&quot;: null,
+      &quot;load_in_8bit&quot;: true,
+      &quot;llm_int8_threshold&quot;: 6.0,
+      &quot;quantized&quot;: false,
+      &quot;torch_dtype&quot;: null,
+      &quot;trust_remote_code&quot;: true,
+      &quot;use_kv_cache&quot;: true,
+      &quot;compile_model&quot;: false
+    },
+    &quot;model_spec&quot;: {
+      &quot;name&quot;: &quot;Granite-Vision-4.1-4B&quot;,
+      &quot;default_repo_id&quot;: &quot;ibm-granite/granite-vision-4.1-4b&quot;,
+      &quot;revision&quot;: &quot;dd48e97503de471803850df70843cf9eb5da8712&quot;,
+      &quot;prompt&quot;: &quot;&lt;chart2csv&gt;&quot;,
+      &quot;response_format&quot;: &quot;plaintext&quot;,
+      &quot;supported_engines&quot;: [
+        &quot;transformers&quot;,
+        &quot;api_ollama&quot;,
+        &quot;api_openai&quot;,
+        &quot;api_lmstudio&quot;
+      ],
+      &quot;engine_overrides&quot;: {
+        &quot;transformers&quot;: {
+          &quot;repo_id&quot;: null,
+          &quot;revision&quot;: null,
+          &quot;torch_dtype&quot;: &quot;bfloat16&quot;,
+          &quot;min_engine_version&quot;: null,
+          &quot;extra_config&quot;: {
+            &quot;transformers_model_type&quot;: &quot;automodel-imagetexttotext&quot;
+          }
+        }
+      },
+      &quot;api_overrides&quot;: {
+        &quot;api_lmstudio&quot;: {
+          &quot;params&quot;: {
+            &quot;model&quot;: &quot;granite-vision-4.1-4b&quot;
+          }
+        },
+        &quot;api_ollama&quot;: {
+          &quot;params&quot;: {
+            &quot;model&quot;: &quot;granite-vision-4.1-4b&quot;
+          }
+        },
+        &quot;api_openai&quot;: {
+          &quot;params&quot;: {
+            &quot;model&quot;: &quot;granite-vision-4.1-4b&quot;
+          }
+        }
+      },
+      &quot;trust_remote_code&quot;: true,
+      &quot;stop_strings&quot;: [],
+      &quot;temperature&quot;: 0.0,
+      &quot;max_new_tokens&quot;: 4096,
+      &quot;extra_generation_config&quot;: {}
+    },
+    &quot;chart2csv&quot;: true,
+    &quot;chart2summary&quot;: false,
+    &quot;chart2code&quot;: false,
+    &quot;output_format&quot;: &quot;granite_vision_charts&quot;,
+    &quot;use_natural_language_prompts&quot;: false
+  }
+}</pre></details><p class="code"><code>docling/models/stages/code_formula/, chart_extraction/</code></p></li></ol></section><section class="phase" id="phase-cleanup"><h2><span class="badge">4</span>Clean-up and structure <small>Amir Engine, after Docling&#x27;s conversion</small></h2><ol class="steps"><li class="card o-amir_engine st-ran" id="step-text_repairs"><div class="head"><span class="no">12</span><h3>Text repairs</h3><span class="tag">Amir Engine</span></div><div class="body"><div><p class="does">Removes end-of-text tokens a vision model left in descriptions, rejoins words split at a ligature (fi, fl) where the PDF prints them whole, and keeps the PDF&#x27;s own text with tables whose cells miss printed words.</p><dl class="settings"><div><dt>PDF text checks</dt><dd>on</dd></div></dl></div><div><ul class="outcome"><li><b>0</b> ligature splits left in the exports</li><li><b>0</b> tables keep the PDF text of their box</li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;source_kind&quot;: &quot;local_path&quot;,
+  &quot;check.ligature_splits&quot;: {
+    &quot;skipped&quot;: null,
+    &quot;issues&quot;: [],
+    &quot;per_export&quot;: {
+      &quot;md&quot;: 0,
+      &quot;embedded.md&quot;: 0,
+      &quot;html&quot;: 0,
+      &quot;chunks&quot;: 0
+    },
+    &quot;examples&quot;: []
+  },
+  &quot;check.tables.low_recall&quot;: []
+}</pre></details><p class="code"><code>docling/engines/text_repair.py</code></p></li><li class="card o-amir_engine st-ran" id="step-structure"><div class="head"><span class="no">13</span><h3>Structure pass</h3><span class="tag">Amir Engine</span></div><div class="body"><div><p class="does">Settles what each element is: running page headers and footers, captions tied to their table or figure, the title, heading levels.</p><dl class="settings"><div><dt>rules version</dt><dd>1</dd></div><div><dt>document role</dt><dd>manuscript</dd></div><div><dt>margin line repeated on</dt><dd>3+ pages</dd></div></dl></div><div><ul class="outcome"><li><b>63</b> section headings in the outline</li><li>title found</li><li><b>13</b> labels changed by rule: caption-pattern <b>12</b>, largest-heading-on-first-page <b>1</b></li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;structure_version&quot;: &quot;1&quot;,
+  &quot;document_role&quot;: &quot;manuscript&quot;,
+  &quot;structure.json&quot;: {
+    &quot;outline&quot;: 63,
+    &quot;relabels&quot;: {
+      &quot;caption-pattern&quot;: 12,
+      &quot;largest-heading-on-first-page&quot;: 1
+    }
+  }
+}</pre></details><p class="code"><code>docling/engines/structure.py</code></p></li><li class="card o-amir_engine st-ran" id="step-quality"><div class="head"><span class="no">14</span><h3>Quality report</h3><span class="tag">Amir Engine</span></div><div class="body"><div><p class="does">Counts what came out on each page and raises warnings with stable codes, such as no headings or pages without text.</p></div><div><ul class="outcome"><li><b>351</b> body text blocks, <b>63</b> section headings</li><li>no warnings</li><li><b>4</b> pages without text (p36, p43–45)</li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;pages&quot;: 67,
+  &quot;label_counts&quot;: {
+    &quot;caption&quot;: 23,
+    &quot;footnote&quot;: 1,
+    &quot;list_item&quot;: 132,
+    &quot;page_footer&quot;: 67,
+    &quot;picture&quot;: 15,
+    &quot;section_header&quot;: 64,
+    &quot;table&quot;: 16,
+    &quot;text&quot;: 1728,
+    &quot;title&quot;: 1
+  },
+  &quot;layer_counts&quot;: {
+    &quot;body&quot;: 1980,
+    &quot;furniture&quot;: 67
+  },
+  &quot;body_text_items&quot;: 351,
+  &quot;body_text_chars&quot;: 90603,
+  &quot;section_headers&quot;: 63,
+  &quot;pages_without_text&quot;: [
+    36,
+    43,
+    44,
+    45
+  ],
+  &quot;chars_in_tables_share&quot;: 0.205,
+  &quot;repeated_heading_texts&quot;: [],
+  &quot;warnings&quot;: []
+}</pre></details><p class="code"><code>docling/engines/structure.py</code></p></li><li class="card o-amir_engine st-ran" id="step-figure_types"><div class="head"><span class="no">15</span><h3>Figure typing</h3><span class="tag">Amir Engine</span></div><div class="body"><div><p class="does">Types each figure zero-shot with a biomedical image-text model (BiomedCLIP): CT, ECG, Kaplan-Meier curve, bar chart and others.</p><dl class="settings"><div><dt>model</dt><dd><code>microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224</code></dd></div></dl></div><div><ul class="outcome"><li><b>15</b> figures typed; top: bar chart <b>7</b>, flow diagram <b>3</b>, heatmap <b>2</b></li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;figure_types&quot;: &quot;microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224&quot;
+}</pre></details><p class="code"><code>docling/engines/figure_typing.py</code></p></li><li class="card o-amir_engine st-ran" id="step-noise_filter"><div class="head"><span class="no">16</span><h3>Picture noise filter</h3><span class="tag">Amir Engine</span></div><div class="body"><div><p class="does">Marks logos, badges and pictures repeated on many pages as noise: kept in the HTML, left out of the markdown.</p><dl class="settings"><div><dt>noise labels</dt><dd>11 classifier labels</dd></div><div><dt>repeated on</dt><dd>3+ pages</dd></div><div><dt>medical-image veto</dt><dd>type confidence ≥ 0.9</dd></div></dl></div><div><ul class="outcome"><li><b>0</b> of <b>15</b> pictures marked as noise</li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;filter_noise_pictures&quot;: true,
+  &quot;noise_picture_classes&quot;: [
+    &quot;bar_code&quot;,
+    &quot;barcode&quot;,
+    &quot;icon&quot;,
+    &quot;logo&quot;,
+    &quot;page_footer&quot;,
+    &quot;page_header&quot;,
+    &quot;qr_code&quot;,
+    &quot;seal&quot;,
+    &quot;signature&quot;,
+    &quot;stamp&quot;,
+    &quot;watermark&quot;
+  ],
+  &quot;noise_repeat_threshold&quot;: 3,
+  &quot;noise_imaging_veto&quot;: {
+    &quot;figure_types&quot;: [
+      &quot;angiography&quot;,
+      &quot;ct&quot;,
+      &quot;endoscopy&quot;,
+      &quot;histopathology&quot;,
+      &quot;mri&quot;,
+      &quot;ophthalmic_imaging&quot;,
+      &quot;radiograph&quot;,
+      &quot;ultrasound&quot;
+    ],
+    &quot;min_confidence&quot;: 0.9
+  }
+}</pre></details><p class="code"><code>docling/engines/picture_filter.py</code></p></li></ol></section><section class="phase" id="phase-write"><h2><span class="badge">5</span>Write and check <small>Amir Engine</small></h2><ol class="steps"><li class="card o-amir_engine st-ran" id="step-exports"><div class="head"><span class="no">17</span><h3>Write the bundle</h3><span class="tag">Amir Engine</span></div><div class="body"><div><p class="does">Writes the document as Docling JSON, per-element and chunked JSONL, tables and figures as JSONL, markdown, a standalone HTML page and a page viewer.</p><dl class="settings"><div><dt>chunk tokenizer</dt><dd>sentence-transformers/all-MiniLM-L6-v2</dd></div><div><dt>chunk size</dt><dd>≤ 512 tokens</dd></div><div><dt>standalone files</dt><dd>on</dd></div><div><dt>page viewer</dt><dd>on</dd></div></dl></div><div><ul class="outcome"><li><b>134</b> chunks</li><li><b>14</b> files: Public-test-manuscript.embedded.md, Public-test-manuscript.html, Public-test-manuscript.md, check.json, chunks.jsonl, document.json, figures.jsonl, images/, nodes.jsonl, preview.embedded.html, preview.html, run.json, structure.json, tables.jsonl</li><li>images/: <b>67</b> page renders, <b>15</b> figure crops, <b>16</b> table crops</li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;chunk_tokenizer&quot;: &quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
+  &quot;chunk_max_tokens&quot;: 512,
+  &quot;embed_images&quot;: true,
+  &quot;make_html_preview&quot;: true,
+  &quot;link_images&quot;: true,
+  &quot;save_artifacts&quot;: true
+}</pre></details><p class="code"><code>docling/engines/pdf_engine.py</code></p></li><li class="card o-amir_engine st-ran" id="step-self_check"><div class="head"><span class="no">18</span><h3>Self-check</h3><span class="tag">Amir Engine</span></div><div class="body"><div><p class="does">Checks the bundle against the PDF and itself: every item once in the HTML, each page&#x27;s words in the output, the exports faithful to document.json, table grids, chunks.</p><dl class="settings"><div><dt>checked by</dt><dd>2.131.0-r9</dd></div><div><dt>source PDF</dt><dd>showcase/Public-test-manuscript.pdf</dd></div></dl></div><div><ul class="outcome"><li>no issues</li><li>word recall vs the PDF <b>0.998</b> of <b>16,953</b> words, lowest page <b>0.95</b> (p29)</li><li>export fidelity html <b>1.000</b>, md <b>1.000</b>, chunks <b>1.000</b></li><li><b>2,047</b> of <b>2,047</b> items once in the HTML</li></ul></div></div><details><summary>All recorded settings and data</summary><pre>{
+  &quot;ok&quot;: true,
+  &quot;issues&quot;: [],
+  &quot;page_recall&quot;: {
+    &quot;skipped&quot;: null,
+    &quot;issues&quot;: [],
+    &quot;pdf_words&quot;: 16953,
+    &quot;no_text_layer&quot;: false,
+    &quot;document_recall&quot;: 0.9976,
+    &quot;pages_checked&quot;: 60,
+    &quot;min_page&quot;: 29,
+    &quot;min_page_recall&quot;: 0.9485,
+    &quot;flagged_pages&quot;: []
+  },
+  &quot;export_fidelity&quot;: {
+    &quot;skipped&quot;: null,
+    &quot;issues&quot;: [],
+    &quot;html&quot;: 1.0,
+    &quot;md&quot;: 1.0,
+    &quot;chunks&quot;: 0.9995
+  },
+  &quot;html_coverage&quot;: {
+    &quot;skipped&quot;: null,
+    &quot;issues&quot;: [],
+    &quot;items&quot;: 2047,
+    &quot;tagged_once&quot;: 2047,
+    &quot;missing&quot;: 0,
+    &quot;missing_by_label&quot;: {},
+    &quot;duplicate&quot;: 0,
+    &quot;phantom&quot;: 0
+  },
+  &quot;uncovered_text&quot;: {
+    &quot;skipped&quot;: null,
+    &quot;issues&quot;: [],
+    &quot;no_text_layer&quot;: false,
+    &quot;chars&quot;: 98526,
+    &quot;uncovered_chars&quot;: 0,
+    &quot;words&quot;: 15253,
+    &quot;uncovered_words&quot;: 0,
+    &quot;pages_checked&quot;: 60,
+    &quot;max_page&quot;: 1,
+    &quot;max_page_share&quot;: 0.0,
+    &quot;flagged_pages&quot;: []
+  }
+}</pre></details><p class="code"><code>docling/engines/export_check.py</code></p></li></ol></section></main>
+<footer class="notes"><h2>Not recorded</h2><ul><li>How long each step took: run.json times the Docling conversion as a whole (3 min 3 s), model loading included for the first PDF of a process; the steps after it are not timed.</li><li>Which OCR engine ran: the options let Docling choose one at run time.</li><li>The PDF backend and the table models&#x27; repo ids: the options do not name them. The engine uses Docling&#x27;s default backend (docling-parse) and loads ibm-granite/granite-vision-4.1-4b for Granite-Vision tables.</li></ul>
+<p>Drawn by extrct_docling 2.131.0-r9 from this bundle's run.json, check.json, structure.json and figures.jsonl; nothing here is assumed from the code. The same steps are in <code>&lt;script id="extrct-provenance"&gt;</code> as JSON for agents. <a href="methods.md">methods.md</a> is a methods paragraph for a paper.</p></footer>
+</div>
+</body>
+</html>

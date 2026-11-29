@@ -1,12 +1,12 @@
-# Figure data: pictures_4 of Public-test-manuscript (page 20)
+# Figure data: pictures_4 of Public-test-manuscript (page 19)
 
 > **Machine-read from the figure.** Nothing here is taken from the paper's text or tables, and none of it was checked by a person.
-> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-20, figure-to-data step 3.
+> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-29, figure-to-data step 3.
 > Values can be wrong or missing: check them against `figure.png` before relying on them.
 
 **Caption in the paper:** Figure 5. VLM Performance on Gastroenterology Multiple-Choice Questions with Image Data.
 
-**What the figure shows (model):** Horizontal stacked bars showing the percentage of answers (Correct, 2OP, EOP, NOP, Error, Incorrect) for gastroenterology image multiple-choice questions, by model, platform and image-input condition, with significance versus the no-image reference.
+**What the figure shows (model):** Horizontal stacked bars showing the percentage of answers by outcome (Correct, 2OP, EOP, NOP, Error, Incorrect) for each VLM and input condition on gastroenterology multiple-choice questions with images; only the Correct percentages are printed.
 
 ## Chart 1: VLM Performance on Gastroenterology Multiple-Choice Questions with Image Data (stacked_bar, horizontal)
 
@@ -39,12 +39,12 @@ x axis "Percentage" [%] linear 0 to 100; y axis categorical.
 | GeminiAdvanced Web- direct image |  | Correct | 20.3 |  |  | 20.3% | printed | 0.95 |
 | GeminiAdvanced Web - human hint |  | Correct | 54.3 |  |  | 54.3% | printed | 0.95 |
 
-- Note: Significance vs reference: GPT4 Web ns; GPT4 API ns; Claude3Opus Web LLM caption ****, direct ns, human hint **; Claude3Opus API caption ns, direct ns, hint *; Claude3Sonnet API caption ns, direct ****, hint ns; Gemini caption ****, direct ns, hint ****.
-- Note: Only the Correct segments are labelled; other segments (2OP, EOP, NOP, Error, Incorrect) are not tabulated.
+- Note: Significance versus the 'no image' reference per group printed at right: ns, ****, **, * etc.
+- Note: Significance: GPT4 Web ns/ns/ns; GPT4 API ns/ns/ns; Claude3Opus Web ****, ns, **; Claude3Opus API ns, ns, *; Claude3Sonnet API ns, ****, ns; Gemini ****, ns, ****.
 
 ## Not read, or uncertain
 
-- Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) of all 24 bars were not read; they are visible but unlabelled.
+- Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) are not labelled and were not read; Incorrect fills the remainder up to 100%.
 
 ## Checks
 
@@ -53,4 +53,4 @@ x axis "Percentage" [%] linear 0 to 100; y axis categorical.
 Column `from`: `printed` a number printed in the figure; `vector` measured on the PDF's drawing by code; `raster` measured on the pixels at a mark the model pointed to; `vlm`, `agent` the model's own reading against the axis.
 
 ---
-Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261120-162816_cloud_anthropic-claude-sonnet-5.5.json`.
+Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261129-181132_cloud_anthropic-claude-sonnet-5.5.json`.

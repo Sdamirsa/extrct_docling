@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/13",
     "image_path": "images/picture_014.png",
-    "page": 65,
+    "page": 64,
     "bbox": [
       72.82,
       103.86,
@@ -168,17 +168,6 @@
           "confidence": 0.85
         },
         {
-          "category": "Gemma2-27b Poe",
-          "x": null,
-          "series": "Correct",
-          "value": 33.3,
-          "err_lo": null,
-          "err_hi": null,
-          "label_printed": "33.3%",
-          "source": "printed",
-          "confidence": 0.85
-        },
-        {
           "category": "Phi3-14b-Q6 Local",
           "x": null,
           "series": "Correct",
@@ -191,7 +180,7 @@
         }
       ],
       "notes": [
-        "Only a subset of the ~34 bars read; most are partly illegible. Red Incorrect fills the rest of each bar."
+        "Only a subset of bars and only the Correct segment were read; most bar labels are illegible. Incorrect fills the remainder up to 100."
       ]
     },
     {
@@ -279,10 +268,10 @@
       ],
       "data": [
         {
-          "category": "GPT-4omini API",
+          "category": "GPT-3.5 Web",
           "x": null,
           "series": "Correct",
-          "value": 54.7,
+          "value": 46.7,
           "err_lo": null,
           "err_hi": null,
           "label_printed": null,
@@ -290,13 +279,35 @@
           "confidence": 0.8
         },
         {
+          "category": "GPT-4 Web",
+          "x": null,
+          "series": "Correct",
+          "value": 61.3,
+          "err_lo": null,
+          "err_hi": null,
+          "label_printed": "61.3%",
+          "source": "printed",
+          "confidence": 0.85
+        },
+        {
           "category": "GPT-4 API",
           "x": null,
           "series": "Correct",
-          "value": 69.3,
+          "value": 58.7,
           "err_lo": null,
           "err_hi": null,
-          "label_printed": "69.3%",
+          "label_printed": "58.7%",
+          "source": "printed",
+          "confidence": 0.85
+        },
+        {
+          "category": "GPT-4omini API",
+          "x": null,
+          "series": "Correct",
+          "value": 54.7,
+          "err_lo": null,
+          "err_hi": null,
+          "label_printed": "54.7%",
           "source": "printed",
           "confidence": 0.85
         },
@@ -334,6 +345,17 @@
           "confidence": 0.85
         },
         {
+          "category": "Phi3-3b-Q16 Local",
+          "x": null,
+          "series": "Correct",
+          "value": 42.7,
+          "err_lo": null,
+          "err_hi": null,
+          "label_printed": "42.7%",
+          "source": "printed",
+          "confidence": 0.85
+        },
+        {
           "category": "Phi3-14b-Q6 Local",
           "x": null,
           "series": "Correct",
@@ -346,7 +368,7 @@
         }
       ],
       "notes": [
-        "Subset only."
+        "Partial reading of the Correct segment only."
       ]
     },
     {
@@ -458,15 +480,15 @@
           "confidence": 0.95
         },
         {
-          "category": "GPT-4 API",
+          "category": "GPT-4omini API",
           "x": null,
           "series": "Correct",
-          "value": 78.7,
+          "value": 60.0,
           "err_lo": null,
           "err_hi": null,
-          "label_printed": "78.7%",
+          "label_printed": "60.0%",
           "source": "printed",
-          "confidence": 0.85
+          "confidence": 0.95
         },
         {
           "category": "Claude3.5-Sonnet API",
@@ -478,6 +500,17 @@
           "label_printed": "80.0%",
           "source": "printed",
           "confidence": 0.95
+        },
+        {
+          "category": "Mistral-Large Poe",
+          "x": null,
+          "series": "Correct",
+          "value": 76.0,
+          "err_lo": null,
+          "err_hi": null,
+          "label_printed": "76.0%",
+          "source": "printed",
+          "confidence": 0.85
         },
         {
           "category": "Llama3.1-405b Poe",
@@ -503,7 +536,7 @@
         }
       ],
       "notes": [
-        "Subset only."
+        "Partial reading of the Correct segment only."
       ]
     },
     {
@@ -586,7 +619,18 @@
           "value": 58.1,
           "err_lo": null,
           "err_hi": null,
-          "label_printed": "58.1%",
+          "label_printed": null,
+          "source": "vlm",
+          "confidence": 0.8
+        },
+        {
+          "category": "GPT-4 Web",
+          "x": null,
+          "series": "Correct",
+          "value": 78.7,
+          "err_lo": null,
+          "err_hi": null,
+          "label_printed": "78.7%",
           "source": "printed",
           "confidence": 0.85
         },
@@ -597,9 +641,20 @@
           "value": 92.7,
           "err_lo": null,
           "err_hi": null,
-          "label_printed": "92.7%",
+          "label_printed": "92.7",
           "source": "printed",
           "confidence": 0.95
+        },
+        {
+          "category": "GPT-4omini API",
+          "x": null,
+          "series": "Correct",
+          "value": 74.7,
+          "err_lo": null,
+          "err_hi": null,
+          "label_printed": "74.7%",
+          "source": "printed",
+          "confidence": 0.85
         },
         {
           "category": "Claude3.5-Sonnet API",
@@ -620,17 +675,6 @@
           "err_lo": null,
           "err_hi": null,
           "label_printed": "29.3%",
-          "source": "printed",
-          "confidence": 0.95
-        },
-        {
-          "category": "Llama2-7b-Q8 Local",
-          "x": null,
-          "series": "Correct",
-          "value": 25.3,
-          "err_lo": null,
-          "err_hi": null,
-          "label_printed": "25.3%",
           "source": "printed",
           "confidence": 0.95
         },
@@ -658,19 +702,19 @@
         }
       ],
       "notes": [
-        "Subset only."
+        "Partial reading of the Correct segment only."
       ]
     }
   ],
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Four stacked bar charts (Q1-Q4) show the percentage of responses per model (Correct, 2OP, EOP, NOP, Error, Incorrect) for questions of increasing average human-score difficulty.",
+  "description": "Four stacked bar charts (Q1-Q4) showing, for each of about 31 LLM configurations, the percentage of responses rated Correct, 2OP, EOP, NOP, Error or Incorrect, stratified by question difficulty (average human score).",
   "uncertain": [
-    "Most bars in all four charts, and nearly all minor segments (2OP, EOP, NOP, Error, Incorrect), were not transcribed; labels are small and overlapping.",
-    "Each chart has about 34 bars; only 6-8 per chart were read."
+    "Most bars (about 31 per chart) and the 2OP, EOP, NOP, Error and Incorrect segments were not tabulated because they are small, overlapping or illegible.",
+    "Many printed bar labels are garbled by OCR, so only clearly legible ones were used."
   ]
 }

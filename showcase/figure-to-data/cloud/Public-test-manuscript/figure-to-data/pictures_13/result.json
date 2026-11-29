@@ -4,35 +4,35 @@
  "backend": "openai-compatible",
  "model": "anthropic/claude-sonnet-5.5",
  "panel_split": "axes",
- "seconds": 18.95,
+ "seconds": 19.76,
  "calls": [
   {
    "panel": null,
    "prompt": "cloud list",
-   "wall_s": 3.9,
+   "wall_s": 3.16,
    "total_s": null,
    "load_s": null,
    "prompt_eval_s": null,
    "eval_s": null,
    "prompt_tokens": 4479,
-   "eval_tokens": 221,
+   "eval_tokens": 234,
    "cut": false,
-   "cost_usd": 0.011168,
+   "cost_usd": 0.011298,
    "turns": 1,
    "tool_calls": null
   },
   {
    "panel": null,
    "prompt": "cloud read",
-   "wall_s": 14.4,
+   "wall_s": 16.01,
    "total_s": null,
    "load_s": null,
    "prompt_eval_s": null,
    "eval_s": null,
    "prompt_tokens": 9702,
-   "eval_tokens": 2567,
+   "eval_tokens": 2845,
    "cut": false,
-   "cost_usd": 0.045074,
+   "cost_usd": 0.047854,
    "turns": 1,
    "tool_calls": null
   }
@@ -41,8 +41,8 @@
  "issues": [
   "4 charts found by their tick labels",
   "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 33.3; GPT-3.5 API sums to 29.3; GPT-4 Web sums to 49.3; GPT-4 API sums to 46.7; GPT-4omini API sums to 34.7",
-  "panel 2: stacked segments do not sum to 100: GPT-4omini API sums to 54.7; GPT-4 API sums to 69.3; Claude3.5-Sonnet API sums to 73.3; Llama3.1-405b Poe sums to 61.3; Gemma2-27b Poe sums to 62.7",
-  "panel 3: stacked segments do not sum to 100: GPT-3.5 Web sums to 54.7; GPT-3.5 API sums to 50.7; GPT-4 API sums to 78.7; Claude3.5-Sonnet API sums to 80; Llama3.1-405b Poe sums to 74.7",
-  "panel 4: stacked segments do not sum to 100: GPT-3.5 Web sums to 58.1; GPT-4 API sums to 92.7; Claude3.5-Sonnet API sums to 88; Llama2-7b Poe sums to 29.3; Llama2-7b-Q8 Local sums to 25.3"
+  "panel 2: stacked segments do not sum to 100: GPT-3.5 Web sums to 46.7; GPT-4 Web sums to 61.3; GPT-4 API sums to 58.7; GPT-4omini API sums to 54.7; Claude3.5-Sonnet API sums to 73.3",
+  "panel 3: stacked segments do not sum to 100: GPT-3.5 Web sums to 54.7; GPT-3.5 API sums to 50.7; GPT-4omini API sums to 60; Claude3.5-Sonnet API sums to 80; Mistral-Large Poe sums to 76",
+  "panel 4: stacked segments do not sum to 100: GPT-3.5 Web sums to 58.1; GPT-4 Web sums to 78.7; GPT-4 API sums to 92.7; GPT-4omini API sums to 74.7; Claude3.5-Sonnet API sums to 88"
  ]
 }

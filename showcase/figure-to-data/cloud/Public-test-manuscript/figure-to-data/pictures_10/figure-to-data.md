@@ -1,16 +1,16 @@
-# Figure data: pictures_10 of Public-test-manuscript (page 62)
+# Figure data: pictures_10 of Public-test-manuscript (page 61)
 
 > **Machine-read from the figure.** Nothing here is taken from the paper's text or tables, and none of it was checked by a person.
-> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-20, figure-to-data step 3.
+> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-29, figure-to-data step 3.
 > Values can be wrong or missing: check them against `figure.png` before relying on them.
 
-**Caption in the paper:** Supplementary  Figure  S4.  Performance  Stratified  by  Image-Inclusive  and  Text-Based Questions
+**Caption in the paper:** Supplementary Figure S4. Performance Stratified by Image-Inclusive and Text-Based Questions
 
-**What the figure shows (model):** Three stacked-bar charts of LLM performance on 2022 ACG questions (all, text-based, image-inclusive), showing the percentage of Correct answers per model, with the other response categories in the legend (2OP, EOP, NOP, Error, Incorrect).
+**What the figure shows (model):** Stacked bars of response outcome percentages (Correct, 2OP, EOP, NOP, Error, Incorrect) for many LLMs on 2022 ACG questions: all questions, text-based only, and image-inclusive only.
 
 ## Chart 1: All 2022 ACG questions (N = 300) (stacked_bar, vertical)
 
-x axis categorical; y axis "Percentage" [%] linear 0 to 100.
+x axis "Model" categorical; y axis "Percentage" [%] linear 0 to 100.
 
 | category | x | series | value | low | high | printed | from | confidence |
 |---|---|---|---|---|---|---|---|---|
@@ -52,11 +52,11 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 | Phi3-3b-Q16 Local |  | Correct | 42.7 |  |  | 42.7% | printed | 0.95 |
 | Phi3-14b-Q6 Local |  | Correct | 48.7 |  |  | 48.7% | printed | 0.95 |
 
-- Note: Only Correct segments recorded.
+- Note: Correct segments only; other segments (2OP, EOP, NOP, Error, Incorrect) not tabulated, Incorrect fills the rest up to 100.
 
 ## Chart 2: Question type: text-based (N = 162) (stacked_bar, vertical)
 
-x axis categorical; y axis "Percentage" [%] linear 0 to 100.
+x axis "Model" categorical; y axis "Percentage" [%] linear 0 to 100.
 
 | category | x | series | value | low | high | printed | from | confidence |
 |---|---|---|---|---|---|---|---|---|
@@ -98,11 +98,11 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 | Phi3-3b-Q16 Local |  | Correct | 43.8 |  |  | 43.8% | printed | 0.95 |
 | Phi3-14b-Q6 Local |  | Correct | 49.4 |  |  | 49.4% | printed | 0.95 |
 
-- Note: Only Correct segments recorded.
+- Note: Correct segments only.
 
 ## Chart 3: Question type: image-inclusive (N = 138) (stacked_bar, vertical)
 
-x axis categorical; y axis "Percentage" [%] linear 0 to 100.
+x axis "Model" categorical; y axis "Percentage" [%] linear 0 to 100.
 
 | category | x | series | value | low | high | printed | from | confidence |
 |---|---|---|---|---|---|---|---|---|
@@ -144,11 +144,11 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 | Phi3-3b-Q16 Local |  | Correct | 41.3 |  |  | 41.3% | printed | 0.95 |
 | Phi3-14b-Q6 Local |  | Correct | 47.8 |  |  | 47.8% | printed | 0.85 |
 
-- Note: Only Correct segments recorded.
+- Note: Correct segments only.
 
 ## Not read, or uncertain
 
-- 2OP, EOP, NOP, Error and Incorrect segment sizes were not read in any of the three charts; they are small and unlabeled, and Incorrect is the remainder to 100%.
+- In all three charts the 2OP, EOP, NOP, Error and Incorrect segments were not tabulated (small segments, unlabeled); Incorrect is the remainder to 100%.
 
 ## Checks
 
@@ -160,4 +160,4 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 Column `from`: `printed` a number printed in the figure; `vector` measured on the PDF's drawing by code; `raster` measured on the pixels at a mark the model pointed to; `vlm`, `agent` the model's own reading against the axis.
 
 ---
-Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261120-162816_cloud_anthropic-claude-sonnet-5.5.json`.
+Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261129-181132_cloud_anthropic-claude-sonnet-5.5.json`.

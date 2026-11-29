@@ -11,7 +11,20 @@ The paper
 ---------
 
 Public-test-manuscript.pdf is the authors' manuscript of the preprint posted
-on arXiv (exported from Word on 2024-09-04; it carries no arXiv stamp):
+on arXiv (exported from Word on 2024-09-04; it carries no arXiv stamp),
+without anyone's email address (since 2026-11-29, for the first author, a
+copyright holder):
+
+  - page 2 of 68 is left out: the "Author details" table (each author's
+    email, ORCID, degree and affiliation);
+  - the two correspondence email addresses on page 1 and on page 34 (now
+    page 33) are removed from the text, leaving blank space, and the
+    mailto: links with them;
+  - nothing else changed: apart from those two addresses, the 67 pages keep
+    the manuscript's text, fonts and images. sha256
+    d1929f919daaaab8818b792a126283b26ec2fa4639bbf947d56f1ca6d1dc3033.
+
+The paper is:
 
   Safavi-Naini SAA, Ali S, Shahab O, Shahhoseini Z, Savage T, Rafiee S,
   Samaan JS, Al Shabeeb R, Ladak F, Yang JO, Echavarria J, Babar S,
@@ -35,8 +48,9 @@ repository's PDF conversion pipeline.
 The conversions
 ---------------
 
-fast/, figures-vlm/ and default/ hold automated conversions of that PDF made
-by this repository's `amir-batch` command: the paper's text, tables, figures
+fast/, figures-vlm/, default/ and figure-to-data/ hold automated conversions
+of that PDF made by this repository's `amir-batch` command (and, in
+figure-to-data/, its `amir-figdata` step): the paper's text, tables, figures
 and page images re-encoded as Markdown, JSON/JSONL, HTML and PNG. They contain
 the licensed material and are shared under the same CC BY-NC-ND 4.0 license
 and attribution as the paper. They are format conversions, not an edition of
@@ -44,8 +58,9 @@ the paper: they may contain extraction errors, and the paper above is the
 authoritative text.
 
 Model-generated fields in these conversions (for example `vlm_caption`,
-`figure_type` and `figure_type_confidence` in figures.jsonl, and the matching
-metadata in document.json and the HTML views) are automatic outputs of the
+`figure_type` and `figure_type_confidence` in figures.jsonl, the chart values
+of the figure-to-data step, and the matching metadata in document.json and
+the HTML views) are automatic outputs of the
 models named in each run.json. They are not part of the paper and have not
 been reviewed by its authors.
 

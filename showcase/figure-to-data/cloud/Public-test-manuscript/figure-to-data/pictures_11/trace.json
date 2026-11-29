@@ -7,10 +7,10 @@
  ],
  "reasoning_effort": "medium",
  "usage": {
-  "prompt_tokens": 13003,
-  "completion_tokens": 321,
-  "total_tokens": 13324,
-  "cost": 0.029216,
+  "prompt_tokens": 13071,
+  "completion_tokens": 2475,
+  "total_tokens": 15546,
+  "cost": 0.050892,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.029216,
-   "upstream_inference_prompt_cost": 0.026006,
-   "upstream_inference_completions_cost": 0.00321
+   "upstream_inference_cost": 0.050892,
+   "upstream_inference_prompt_cost": 0.026142,
+   "upstream_inference_completions_cost": 0.02475
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,12 +30,412 @@
   }
  },
  "reply": {
-  "description": "Eleven stacked bar charts, one per question subject (colon, endoscopy, esophagus, IBD, IBS, liver, miscellaneous, nutrition, pancreatico-biliary, small bowel, stomach), showing for each of about 37 LLM configurations the percentage of answers Correct, 2OP, EOP, NOP, Error or Incorrect.",
+  "description": "Eleven stacked bar panels, one per question subject (colon, endoscopy, esophagus, IBD, IBS, liver, miscellaneous, nutrition, pancreatico-biliary, small bowel, stomach), show for each LLM the percentage of answers that were Correct, 2OP, EOP, NOP, Error or Incorrect.",
   "has_data": true,
-  "panels": [],
+  "panels": [
+   {
+    "id": "1",
+    "title": "Question type: COLON (N = 49)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [
+     {
+      "category": "GPT-3.5 Web",
+      "x": null,
+      "series": "Correct",
+      "value": 45,
+      "err_lo": null,
+      "err_hi": null,
+      "label": null
+     },
+     {
+      "category": "Claude3-Sonnet API",
+      "x": null,
+      "series": "Correct",
+      "value": 59,
+      "err_lo": null,
+      "err_hi": null,
+      "label": null
+     },
+     {
+      "category": "Claude3.5-Sonnet API",
+      "x": null,
+      "series": "Correct",
+      "value": 69,
+      "err_lo": null,
+      "err_hi": null,
+      "label": null
+     },
+     {
+      "category": "Gemini Web",
+      "x": null,
+      "series": "Correct",
+      "value": 43,
+      "err_lo": null,
+      "err_hi": null,
+      "label": null
+     }
+    ],
+    "box": null,
+    "notes": [
+     "Only a few Correct bars sampled; about 40 bars per panel, most with printed percentage labels too small to read. Stack above Correct is mostly Incorrect (red) with small 2OP/EOP/NOP/Error segments."
+    ]
+   },
+   {
+    "id": "2",
+    "title": "Question type: ENDOSCOPY (N = 26)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar; Correct roughly 15-73%, the rest mostly Incorrect."
+    ]
+   },
+   {
+    "id": "3",
+    "title": "Question type: ESOPHAGUS (N = 36)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar."
+    ]
+   },
+   {
+    "id": "4",
+    "title": "Question type: IBD (N = 30)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar."
+    ]
+   },
+   {
+    "id": "5",
+    "title": "Question type: IBS (N = 14)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar."
+    ]
+   },
+   {
+    "id": "6",
+    "title": "Question type: LIVER (N = 52)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar."
+    ]
+   },
+   {
+    "id": "7",
+    "title": "Question type: MISCELLANEOUS (N = 19)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar."
+    ]
+   },
+   {
+    "id": "8",
+    "title": "Question type: NUTRITION (N = 3)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Values are multiples of 33.3% (0, 33, 67, 100)."
+    ]
+   },
+   {
+    "id": "9",
+    "title": "Question type: PANCREATICO-BILIARY (N = 31)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar."
+    ]
+   },
+   {
+    "id": "10",
+    "title": "Question type: SMALL BOWEL (N = 22)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar."
+    ]
+   },
+   {
+    "id": "11",
+    "title": "Question type: STOMACH (N = 17)",
+    "kind": "stacked_bar",
+    "orientation": "vertical",
+    "x_axis": {
+     "name": "Model",
+     "unit": null,
+     "scale": "categorical",
+     "min": null,
+     "max": null
+    },
+    "y_axis": {
+     "name": "Percentage",
+     "unit": "%",
+     "scale": "linear",
+     "min": 0,
+     "max": 100
+    },
+    "series": [
+     "Correct",
+     "2OP",
+     "EOP",
+     "NOP",
+     "Error",
+     "Incorrect"
+    ],
+    "points": [],
+    "box": null,
+    "notes": [
+     "Not read per bar."
+    ]
+   }
+  ],
   "not_read": [
-   "No values were extracted. Each of the 11 charts has about 37 stacked bars with six segments each (roughly 220 points per chart), and the printed percentage labels are too small and overlapping to read reliably.",
-   "Panels, series and points are left empty for all 11 charts: COLON, ENDOSCOPY, ESOPHAGUS, IBD, IBS, LIVER, MISCELLANEOUS, NUTRITION, PANCREATICO-BILIARY, SMALL BOWEL, STOMACH."
+   "Nearly all bars in all 11 panels (about 40 models each, 6 segments) were not tabulated: tick labels and in-bar percentage labels are illegible at this resolution. Only four Correct values in the Colon panel were read."
   ]
  },
  "reply_text": null,
@@ -43,9 +443,9 @@
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 5920,
-   "completion_tokens": 462,
-   "total_tokens": 6382,
-   "cost": 0.01646,
+   "completion_tokens": 465,
+   "total_tokens": 6385,
+   "cost": 0.01649,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -54,9 +454,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.01646,
+    "upstream_inference_cost": 0.01649,
     "upstream_inference_prompt_cost": 0.01184,
-    "upstream_inference_completions_cost": 0.00462
+    "upstream_inference_completions_cost": 0.00465
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -65,7 +465,7 @@
    }
   },
   "reply": {
-   "description": "Eleven grids of stacked bar charts compare the percentage of correct, incorrect and other answers across many LLMs for each gastroenterology question type (colon, endoscopy, esophagus, IBD, IBS, liver, miscellaneous, nutrition, pancreatico-biliary, small bowel, stomach).",
+   "description": "Grid of eleven stacked bar charts showing the percentage of correct, incorrect and other answers for many LLMs, one panel per gastroenterology question type (colon, endoscopy, esophagus, IBD, IBS, liver, miscellaneous, nutrition, pancreaticobiliary, small bowel, stomach).",
    "has_data": true,
    "charts": [
     {
@@ -75,7 +475,7 @@
       5,
       10,
       500,
-      185
+      175
      ]
     },
     {
@@ -85,7 +485,7 @@
       505,
       10,
       1000,
-      185
+      175
      ]
     },
     {
@@ -93,9 +493,9 @@
      "kind": "stacked_bar",
      "box": [
       5,
-      175,
+      180,
       500,
-      350
+      345
      ]
     },
     {
@@ -103,9 +503,9 @@
      "kind": "stacked_bar",
      "box": [
       505,
-      175,
+      180,
       1000,
-      350
+      345
      ]
     },
     {
@@ -113,9 +513,9 @@
      "kind": "stacked_bar",
      "box": [
       5,
-      343,
+      345,
       500,
-      515
+      510
      ]
     },
     {
@@ -123,9 +523,9 @@
      "kind": "stacked_bar",
      "box": [
       505,
-      343,
+      345,
       1000,
-      515
+      510
      ]
     },
     {
@@ -133,9 +533,9 @@
      "kind": "stacked_bar",
      "box": [
       5,
-      510,
+      512,
       500,
-      683
+      678
      ]
     },
     {
@@ -143,9 +543,9 @@
      "kind": "stacked_bar",
      "box": [
       505,
-      510,
+      512,
       1000,
-      683
+      678
      ]
     },
     {
@@ -153,9 +553,9 @@
      "kind": "stacked_bar",
      "box": [
       5,
-      677,
+      678,
       500,
-      850
+      845
      ]
     },
     {
@@ -163,9 +563,9 @@
      "kind": "stacked_bar",
      "box": [
       505,
-      677,
+      678,
       1000,
-      850
+      845
      ]
     },
     {
@@ -173,7 +573,7 @@
      "kind": "stacked_bar",
      "box": [
       5,
-      843,
+      845,
       500,
       1000
      ]

@@ -8,9 +8,9 @@
  "reasoning_effort": "medium",
  "usage": {
   "prompt_tokens": 10947,
-  "completion_tokens": 7515,
-  "total_tokens": 18462,
-  "cost": 0.097044,
+  "completion_tokens": 7602,
+  "total_tokens": 18549,
+  "cost": 0.097914,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.097044,
+   "upstream_inference_cost": 0.097914,
    "upstream_inference_prompt_cost": 0.021894,
-   "upstream_inference_completions_cost": 0.07515
+   "upstream_inference_completions_cost": 0.07602
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,7 +30,7 @@
   }
  },
  "reply": {
-  "description": "Three stacked bar charts showing the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for about 34 LLM configurations, split by question length (Long, Medium, Short).",
+  "description": "Three stacked-bar charts show the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for about 36 LLM configurations, split by question length (Long, Medium, Short). The values here are only the Correct percentages printed on the bars.",
   "has_data": true,
   "panels": [
    {
@@ -397,7 +397,7 @@
     ],
     "box": null,
     "notes": [
-     "Only the Correct segments are tabulated; other segments are small."
+     "Only the Correct segment is tabulated; the other segments are small and unlabeled."
     ]
    },
    {
@@ -525,7 +525,7 @@
       "value": 70.7,
       "err_lo": null,
       "err_hi": null,
-      "label": null
+      "label": "70.7%"
      },
      {
       "category": "Claude3-Opus API",
@@ -764,7 +764,7 @@
     ],
     "box": null,
     "notes": [
-     "Only the Correct segments are tabulated."
+     "Only the Correct segment is tabulated."
     ]
    },
    {
@@ -892,7 +892,7 @@
       "value": 60.1,
       "err_lo": null,
       "err_hi": null,
-      "label": null
+      "label": "60.1%"
      },
      {
       "category": "Claude3-Opus API",
@@ -901,7 +901,7 @@
       "value": 61.8,
       "err_lo": null,
       "err_hi": null,
-      "label": null
+      "label": "61.8%"
      },
      {
       "category": "Claude3.5-Sonnet API",
@@ -1131,13 +1131,13 @@
     ],
     "box": null,
     "notes": [
-     "Only the Correct segments are tabulated."
+     "Only the Correct segment is tabulated."
     ]
    }
   ],
   "not_read": [
-   "In all three charts the 2OP, EOP, NOP, Error and Incorrect segments are not tabulated; they are mostly small and unlabeled, and Incorrect is the remainder up to 100%.",
-   "Some Correct labels are overlapped, so those values were read from the bar height."
+   "2OP, EOP, NOP, Error and Incorrect segments of all bars in all three charts are not tabulated; they are mostly small and unlabeled, and Incorrect is the remainder up to 100.",
+   "Some Correct values in Long and Short have overlapping or garbled labels, so a few are read from bar height: Gemma2-9b Poe (Long) and Llama3-8b-Q8 Local (Short)."
   ]
  },
  "reply_text": null,
@@ -1145,9 +1145,9 @@
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 4807,
-   "completion_tokens": 170,
-   "total_tokens": 4977,
-   "cost": 0.011314,
+   "completion_tokens": 173,
+   "total_tokens": 4980,
+   "cost": 0.011344,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -1156,9 +1156,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.011314,
+    "upstream_inference_cost": 0.011344,
     "upstream_inference_prompt_cost": 0.009614,
-    "upstream_inference_completions_cost": 0.0017
+    "upstream_inference_completions_cost": 0.00173
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -1167,7 +1167,7 @@
    }
   },
   "reply": {
-   "description": "Three stacked bar charts showing the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for many LLMs on long, medium and short question types.",
+   "description": "Three stacked bar charts showing the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for many LLMs on Long, Medium and Short question types.",
    "has_data": true,
    "charts": [
     {
@@ -1175,9 +1175,9 @@
      "kind": "stacked_bar",
      "box": [
       10,
-      15,
-      995,
-      262
+      10,
+      990,
+      265
      ]
     },
     {
@@ -1185,9 +1185,9 @@
      "kind": "stacked_bar",
      "box": [
       10,
-      350,
-      995,
-      600
+      345,
+      990,
+      665
      ]
     },
     {
@@ -1195,8 +1195,8 @@
      "kind": "stacked_bar",
      "box": [
       10,
-      685,
-      995,
+      680,
+      990,
       990
      ]
     }

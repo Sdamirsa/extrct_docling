@@ -1,12 +1,12 @@
-# Figure data: pictures_3 of Public-test-manuscript (page 18)
+# Figure data: pictures_3 of Public-test-manuscript (page 17)
 
 > **Machine-read from the figure.** Nothing here is taken from the paper's text or tables, and none of it was checked by a person.
-> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-20, figure-to-data step 3.
+> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-29, figure-to-data step 3.
 > Values can be wrong or missing: check them against `figure.png` before relying on them.
 
 **Caption in the paper:** Figure 4. LLM Performance on Text-Only Gastroenterology Multiple-choice Questions.
 
-**What the figure shows (model):** Horizontal stacked bars showing, for each of 36 LLM configurations, the percentage of 300 ACG gastroenterology questions answered Correct, 2OP, EOP, NOP, Error or Incorrect; only the Correct share is printed.
+**What the figure shows (model):** Horizontal stacked bars showing, for 36 LLM variants on 300 text-only 2022 ACG gastroenterology questions, the percentage of Correct answers (labelled) with the remainder split into 2OP, EOP, NOP, Error and Incorrect. Only the Correct share is labelled and read.
 
 ## Chart 1: All 2022 ACG questions (N = 300) (stacked_bar, horizontal)
 
@@ -52,12 +52,12 @@ x axis "Percentage" [%] linear 0 to 100; y axis categorical.
 | Phi3-3b-Q16 Local |  | Correct | 42.7 |  |  | 42.7% | printed | 0.95 |
 | Phi3-14b-Q6 Local |  | Correct | 48.7 |  |  | 48.7% | printed | 0.95 |
 
-- Note: Only the Correct segment is printed per bar; the other segments extend to 100%.
-- Note: Quantized-model and fine-tuned-model markers appear beside some rows.
+- Note: Bars are grouped by model family with gaps between groups.
+- Note: Quantized and fine-tuned models are marked by icons at the right.
 
 ## Not read, or uncertain
 
-- 2OP, EOP, NOP, Error and Incorrect segments for all 37 bars were not tabulated (no printed values; mostly small slivers, Incorrect fills the remainder to 100%).
+- Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) were not read; Incorrect fills most of the remainder of each bar and the others are small slivers.
 
 ## Checks
 
@@ -67,4 +67,4 @@ x axis "Percentage" [%] linear 0 to 100; y axis categorical.
 Column `from`: `printed` a number printed in the figure; `vector` measured on the PDF's drawing by code; `raster` measured on the pixels at a mark the model pointed to; `vlm`, `agent` the model's own reading against the axis.
 
 ---
-Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261120-162816_cloud_anthropic-claude-sonnet-5.5.json`.
+Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261129-181132_cloud_anthropic-claude-sonnet-5.5.json`.

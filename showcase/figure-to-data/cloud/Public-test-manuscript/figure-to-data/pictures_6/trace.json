@@ -7,10 +7,10 @@
  ],
  "reasoning_effort": "medium",
  "usage": {
-  "prompt_tokens": 7895,
-  "completion_tokens": 3167,
-  "total_tokens": 11062,
-  "cost": 0.04746,
+  "prompt_tokens": 7884,
+  "completion_tokens": 3198,
+  "total_tokens": 11082,
+  "cost": 0.047748,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.04746,
-   "upstream_inference_prompt_cost": 0.01579,
-   "upstream_inference_completions_cost": 0.03167
+   "upstream_inference_cost": 0.047748,
+   "upstream_inference_prompt_cost": 0.015768,
+   "upstream_inference_completions_cost": 0.03198
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,7 +30,7 @@
   }
  },
  "reply": {
-  "description": "Four line charts of GPT-3.5 accuracy (%) versus model temperature (0 to 2), with min-max range bands, for raw and best prompts, without and after determining the random seed.",
+  "description": "Four line charts of GPT-3.5 accuracy (%) versus model temperature (0 to 2), with a min-to-max range band, for raw and best prompts, without and with a determined seed.",
   "has_data": true,
   "panels": [
    {
@@ -61,7 +61,7 @@
       "x": null,
       "series": "Average",
       "value": 72.5,
-      "err_lo": 71.5,
+      "err_lo": 72,
       "err_hi": 74,
       "label": null
      },
@@ -88,7 +88,7 @@
       "x": null,
       "series": "Average",
       "value": 74.5,
-      "err_lo": 71.5,
+      "err_lo": 72,
       "err_hi": 77.5,
       "label": null
      },
@@ -176,7 +176,7 @@
     ],
     "box": null,
     "notes": [
-     "Red circle marks the best average at 1; yellow circles at 0 and 0.6 mark lowest-type points."
+     "Red marker at 1 (best); yellow markers at 0 and 0.6."
     ]
    },
    {
@@ -305,7 +305,7 @@
       "category": "1.8",
       "x": null,
       "series": "Average",
-      "value": 48.5,
+      "value": 49,
       "err_lo": 44,
       "err_hi": 53,
       "label": null
@@ -314,14 +314,16 @@
       "category": "2",
       "x": null,
       "series": "Average",
-      "value": 35,
+      "value": 35.5,
       "err_lo": 25,
       "err_hi": 44,
       "label": null
      }
     ],
     "box": null,
-    "notes": []
+    "notes": [
+     "Red marker at 1 (best); yellow marker at 0."
+    ]
    },
    {
     "id": "c",
@@ -395,7 +397,7 @@
       "category": "0.8",
       "x": null,
       "series": "Average",
-      "value": 80.5,
+      "value": 81,
       "err_lo": 77.5,
       "err_hi": 86,
       "label": null
@@ -432,7 +434,7 @@
       "x": null,
       "series": "Average",
       "value": 71.5,
-      "err_lo": 69,
+      "err_lo": 66,
       "err_hi": 72,
       "label": null
      },
@@ -465,7 +467,9 @@
      }
     ],
     "box": null,
-    "notes": []
+    "notes": [
+     "Red marker at 0 (best); yellow marker at 1.4."
+    ]
    },
    {
     "id": "d",
@@ -530,7 +534,7 @@
       "category": "0.6",
       "x": null,
       "series": "Average",
-      "value": 68.5,
+      "value": 69,
       "err_lo": 66,
       "err_hi": 72,
       "label": null
@@ -567,7 +571,7 @@
       "x": null,
       "series": "Average",
       "value": 81.5,
-      "err_lo": 74.5,
+      "err_lo": 75,
       "err_hi": 91,
       "label": null
      },
@@ -609,21 +613,21 @@
      }
     ],
     "box": null,
-    "notes": []
+    "notes": [
+     "Red marker at 1.4 (best); yellow marker at 2."
+    ]
    }
   ],
-  "not_read": [
-   "Range band values are approximate visual readings."
-  ]
+  "not_read": []
  },
  "reply_text": null,
  "chart_list": {
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 3470,
-   "completion_tokens": 169,
-   "total_tokens": 3639,
-   "cost": 0.00863,
+   "completion_tokens": 174,
+   "total_tokens": 3644,
+   "cost": 0.00868,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -632,9 +636,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.00863,
+    "upstream_inference_cost": 0.00868,
     "upstream_inference_prompt_cost": 0.00694,
-    "upstream_inference_completions_cost": 0.00169
+    "upstream_inference_completions_cost": 0.00174
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -643,7 +647,7 @@
    }
   },
   "reply": {
-   "description": "Four line charts of average accuracy (with min-max range bands) versus model temperature for raw and best prompts, before and after determining the seed.",
+   "description": "Four line plots of average accuracy with min-max range bands versus model temperature (0 to 2) for raw and best prompts, before and after determining the seed.",
    "has_data": true,
    "charts": [
     {

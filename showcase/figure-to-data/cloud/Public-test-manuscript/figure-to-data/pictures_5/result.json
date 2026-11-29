@@ -4,7 +4,7 @@
  "backend": "openai-compatible",
  "model": "anthropic/claude-sonnet-5.5",
  "panel_split": "gutters",
- "seconds": 12.03,
+ "seconds": 15.2,
  "calls": [
   {
    "panel": null,
@@ -15,24 +15,24 @@
    "prompt_eval_s": null,
    "eval_s": null,
    "prompt_tokens": 2560,
-   "eval_tokens": 161,
+   "eval_tokens": 166,
    "cut": false,
-   "cost_usd": 0.00673,
+   "cost_usd": 0.00678,
    "turns": 1,
    "tool_calls": null
   },
   {
    "panel": null,
    "prompt": "cloud read",
-   "wall_s": 9.44,
+   "wall_s": 12.62,
    "total_s": null,
    "load_s": null,
    "prompt_eval_s": null,
    "eval_s": null,
-   "prompt_tokens": 6170,
-   "eval_tokens": 1776,
+   "prompt_tokens": 6206,
+   "eval_tokens": 1733,
    "cut": false,
-   "cost_usd": 0.0301,
+   "cost_usd": 0.029742,
    "turns": 1,
    "tool_calls": null
   }

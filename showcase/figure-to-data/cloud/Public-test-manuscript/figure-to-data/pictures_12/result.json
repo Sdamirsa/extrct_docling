@@ -4,12 +4,12 @@
  "backend": "openai-compatible",
  "model": "anthropic/claude-sonnet-5.5",
  "panel_split": "listed",
- "seconds": 12.6,
+ "seconds": 11.03,
  "calls": [
   {
    "panel": null,
    "prompt": "cloud list",
-   "wall_s": 3.19,
+   "wall_s": 2.4,
    "total_s": null,
    "load_s": null,
    "prompt_eval_s": null,
@@ -24,21 +24,23 @@
   {
    "panel": null,
    "prompt": "cloud read",
-   "wall_s": 9.17,
+   "wall_s": 8.4,
    "total_s": null,
    "load_s": null,
    "prompt_eval_s": null,
    "eval_s": null,
    "prompt_tokens": 8402,
-   "eval_tokens": 1354,
+   "eval_tokens": 1460,
    "cut": false,
-   "cost_usd": 0.030344,
+   "cost_usd": 0.031404,
    "turns": 1,
    "tool_calls": null
   }
  ],
  "ollama_ps": [],
  "issues": [
-  "the rule splitter finds 1 chart(s), the model lists 5: cut between the listed charts"
+  "the rule splitter finds 1 chart(s), the model lists 5: cut between the listed charts",
+  "panel 1: 3 of 5 categories are not printed in the figure (e.g. 'Claude3-Haiku Web')",
+  "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 56.4; GPT-4o API sums to 74.5; Claude3-Haiku Web sums to 40; Mistral v2-7b Poe sums to 38.2; Gemini Web sums to 34.5"
  ]
 }

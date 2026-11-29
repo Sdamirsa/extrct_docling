@@ -90,14 +90,14 @@ Needs [uv](https://docs.astral.sh/uv/) and Python 3.10+. On Linux x86_64 with an
 
 ## Pick a config for your GPU
 
-| Your GPU | Flags for `amir-batch` | Measured peak | 68-page paper |
+| Your GPU | Flags for `amir-batch` | Measured peak | 67-page paper |
 |---|---|---|---|
-| none, or 8 GB | `--picture-description off --no-granite-vision-tables` (no VLM: printed captions, figure types, TableFormer tables) | 1.6 GiB | 55 s |
-| 16 GB | `--no-granite-vision-tables` (VLM figure descriptions, TableFormer tables) | 11.5 GiB | 3.5 min |
-| 24 GB | none: the defaults (VLM figure descriptions, each table by the model that has its text) | 18.8 GiB | 5.2 min |
-| 48 GB+ or unified memory | the defaults + `--figure-data-config configs/figure-to-data/recommended-local.toml` (the numbers behind the charts, read by Gemma 4 26B in Ollama: 16 GB of its own, loaded after the conversion) | 18.8 GiB, then Ollama's | 5.2 min + 52 min |
+| none, or 8 GB | `--picture-description off --no-granite-vision-tables` (no VLM: printed captions, figure types, TableFormer tables) | 1.6 GiB | 53 s |
+| 16 GB | `--no-granite-vision-tables` (VLM figure descriptions, TableFormer tables) | 11.5 GiB | 2.2 min |
+| 24 GB | none: the defaults (VLM figure descriptions, each table by the model that has its text) | 18.8 GiB | 3.1 min |
+| 48 GB+ or unified memory | the defaults + `--figure-data-config configs/figure-to-data/recommended-local.toml` (the numbers behind the charts, read by Gemma 4 26B in Ollama: 16 GB of its own, loaded after the conversion) | 18.8 GiB, then Ollama's | 3.1 min + about 52 min |
 
-At any tier, `--figure-data-config configs/figure-to-data/recommended-cloud.toml` reads the charts through a cloud API instead (Claude Sonnet 5.5 through OpenRouter: + 5.0 min and 0.69 USD on this paper; the figures leave the machine). Both configs: [`configs/figure-to-data/`](configs/figure-to-data/README.md). Times: the [showcase](showcase/README.md) paper's `run.json` files and figure-to-data runs, release r7 on an NVIDIA GB10 (DGX Spark, 128 GB unified memory) with another conversion on the same GPU, so upper bounds; CPU-only is untimed. Peaks: GPU memory of the conversion process, measured 2026-10-01/02 on Docling v2.131.0 with the GPU otherwise idle (`.claude/AMIR_STAGE.md`); not tested on discrete 8, 16 or 24 GB cards. The first run downloads Granite-Vision 4.1-4B (about 13 GB on disk).
+At any tier, `--figure-data-config configs/figure-to-data/recommended-cloud.toml` reads the charts through a cloud API instead (Claude Sonnet 5.5 through OpenRouter: + 4.0 min and 0.72 USD on this paper; the figures leave the machine). Both configs: [`configs/figure-to-data/`](configs/figure-to-data/README.md). Times: the [showcase](showcase/README.md) paper's `run.json` files and figure-to-data run, release r9 on an NVIDIA GB10 (DGX Spark, 128 GB unified memory), GPU otherwise idle, 2026-11-29; the local reading's 52 min is r7's, on the paper's 68-page version with another conversion on the same GPU (2026-11-20); CPU-only is untimed. Peaks: GPU memory of the conversion process, measured 2026-10-01/02 on Docling v2.131.0 with the GPU otherwise idle (`.claude/AMIR_STAGE.md`); not tested on discrete 8, 16 or 24 GB cards. The first run downloads Granite-Vision 4.1-4B (about 13 GB on disk).
 
 ## What you get per PDF
 
@@ -136,8 +136,8 @@ A step of its own after the conversion reads the data out of every chart figure 
 
 ## Examples
 
-- **[`showcase/`](showcase/README.md)**: one 68-page paper (Safavi-Naini et al., [arXiv:2409.00084](https://arxiv.org/abs/2409.00084)) in three conversion configs, full output committed, plus the figure-to-data step on the default bundle. Made by release r7 (2026-11-20), so its bundles have no `provenance.html` or `methods.md` (both came in r9). The paper and its outputs are **CC BY-NC-ND 4.0, not MIT** ([`showcase/LICENSE`](showcase/LICENSE)).
-- **[`data/test/release-set/`](data/test/release-set/README.md)**: five openly licensed inputs, 24 pages (three CC BY 4.0 papers, one of their pages as an image only, a Word file made from a US public-domain table), converted with the defaults by every release from r9 on into `conversions/<version>/`, each folder with its pipeline page; sources, hashes and licence texts in `SOURCES.md`.
+- **[`showcase/`](showcase/README.md)**: the maintainer's own paper (Safavi-Naini et al., [arXiv:2409.00084](https://arxiv.org/abs/2409.00084); 67 pages, without the manuscript's page of authors' email addresses) in three conversion configs, full output committed, plus the figure-to-data step on the default bundle; made by release r9 from its tag (2026-11-29). The [pipeline site](https://sdamirsa.github.io/extrct_docling/) opens its viewers. The paper and its outputs are **CC BY-NC-ND 4.0, not MIT** ([`showcase/LICENSE`](showcase/LICENSE)).
+- **[`data/test/release-set/`](data/test/release-set/README.md)**: the maintainer's paper plus three synthetic inputs (a two-column article, a scan of one of its pages, a Word table; CC0, with exact truths of their charts, tables, figure types and noise), 73 pages, converted with the defaults by every release from r9 on into `conversions/<version>/`, each folder with its pipeline page. Every input has its licence beside it and every bundle a `LICENSE.md`; sources and hashes in `SOURCES.md`.
 
 ## What this fork adds on top of Docling
 

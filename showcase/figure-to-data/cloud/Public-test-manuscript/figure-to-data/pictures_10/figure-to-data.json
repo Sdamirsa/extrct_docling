@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/10",
     "image_path": "images/picture_011.png",
-    "page": 62,
+    "page": 61,
     "bbox": [
       72.21,
       137.64,
@@ -27,7 +27,7 @@
       "orientation": "vertical",
       "axes": {
         "x": {
-          "name": null,
+          "name": "Model",
           "unit": null,
           "scale": "categorical",
           "range": null,
@@ -523,7 +523,7 @@
         }
       ],
       "notes": [
-        "Only Correct segments recorded."
+        "Correct segments only; other segments (2OP, EOP, NOP, Error, Incorrect) not tabulated, Incorrect fills the rest up to 100."
       ]
     },
     {
@@ -539,7 +539,7 @@
       "orientation": "vertical",
       "axes": {
         "x": {
-          "name": null,
+          "name": "Model",
           "unit": null,
           "scale": "categorical",
           "range": null,
@@ -1034,7 +1034,7 @@
         }
       ],
       "notes": [
-        "Only Correct segments recorded."
+        "Correct segments only."
       ]
     },
     {
@@ -1050,7 +1050,7 @@
       "orientation": "vertical",
       "axes": {
         "x": {
-          "name": null,
+          "name": "Model",
           "unit": null,
           "scale": "categorical",
           "range": null,
@@ -1548,18 +1548,18 @@
         }
       ],
       "notes": [
-        "Only Correct segments recorded."
+        "Correct segments only."
       ]
     }
   ],
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Three stacked-bar charts of LLM performance on 2022 ACG questions (all, text-based, image-inclusive), showing the percentage of Correct answers per model, with the other response categories in the legend (2OP, EOP, NOP, Error, Incorrect).",
+  "description": "Stacked bars of response outcome percentages (Correct, 2OP, EOP, NOP, Error, Incorrect) for many LLMs on 2022 ACG questions: all questions, text-based only, and image-inclusive only.",
   "uncertain": [
-    "2OP, EOP, NOP, Error and Incorrect segment sizes were not read in any of the three charts; they are small and unlabeled, and Incorrect is the remainder to 100%."
+    "In all three charts the 2OP, EOP, NOP, Error and Incorrect segments were not tabulated (small segments, unlabeled); Incorrect is the remainder to 100%."
   ]
 }

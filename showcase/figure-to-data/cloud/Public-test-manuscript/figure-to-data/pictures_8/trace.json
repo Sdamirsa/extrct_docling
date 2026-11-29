@@ -8,9 +8,9 @@
  "reasoning_effort": "medium",
  "usage": {
   "prompt_tokens": 4598,
-  "completion_tokens": 3274,
-  "total_tokens": 7872,
-  "cost": 0.041936,
+  "completion_tokens": 3272,
+  "total_tokens": 7870,
+  "cost": 0.041916,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.041936,
+   "upstream_inference_cost": 0.041916,
    "upstream_inference_prompt_cost": 0.009196,
-   "upstream_inference_completions_cost": 0.03274
+   "upstream_inference_completions_cost": 0.03272
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,7 +30,7 @@
   }
  },
  "reply": {
-  "description": "Confusion matrix heatmap comparing blinded human validation (rows) with GPT-3.5 extracted options (columns) from LLM textual responses, with cell counts.",
+  "description": "Confusion matrix heatmap comparing blinded human validation labels (rows) with the option GPT-3.5 extracted from LLM textual responses (columns), shown as counts.",
   "has_data": true,
   "panels": [
    {
@@ -632,7 +632,7 @@
     ],
     "box": null,
     "notes": [
-     "Colour scale 0 to 25; 9 rows x 7 columns = 63 cells."
+     "Color scale 0-25; pink boxes outline the A-E by A-E block."
     ]
    }
   ],
@@ -672,9 +672,9 @@
      "id": "1",
      "kind": "heatmap",
      "box": [
-      95,
-      115,
-      935,
+      10,
+      100,
+      965,
       990
      ]
     }

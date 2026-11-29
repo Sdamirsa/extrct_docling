@@ -8,9 +8,9 @@
  "reasoning_effort": "medium",
  "usage": {
   "prompt_tokens": 8402,
-  "completion_tokens": 1354,
-  "total_tokens": 9756,
-  "cost": 0.030344,
+  "completion_tokens": 1460,
+  "total_tokens": 9862,
+  "cost": 0.031404,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.030344,
+   "upstream_inference_cost": 0.031404,
    "upstream_inference_prompt_cost": 0.016804,
-   "upstream_inference_completions_cost": 0.01354
+   "upstream_inference_completions_cost": 0.0146
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,7 +30,7 @@
   }
  },
  "reply": {
-  "description": "Five stacked bar charts showing, for each language model and access mode, the percentage of answers that were Correct, ZOP, EOP, NOP, Error or Incorrect, split by patient care phase (Complication, Diagnosis, Investigation, Pathophysiology, Treatment).",
+  "description": "Five stacked bar charts showing, for each LLM, the percentage of answers that were Correct, ZOP, EOP, NOP, Error or Incorrect, split by question type (Complication, Diagnosis, Investigation, Pathophysiology, Treatment).",
   "has_data": true,
   "panels": [
    {
@@ -60,12 +60,56 @@
      "Error",
      "Incorrect"
     ],
-    "points": [],
+    "points": [
+     {
+      "category": "GPT-3.5 Web",
+      "x": null,
+      "series": "Correct",
+      "value": 56.4,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "56.4%"
+     },
+     {
+      "category": "GPT-4o API",
+      "x": null,
+      "series": "Correct",
+      "value": 74.5,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "74.5%"
+     },
+     {
+      "category": "Claude3-Haiku Web",
+      "x": null,
+      "series": "Correct",
+      "value": 40.0,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "40.0%"
+     },
+     {
+      "category": "Mistral v2-7b Poe",
+      "x": null,
+      "series": "Correct",
+      "value": 38.2,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "38.2%"
+     },
+     {
+      "category": "Gemini Web",
+      "x": null,
+      "series": "Correct",
+      "value": 34.5,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "34.5%"
+     }
+    ],
     "box": null,
     "notes": [
-     "About 40 bars, one per model. Bars are mostly Correct (green) and Incorrect (red), with small grey and orange segments.",
-     "Correct values printed on the bars range from about 24% to 75%. Examples: GPT-4o API about 74.5%, Claude3.5-Sonnet API about 78%, Llama3.1-405b Poe about 56.6%.",
-     "Models are grouped by family: GPT, Claude, Mistral, Llama, Gemini and Gemma, Phi3."
+     "About 40 bars in groups by model family; only a few printed labels were read; bars are mostly Correct (green) and Incorrect (red) with small grey, orange segments."
     ]
    },
    {
@@ -98,7 +142,7 @@
     "points": [],
     "box": null,
     "notes": [
-     "Correct values range from about 25% to 80%. GPT-4o API is about 80% and Claude3.5-Sonnet API about 78%."
+     "Labels too small to read reliably; Correct ranges roughly 25% to 80%."
     ]
    },
    {
@@ -131,7 +175,7 @@
     "points": [],
     "box": null,
     "notes": [
-     "Correct values range from about 17% to 74%. GPT-4o API is about 74%."
+     "Correct ranges roughly 17% to 74%."
     ]
    },
    {
@@ -164,7 +208,7 @@
     "points": [],
     "box": null,
     "notes": [
-     "With N = 3, Correct takes only the values 0, 33.3, 66.7 and 100%."
+     "With N=3, Correct values are only 0, 33.3, 66.7 or 100%."
     ]
    },
    {
@@ -197,13 +241,13 @@
     "points": [],
     "box": null,
     "notes": [
-     "Correct values range from about 29% to 76%. Claude3.5-Sonnet API is about 75.6% and GPT-4o API about 73.7%."
+     "Correct ranges roughly 28% to 76%."
     ]
    }
   ],
   "not_read": [
-   "No individual bar segments were extracted for any of the five charts, because the labels are too small and blurred to read reliably. Each chart has about 40 bars with 6 segments each.",
-   "The printed percentage labels on the bars are mostly illegible."
+   "Most per-model segment values in all five charts (about 40 bars each) are not tabulated because the image is too low-resolution.",
+   "Only a few Complication bars were read, and Charts 2-5 have no points."
   ]
  },
  "reply_text": null,
@@ -233,7 +277,7 @@
    }
   },
   "reply": {
-   "description": "Five stacked bar charts showing the percentage of correct, incorrect and other response categories for many LLMs, split by medical question type: complication, diagnosis, investigation, pathophysiology and treatment.",
+   "description": "Five stacked bar charts show the percentage of correct, incorrect and other response categories for many language models, with one chart per medical question type (complication, diagnosis, investigation, pathophysiology, treatment).",
    "has_data": true,
    "charts": [
     {

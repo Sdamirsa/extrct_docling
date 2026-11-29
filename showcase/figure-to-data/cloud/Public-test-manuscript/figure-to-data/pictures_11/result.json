@@ -4,41 +4,43 @@
  "backend": "openai-compatible",
  "model": "anthropic/claude-sonnet-5.5",
  "panel_split": "listed",
- "seconds": 10.31,
+ "seconds": 17.72,
  "calls": [
   {
    "panel": null,
    "prompt": "cloud list",
-   "wall_s": 4.78,
+   "wall_s": 4.01,
    "total_s": null,
    "load_s": null,
    "prompt_eval_s": null,
    "eval_s": null,
    "prompt_tokens": 5920,
-   "eval_tokens": 462,
+   "eval_tokens": 465,
    "cut": false,
-   "cost_usd": 0.01646,
+   "cost_usd": 0.01649,
    "turns": 1,
    "tool_calls": null
   },
   {
    "panel": null,
    "prompt": "cloud read",
-   "wall_s": 5.03,
+   "wall_s": 13.29,
    "total_s": null,
    "load_s": null,
    "prompt_eval_s": null,
    "eval_s": null,
-   "prompt_tokens": 13003,
-   "eval_tokens": 321,
+   "prompt_tokens": 13071,
+   "eval_tokens": 2475,
    "cut": false,
-   "cost_usd": 0.029216,
+   "cost_usd": 0.050892,
    "turns": 1,
    "tool_calls": null
   }
  ],
  "ollama_ps": [],
  "issues": [
-  "the rule splitter finds 7 chart(s), the model lists 11: cut between the listed charts"
+  "the rule splitter finds 7 chart(s), the model lists 11: cut between the listed charts",
+  "panel 1: 4 of 4 categories are not printed in the figure (e.g. 'Claude3-Sonnet API')",
+  "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 45; Claude3-Sonnet API sums to 59; Claude3.5-Sonnet API sums to 69; Gemini Web sums to 43"
  ]
 }

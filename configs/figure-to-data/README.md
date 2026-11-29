@@ -49,4 +49,5 @@ there.
 
 What the choices rest on: `docs/mini-bench/chart-to-data/` (rounds 1 to 5)
 and `.claude/reference/figure-data/STANDALONE-STEP.md`. The showcase paper
-read with both configs: [`showcase/figure-to-data/`](../../showcase/figure-to-data/).
+read with the cloud config: [`showcase/figure-to-data/cloud/`](../../showcase/figure-to-data/cloud/)
+(the local config's reading of it is not in the repository).

@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/2",
     "image_path": "images/picture_003.png",
-    "page": 16,
+    "page": 15,
     "bbox": [
       73.98,
       310.45,
@@ -244,7 +244,7 @@
           "x": null,
           "series": "best prompt",
           "value": null,
-          "err_lo": 38.9,
+          "err_lo": 38.8,
           "err_hi": 46.7,
           "label_printed": null,
           "source": "vlm",
@@ -255,7 +255,7 @@
           "x": null,
           "series": "raw prompt",
           "value": 42.8,
-          "err_lo": 41.7,
+          "err_lo": 41.6,
           "err_hi": 44.0,
           "label_printed": null,
           "source": "vlm",
@@ -299,7 +299,7 @@
           "x": null,
           "series": "raw prompt",
           "value": null,
-          "err_lo": 44.6,
+          "err_lo": 44.5,
           "err_hi": 46.7,
           "label_printed": null,
           "source": "vlm",
@@ -322,14 +322,14 @@
           "series": "raw prompt",
           "value": null,
           "err_lo": 42.8,
-          "err_hi": 45.1,
+          "err_hi": 44.5,
           "label_printed": null,
           "source": "vlm",
           "confidence": 0.8
         }
       ],
       "notes": [
-        "raw prompt marker visible only for some rows"
+        "raw prompt markers partly hidden; only some centres visible"
       ]
     },
     {
@@ -829,7 +829,9 @@
           "confidence": 0.8
         }
       ],
-      "notes": []
+      "notes": [
+        "bars overlap; some hidden values estimated"
+      ]
     },
     {
       "id": "4",
@@ -895,8 +897,8 @@
           "x": null,
           "series": null,
           "value": 48.9,
-          "err_lo": 48.9,
-          "err_hi": 48.9,
+          "err_lo": 48.8,
+          "err_hi": 49.0,
           "label_printed": null,
           "source": "vlm",
           "confidence": 0.8
@@ -938,9 +940,9 @@
           "category": "Candidate 2",
           "x": null,
           "series": null,
-          "value": 48.3,
+          "value": 48.4,
           "err_lo": 48.3,
-          "err_hi": 48.3,
+          "err_hi": 48.5,
           "label_printed": null,
           "source": "vlm",
           "confidence": 0.8
@@ -1037,7 +1039,7 @@
           "category": "Answer Justification",
           "x": null,
           "series": null,
-          "value": 48.3,
+          "value": 48.4,
           "err_lo": 46.7,
           "err_hi": 50.0,
           "label_printed": null,
@@ -1070,7 +1072,7 @@
           "category": "Direct Question",
           "x": null,
           "series": null,
-          "value": 48.3,
+          "value": 48.4,
           "err_lo": 46.7,
           "err_hi": 50.0,
           "label_printed": null,
@@ -1095,7 +1097,7 @@
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
   "description": "Four panels showing the effect of output structure, temperature, max tokens, and prompt engineering on LLM multiple-choice question accuracy.",

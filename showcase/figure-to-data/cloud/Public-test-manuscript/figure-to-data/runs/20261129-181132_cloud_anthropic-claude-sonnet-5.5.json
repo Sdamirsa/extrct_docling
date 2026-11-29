@@ -1,13 +1,13 @@
 {
   "schema": "extrct.figure-to-data-run/1",
-  "run_id": "20261120-162816_cloud_anthropic-claude-sonnet-5.5",
+  "run_id": "20261129-181132_cloud_anthropic-claude-sonnet-5.5",
   "step_version": "3",
   "bundle": "Public-test-manuscript",
   "method": "cloud",
   "backend": "openai-compatible",
   "model": "anthropic/claude-sonnet-5.5",
-  "started": "2026-11-20T16:28:16",
-  "seconds": 237.74,
+  "started": "2026-11-29T18:11:32",
+  "seconds": 242.72,
   "options": {
     "method": "cloud",
     "backend": "openai-compatible",
@@ -59,12 +59,12 @@
       "reason": null,
       "charts": 4,
       "values": 75,
-      "seconds": 32.12,
+      "seconds": 30.14,
       "calls": 2,
       "tool_calls": null,
       "input_tokens": 12289,
-      "output_tokens": 4898,
-      "cost_usd": 0.0736,
+      "output_tokens": 4921,
+      "cost_usd": 0.0738,
       "notes": [
         "4 charts found by their tick labels"
       ]
@@ -76,16 +76,16 @@
       "reason": null,
       "charts": 1,
       "values": 37,
-      "seconds": 19.15,
+      "seconds": 14.99,
       "calls": 2,
       "tool_calls": null,
       "input_tokens": 10869,
-      "output_tokens": 2798,
-      "cost_usd": 0.0497,
+      "output_tokens": 2765,
+      "cost_usd": 0.0494,
       "notes": [
         "the rule splitter finds 2 chart(s), the model lists 1: read whole",
         "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 47.7; GPT-3.5 API sums to 46; GPT-4 Web sums to 66; GPT-4 API sums to 66; GPT-4o API sums to 73.7",
-        "2OP, EOP, NOP, Error and Incorrect segments for all 37 bars were not tabulated (no printed values; mostly small slivers, Incorrect fills the remainder to 100%)."
+        "Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) were not read; Incorrect fills most of the remainder of each bar and the others are small slivers."
       ]
     },
     {
@@ -95,15 +95,15 @@
       "reason": null,
       "charts": 1,
       "values": 24,
-      "seconds": 12.89,
+      "seconds": 13.86,
       "calls": 2,
       "tool_calls": null,
       "input_tokens": 9941,
-      "output_tokens": 2138,
+      "output_tokens": 2146,
       "cost_usd": 0.0413,
       "notes": [
         "panel 1: stacked segments do not sum to 100: GPT4 Web - no image sums to 65.2; GPT4 Web - LLM caption sums to 59.4; GPT4 Web - direct image sums to 68.1; GPT4 Web - human hint sums to 73.2; GPT4 API - no image sums to 68.8",
-        "Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) of all 24 bars were not read; they are visible but unlabelled."
+        "Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) are not labelled and were not read; Incorrect fills the remainder up to 100%."
       ]
     },
     {
@@ -113,12 +113,12 @@
       "reason": null,
       "charts": 2,
       "values": 17,
-      "seconds": 12.03,
+      "seconds": 15.2,
       "calls": 2,
       "tool_calls": null,
-      "input_tokens": 8730,
-      "output_tokens": 1937,
-      "cost_usd": 0.0368,
+      "input_tokens": 8766,
+      "output_tokens": 1899,
+      "cost_usd": 0.0365,
       "notes": []
     },
     {
@@ -128,15 +128,14 @@
       "reason": null,
       "charts": 4,
       "values": 52,
-      "seconds": 18.59,
+      "seconds": 20.6,
       "calls": 2,
       "tool_calls": null,
-      "input_tokens": 11365,
-      "output_tokens": 3336,
-      "cost_usd": 0.0561,
+      "input_tokens": 11354,
+      "output_tokens": 3372,
+      "cost_usd": 0.0564,
       "notes": [
-        "the rule splitter finds 6 chart(s), the model lists 4: cut between the listed charts",
-        "Range band values are approximate visual readings."
+        "the rule splitter finds 6 chart(s), the model lists 4: cut between the listed charts"
       ]
     },
     {
@@ -146,11 +145,11 @@
       "reason": null,
       "charts": 1,
       "values": 63,
-      "seconds": 16.99,
+      "seconds": 16.57,
       "calls": 2,
       "tool_calls": null,
       "input_tokens": 6986,
-      "output_tokens": 3376,
+      "output_tokens": 3374,
       "cost_usd": 0.0477,
       "notes": [
         "the rule splitter finds 3 chart(s), the model lists 1: read whole"
@@ -160,20 +159,20 @@
       "folder": "pictures_9",
       "self_ref": "#/pictures/9",
       "status": "no_data",
-      "reason": "not a data chart: Heatmap-style strips showing per-question correctness (green correct, red incorrect, with a few yellow and light-grey cells) for about 37 LLM configurations, aligned with question characteristics (difficulty quartile, length tertile, taxonomy, topic and organ-system membership).",
+      "reason": "not a data chart: Heatmap-style strip chart showing per-question correctness (green correct, red incorrect, other colours for other outcomes) for many LLMs across questions, with tracks for question difficulty, length, and taxonomy/topic categories.",
       "charts": 0,
       "values": 0,
-      "seconds": 7.36,
+      "seconds": 6.16,
       "calls": 2,
       "tool_calls": null,
-      "input_tokens": 11445,
-      "output_tokens": 358,
-      "cost_usd": 0.0265,
+      "input_tokens": 11437,
+      "output_tokens": 326,
+      "cost_usd": 0.0261,
       "notes": [
         "the rule splitter finds 5 chart(s), the model lists 1: read whole",
-        "not a data chart: Heatmap-style strips showing per-question correctness (green correct, red incorrect, with a few yellow and light-grey cells) for about 37 LLM configurations, aligned with question characteristics (difficulty quartile, length tertile, taxonomy, topic and organ-system membership).",
-        "Per-question correct/incorrect status for each LLM row is shown as colour strips with no numeric values or axis ticks, so none were tabulated.",
-        "Question characteristic strips (difficulty quartiles, length tertiles, taxonomy, diagnosis/treatment/investigation/complications, organ systems) are binary or colour-coded marks with no values, so none were tabulated."
+        "not a data chart: Heatmap-style strip chart showing per-question correctness (green correct, red incorrect, other colours for other outcomes) for many LLMs across questions, with tracks for question difficulty, length, and taxonomy/topic categories.",
+        "Per-question colour strips for about 36 LLM rows (green/red/yellow/grey outcome per question) are dense and have no numeric values or tick scale, so no values were extracted.",
+        "Difficulty quartile, length tertile, taxonomy and organ-category tracks are per-question indicator strips with no numeric scale; not tabulated."
       ]
     },
     {
@@ -183,57 +182,59 @@
       "reason": null,
       "charts": 3,
       "values": 111,
-      "seconds": 38.43,
+      "seconds": 39.16,
       "calls": 2,
       "tool_calls": null,
-      "input_tokens": 17127,
-      "output_tokens": 7701,
-      "cost_usd": 0.1113,
+      "input_tokens": 17119,
+      "output_tokens": 7740,
+      "cost_usd": 0.1116,
       "notes": [
         "3 charts found by their tick labels",
         "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 47.7; GPT-3.5 API sums to 46; GPT-4 Web sums to 66; GPT-4 API sums to 66; GPT-4o API sums to 73.7",
         "panel 2: stacked segments do not sum to 100: GPT-3.5 Web sums to 50.6; GPT-3.5 API sums to 46.9; GPT-4 Web sums to 66.7; GPT-4 API sums to 63.6; GPT-4o API sums to 75.9",
         "panel 3: stacked segments do not sum to 100: GPT-3.5 Web sums to 44.2; GPT-3.5 API sums to 44.9; GPT-4 Web sums to 65.2; GPT-4 API sums to 68.8; GPT-4o API sums to 71",
-        "2OP, EOP, NOP, Error and Incorrect segment sizes were not read in any of the three charts; they are small and unlabeled, and Incorrect is the remainder to 100%."
+        "In all three charts the 2OP, EOP, NOP, Error and Incorrect segments were not tabulated (small segments, unlabeled); Incorrect is the remainder to 100%."
       ]
     },
     {
       "folder": "pictures_11",
       "self_ref": "#/pictures/11",
-      "status": "not_read",
-      "reason": "no chart returned: Eleven stacked bar charts, one per question subject (colon, endoscopy, esophagus, IBD, IBS, liver, miscellaneous, nutrition, pancreatico-biliary, small bowel, stomach), showing for each of about 37 LLM configurations the percentage of answers Correct, 2OP, EOP, NOP, Error or Incorrect.",
-      "charts": 0,
-      "values": 0,
-      "seconds": 10.31,
+      "status": "read",
+      "reason": null,
+      "charts": 11,
+      "values": 4,
+      "seconds": 17.72,
       "calls": 2,
       "tool_calls": null,
-      "input_tokens": 18923,
-      "output_tokens": 783,
-      "cost_usd": 0.0457,
+      "input_tokens": 18991,
+      "output_tokens": 2940,
+      "cost_usd": 0.0674,
       "notes": [
         "the rule splitter finds 7 chart(s), the model lists 11: cut between the listed charts",
-        "no chart returned: Eleven stacked bar charts, one per question subject (colon, endoscopy, esophagus, IBD, IBS, liver, miscellaneous, nutrition, pancreatico-biliary, small bowel, stomach), showing for each of about 37 LLM configurations the percentage of answers Correct, 2OP, EOP, NOP, Error or Incorrect.",
-        "No values were extracted. Each of the 11 charts has about 37 stacked bars with six segments each (roughly 220 points per chart), and the printed percentage labels are too small and overlapping to read reliably.",
-        "Panels, series and points are left empty for all 11 charts: COLON, ENDOSCOPY, ESOPHAGUS, IBD, IBS, LIVER, MISCELLANEOUS, NUTRITION, PANCREATICO-BILIARY, SMALL BOWEL, STOMACH."
+        "panel 1: 4 of 4 categories are not printed in the figure (e.g. 'Claude3-Sonnet API')",
+        "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 45; Claude3-Sonnet API sums to 59; Claude3.5-Sonnet API sums to 69; Gemini Web sums to 43",
+        "Nearly all bars in all 11 panels (about 40 models each, 6 segments) were not tabulated: tick labels and in-bar percentage labels are illegible at this resolution. Only four Correct values in the Colon panel were read."
       ]
     },
     {
       "folder": "pictures_12",
       "self_ref": "#/pictures/12",
-      "status": "not_read",
-      "reason": "No individual bar segments were extracted for any of the five charts, because the labels are too small and blurred to read reliably. Each chart has about 40 bars with 6 segments each.",
+      "status": "read",
+      "reason": null,
       "charts": 5,
-      "values": 0,
-      "seconds": 12.6,
+      "values": 5,
+      "seconds": 11.03,
       "calls": 2,
       "tool_calls": null,
       "input_tokens": 12146,
-      "output_tokens": 1597,
-      "cost_usd": 0.0403,
+      "output_tokens": 1703,
+      "cost_usd": 0.0413,
       "notes": [
         "the rule splitter finds 1 chart(s), the model lists 5: cut between the listed charts",
-        "No individual bar segments were extracted for any of the five charts, because the labels are too small and blurred to read reliably. Each chart has about 40 bars with 6 segments each.",
-        "The printed percentage labels on the bars are mostly illegible."
+        "panel 1: 3 of 5 categories are not printed in the figure (e.g. 'Claude3-Haiku Web')",
+        "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 56.4; GPT-4o API sums to 74.5; Claude3-Haiku Web sums to 40; Mistral v2-7b Poe sums to 38.2; Gemini Web sums to 34.5",
+        "Most per-model segment values in all five charts (about 40 bars each) are not tabulated because the image is too low-resolution.",
+        "Only a few Complication bars were read, and Charts 2-5 have no points."
       ]
     },
     {
@@ -242,21 +243,21 @@
       "status": "read",
       "reason": null,
       "charts": 4,
-      "values": 27,
-      "seconds": 18.95,
+      "values": 31,
+      "seconds": 19.76,
       "calls": 2,
       "tool_calls": null,
       "input_tokens": 14181,
-      "output_tokens": 2788,
-      "cost_usd": 0.0562,
+      "output_tokens": 3079,
+      "cost_usd": 0.0592,
       "notes": [
         "4 charts found by their tick labels",
         "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 33.3; GPT-3.5 API sums to 29.3; GPT-4 Web sums to 49.3; GPT-4 API sums to 46.7; GPT-4omini API sums to 34.7",
-        "panel 2: stacked segments do not sum to 100: GPT-4omini API sums to 54.7; GPT-4 API sums to 69.3; Claude3.5-Sonnet API sums to 73.3; Llama3.1-405b Poe sums to 61.3; Gemma2-27b Poe sums to 62.7",
-        "panel 3: stacked segments do not sum to 100: GPT-3.5 Web sums to 54.7; GPT-3.5 API sums to 50.7; GPT-4 API sums to 78.7; Claude3.5-Sonnet API sums to 80; Llama3.1-405b Poe sums to 74.7",
-        "panel 4: stacked segments do not sum to 100: GPT-3.5 Web sums to 58.1; GPT-4 API sums to 92.7; Claude3.5-Sonnet API sums to 88; Llama2-7b Poe sums to 29.3; Llama2-7b-Q8 Local sums to 25.3",
-        "Most bars in all four charts, and nearly all minor segments (2OP, EOP, NOP, Error, Incorrect), were not transcribed; labels are small and overlapping.",
-        "Each chart has about 34 bars; only 6-8 per chart were read."
+        "panel 2: stacked segments do not sum to 100: GPT-3.5 Web sums to 46.7; GPT-4 Web sums to 61.3; GPT-4 API sums to 58.7; GPT-4omini API sums to 54.7; Claude3.5-Sonnet API sums to 73.3",
+        "panel 3: stacked segments do not sum to 100: GPT-3.5 Web sums to 54.7; GPT-3.5 API sums to 50.7; GPT-4omini API sums to 60; Claude3.5-Sonnet API sums to 80; Mistral-Large Poe sums to 76",
+        "panel 4: stacked segments do not sum to 100: GPT-3.5 Web sums to 58.1; GPT-4 Web sums to 78.7; GPT-4 API sums to 92.7; GPT-4omini API sums to 74.7; Claude3.5-Sonnet API sums to 88",
+        "Most bars (about 31 per chart) and the 2OP, EOP, NOP, Error and Incorrect segments were not tabulated because they are small, overlapping or illegible.",
+        "Many printed bar labels are garbled by OCR, so only clearly legible ones were used."
       ]
     },
     {
@@ -266,19 +267,19 @@
       "reason": null,
       "charts": 3,
       "values": 111,
-      "seconds": 38.29,
+      "seconds": 37.51,
       "calls": 2,
       "tool_calls": null,
       "input_tokens": 15754,
-      "output_tokens": 7685,
-      "cost_usd": 0.1084,
+      "output_tokens": 7775,
+      "cost_usd": 0.1093,
       "notes": [
         "the rule splitter finds 8 chart(s), the model lists 3: cut between the listed charts",
         "panel 1: stacked segments do not sum to 100: GPT-3.5 Web sums to 42.4; GPT-3.5 API sums to 42.4; GPT-4 Web sums to 62.6; GPT-4 API sums to 71.7; GPT-4o API sums to 76.8",
         "panel 2: stacked segments do not sum to 100: GPT-3.5 Web sums to 51.5; GPT-3.5 API sums to 46.5; GPT-4 Web sums to 70.7; GPT-4 API sums to 67.7; GPT-4o API sums to 75.8",
         "panel 3: stacked segments do not sum to 100: GPT-3.5 Web sums to 49; GPT-3.5 API sums to 49; GPT-4 Web sums to 64.7; GPT-4 API sums to 58.8; GPT-4o API sums to 68",
-        "In all three charts the 2OP, EOP, NOP, Error and Incorrect segments are not tabulated; they are mostly small and unlabeled, and Incorrect is the remainder up to 100%.",
-        "Some Correct labels are overlapped, so those values were read from the bar height."
+        "2OP, EOP, NOP, Error and Incorrect segments of all bars in all three charts are not tabulated; they are mostly small and unlabeled, and Incorrect is the remainder up to 100.",
+        "Some Correct values in Long and Short have overlapping or garbled labels, so a few are read from bar height: Gemma2-9b Poe (Long) and Llama3-8b-Q8 Local (Short)."
       ]
     }
   ],

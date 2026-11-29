@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/4",
     "image_path": "images/picture_005.png",
-    "page": 20,
+    "page": 19,
     "bbox": [
       133.91,
       78.3,
@@ -80,6 +80,26 @@
       "series": [
         {
           "name": "Correct",
+          "color": null
+        },
+        {
+          "name": "2OP",
+          "color": null
+        },
+        {
+          "name": "EOP",
+          "color": null
+        },
+        {
+          "name": "NOP",
+          "color": null
+        },
+        {
+          "name": "Error",
+          "color": null
+        },
+        {
+          "name": "Incorrect",
           "color": null
         }
       ],
@@ -350,19 +370,19 @@
         }
       ],
       "notes": [
-        "Significance vs reference: GPT4 Web ns; GPT4 API ns; Claude3Opus Web LLM caption ****, direct ns, human hint **; Claude3Opus API caption ns, direct ns, hint *; Claude3Sonnet API caption ns, direct ****, hint ns; Gemini caption ****, direct ns, hint ****.",
-        "Only the Correct segments are labelled; other segments (2OP, EOP, NOP, Error, Incorrect) are not tabulated."
+        "Significance versus the 'no image' reference per group printed at right: ns, ****, **, * etc.",
+        "Significance: GPT4 Web ns/ns/ns; GPT4 API ns/ns/ns; Claude3Opus Web ****, ns, **; Claude3Opus API ns, ns, *; Claude3Sonnet API ns, ****, ns; Gemini ****, ns, ****."
       ]
     }
   ],
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Horizontal stacked bars showing the percentage of answers (Correct, 2OP, EOP, NOP, Error, Incorrect) for gastroenterology image multiple-choice questions, by model, platform and image-input condition, with significance versus the no-image reference.",
+  "description": "Horizontal stacked bars showing the percentage of answers by outcome (Correct, 2OP, EOP, NOP, Error, Incorrect) for each VLM and input condition on gastroenterology multiple-choice questions with images; only the Correct percentages are printed.",
   "uncertain": [
-    "Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) of all 24 bars were not read; they are visible but unlabelled."
+    "Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) are not labelled and were not read; Incorrect fills the remainder up to 100%."
   ]
 }

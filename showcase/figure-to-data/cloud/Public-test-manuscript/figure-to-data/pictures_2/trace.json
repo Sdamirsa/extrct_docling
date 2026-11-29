@@ -8,9 +8,9 @@
  "reasoning_effort": "medium",
  "usage": {
   "prompt_tokens": 8259,
-  "completion_tokens": 4710,
-  "total_tokens": 12969,
-  "cost": 0.063618,
+  "completion_tokens": 4728,
+  "total_tokens": 12987,
+  "cost": 0.063798,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.063618,
+   "upstream_inference_cost": 0.063798,
    "upstream_inference_prompt_cost": 0.016518,
-   "upstream_inference_completions_cost": 0.0471
+   "upstream_inference_completions_cost": 0.04728
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -180,7 +180,7 @@
       "x": null,
       "series": "best prompt",
       "value": null,
-      "err_lo": 38.9,
+      "err_lo": 38.8,
       "err_hi": 46.7,
       "label": null
      },
@@ -189,7 +189,7 @@
       "x": null,
       "series": "raw prompt",
       "value": 42.8,
-      "err_lo": 41.7,
+      "err_lo": 41.6,
       "err_hi": 44,
       "label": null
      },
@@ -225,7 +225,7 @@
       "x": null,
       "series": "raw prompt",
       "value": null,
-      "err_lo": 44.6,
+      "err_lo": 44.5,
       "err_hi": 46.7,
       "label": null
      },
@@ -244,13 +244,13 @@
       "series": "raw prompt",
       "value": null,
       "err_lo": 42.8,
-      "err_hi": 45.1,
+      "err_hi": 44.5,
       "label": null
      }
     ],
     "box": null,
     "notes": [
-     "raw prompt marker visible only for some rows"
+     "raw prompt markers partly hidden; only some centres visible"
     ]
    },
    {
@@ -631,7 +631,9 @@
      }
     ],
     "box": null,
-    "notes": []
+    "notes": [
+     "bars overlap; some hidden values estimated"
+    ]
    },
    {
     "id": "4",
@@ -659,8 +661,8 @@
       "x": null,
       "series": null,
       "value": 48.9,
-      "err_lo": 48.9,
-      "err_hi": 48.9,
+      "err_lo": 48.8,
+      "err_hi": 49,
       "label": null
      },
      {
@@ -694,9 +696,9 @@
       "category": "Candidate 2",
       "x": null,
       "series": null,
-      "value": 48.3,
+      "value": 48.4,
       "err_lo": 48.3,
-      "err_hi": 48.3,
+      "err_hi": 48.5,
       "label": null
      },
      {
@@ -775,7 +777,7 @@
       "category": "Answer Justification",
       "x": null,
       "series": null,
-      "value": 48.3,
+      "value": 48.4,
       "err_lo": 46.7,
       "err_hi": 50,
       "label": null
@@ -802,7 +804,7 @@
       "category": "Direct Question",
       "x": null,
       "series": null,
-      "value": 48.3,
+      "value": 48.4,
       "err_lo": 46.7,
       "err_hi": 50,
       "label": null
@@ -828,9 +830,9 @@
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 4030,
-   "completion_tokens": 188,
-   "total_tokens": 4218,
-   "cost": 0.00994,
+   "completion_tokens": 193,
+   "total_tokens": 4223,
+   "cost": 0.00999,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -839,9 +841,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.00994,
+    "upstream_inference_cost": 0.00999,
     "upstream_inference_prompt_cost": 0.00806,
-    "upstream_inference_completions_cost": 0.00188
+    "upstream_inference_completions_cost": 0.00193
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -850,7 +852,7 @@
    }
   },
   "reply": {
-   "description": "Four-panel comparison of LLM accuracy (%) across response generation methods, temperature settings, prompting strategies with token limits, and prompt candidates.",
+   "description": "Four-panel figure comparing LLM accuracy across response generation methods, temperature settings, prompting strategies with token limits, and prompt candidates/functions with error bars.",
    "has_data": true,
    "charts": [
     {
@@ -867,7 +869,7 @@
      "id": "b",
      "kind": "scatter",
      "box": [
-      550,
+      555,
       20,
       995,
       295
@@ -887,7 +889,7 @@
      "id": "d",
      "kind": "scatter",
      "box": [
-      525,
+      530,
       330,
       995,
       1000

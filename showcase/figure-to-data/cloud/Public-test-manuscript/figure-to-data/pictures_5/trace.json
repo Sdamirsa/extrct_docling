@@ -7,10 +7,10 @@
  ],
  "reasoning_effort": "medium",
  "usage": {
-  "prompt_tokens": 6170,
-  "completion_tokens": 1776,
-  "total_tokens": 7946,
-  "cost": 0.0301,
+  "prompt_tokens": 6206,
+  "completion_tokens": 1733,
+  "total_tokens": 7939,
+  "cost": 0.029742,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.0301,
-   "upstream_inference_prompt_cost": 0.01234,
-   "upstream_inference_completions_cost": 0.01776
+   "upstream_inference_cost": 0.029742,
+   "upstream_inference_prompt_cost": 0.012412,
+   "upstream_inference_completions_cost": 0.01733
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,7 +30,7 @@
   }
  },
  "reply": {
-  "description": "Two panels showing GPT model accuracy on gastroenterology MCQs: (a) accuracy of GPT-3.5 Turbo 0125 and GPT-4 0613 across three ACG self-assessment versions; (b) accuracy of various GPT models by training data cutoff date.",
+  "description": "Accuracy of GPT models on gastroenterology MCQs: (a) over three ACG self-assessment versions 2021-2023 for GPT-3.5 Turbo 0125 and GPT-4 0613; (b) accuracy of various GPT models by training data cutoff date.",
   "has_data": true,
   "panels": [
    {
@@ -250,7 +250,7 @@
     ],
     "box": null,
     "notes": [
-     "Within 2021-09, the 43.83% and 39.51% orange points are assigned to GPT3.5-0613 and GPT3.5-Instruct respectively by guess; the figure does not say which is which."
+     "Series assignment of points at 2021-09 inferred from legend colors and labels."
     ]
    }
   ],
@@ -261,9 +261,9 @@
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 2560,
-   "completion_tokens": 161,
-   "total_tokens": 2721,
-   "cost": 0.00673,
+   "completion_tokens": 166,
+   "total_tokens": 2726,
+   "cost": 0.00678,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -272,9 +272,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.00673,
+    "upstream_inference_cost": 0.00678,
     "upstream_inference_prompt_cost": 0.00512,
-    "upstream_inference_completions_cost": 0.00161
+    "upstream_inference_completions_cost": 0.00166
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -283,7 +283,7 @@
    }
   },
   "reply": {
-   "description": "Two panels of model accuracy: (a) lines for GPT-3.5 Turbo 0125 and GPT-4 0613 across ACG self-assessment versions 2021-2023; (b) scatter of accuracy for various GPT models by training data cutoff date.",
+   "description": "Two panels show accuracy of GPT models: (a) line chart across 2021-2023 ACG self-assessment versions for GPT-3.5 Turbo 0125 and GPT-4 0613; (b) scatter of accuracy of various GPT models by training data cutoff date.",
    "has_data": true,
    "charts": [
     {
@@ -291,19 +291,19 @@
      "kind": "line",
      "box": [
       10,
-      30,
+      20,
       435,
-      970
+      980
      ]
     },
     {
      "id": "b",
      "kind": "scatter",
      "box": [
-      470,
-      30,
+      475,
+      20,
       1000,
-      990
+      980
      ]
     }
    ]

@@ -1,12 +1,12 @@
-# Figure data: pictures_14 of Public-test-manuscript (page 66)
+# Figure data: pictures_14 of Public-test-manuscript (page 65)
 
 > **Machine-read from the figure.** Nothing here is taken from the paper's text or tables, and none of it was checked by a person.
-> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-20, figure-to-data step 3.
+> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-29, figure-to-data step 3.
 > Values can be wrong or missing: check them against `figure.png` before relying on them.
 
 **Caption in the paper:** Supplementary Figure S8. Performance stratified by the question length
 
-**What the figure shows (model):** Three stacked bar charts showing the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for about 34 LLM configurations, split by question length (Long, Medium, Short).
+**What the figure shows (model):** Three stacked-bar charts show the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for about 36 LLM configurations, split by question length (Long, Medium, Short). The values here are only the Correct percentages printed on the bars.
 
 ## Chart 1: Question type: Long (N = 99) (stacked_bar, vertical)
 
@@ -52,7 +52,7 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 | Phi3-3b-Q16 Local |  | Correct | 42.4 |  |  | 42.4% | printed | 0.95 |
 | Phi3-14b-Q6 Local |  | Correct | 52.5 |  |  | 52.5% | printed | 0.95 |
 
-- Note: Only the Correct segments are tabulated; other segments are small.
+- Note: Only the Correct segment is tabulated; the other segments are small and unlabeled.
 
 ## Chart 2: Question type: Medium (N = 99) (stacked_bar, vertical)
 
@@ -70,7 +70,7 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 | Claude3-Haiku API |  | Correct | 52.5 |  |  | 52.5% | printed | 0.95 |
 | Claude3-Sonnet Web |  | Correct | 56.6 |  |  | 56.6% | printed | 0.95 |
 | Claude3-Sonnet API |  | Correct | 49.5 |  |  | 49.5% | printed | 0.95 |
-| Claude3-Opus Web |  | Correct | 70.7 |  |  |  | vlm | 0.8 |
+| Claude3-Opus Web |  | Correct | 70.7 |  |  | 70.7% | printed | 0.85 |
 | Claude3-Opus API |  | Correct | 72.7 |  |  | 72.7% | printed | 0.85 |
 | Claude3.5-Sonnet API |  | Correct | 72.7 |  |  | 72.7% | printed | 0.85 |
 | Mistralv2-7b Poe |  | Correct | 41.4 |  |  | 41.4% | printed | 0.95 |
@@ -98,7 +98,7 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 | Phi3-3b-Q16 Local |  | Correct | 42.4 |  |  | 42.4% | printed | 0.95 |
 | Phi3-14b-Q6 Local |  | Correct | 45.5 |  |  | 45.5% | printed | 0.95 |
 
-- Note: Only the Correct segments are tabulated.
+- Note: Only the Correct segment is tabulated.
 
 ## Chart 3: Question type: Short (N = 102) (stacked_bar, vertical)
 
@@ -116,8 +116,8 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 | Claude3-Haiku API |  | Correct | 48 |  |  | 48.0% | printed | 0.85 |
 | Claude3-Sonnet Web |  | Correct | 53.9 |  |  | 53.9% | printed | 0.85 |
 | Claude3-Sonnet API |  | Correct | 51 |  |  | 51.0% | printed | 0.95 |
-| Claude3-Opus Web |  | Correct | 60.1 |  |  |  | vlm | 0.8 |
-| Claude3-Opus API |  | Correct | 61.8 |  |  |  | vlm | 0.8 |
+| Claude3-Opus Web |  | Correct | 60.1 |  |  | 60.1% | printed | 0.85 |
+| Claude3-Opus API |  | Correct | 61.8 |  |  | 61.8% | printed | 0.85 |
 | Claude3.5-Sonnet API |  | Correct | 71.6 |  |  | 71.6% | printed | 0.95 |
 | Mistralv2-7b Poe |  | Correct | 38.2 |  |  | 38.2% | printed | 0.95 |
 | Mistralv2-7b-Q8 Local |  | Correct | 38.2 |  |  | 38.2% | printed | 0.95 |
@@ -144,12 +144,12 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 | Phi3-3b-Q16 Local |  | Correct | 43.1 |  |  | 43.1% | printed | 0.95 |
 | Phi3-14b-Q6 Local |  | Correct | 48 |  |  | 48.0% | printed | 0.85 |
 
-- Note: Only the Correct segments are tabulated.
+- Note: Only the Correct segment is tabulated.
 
 ## Not read, or uncertain
 
-- In all three charts the 2OP, EOP, NOP, Error and Incorrect segments are not tabulated; they are mostly small and unlabeled, and Incorrect is the remainder up to 100%.
-- Some Correct labels are overlapped, so those values were read from the bar height.
+- 2OP, EOP, NOP, Error and Incorrect segments of all bars in all three charts are not tabulated; they are mostly small and unlabeled, and Incorrect is the remainder up to 100.
+- Some Correct values in Long and Short have overlapping or garbled labels, so a few are read from bar height: Gemma2-9b Poe (Long) and Llama3-8b-Q8 Local (Short).
 
 ## Checks
 
@@ -161,4 +161,4 @@ x axis categorical; y axis "Percentage" [%] linear 0 to 100.
 Column `from`: `printed` a number printed in the figure; `vector` measured on the PDF's drawing by code; `raster` measured on the pixels at a mark the model pointed to; `vlm`, `agent` the model's own reading against the axis.
 
 ---
-Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261120-162816_cloud_anthropic-claude-sonnet-5.5.json`.
+Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261129-181132_cloud_anthropic-claude-sonnet-5.5.json`.

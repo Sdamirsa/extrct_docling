@@ -1,12 +1,12 @@
-# Figure data: pictures_5 of Public-test-manuscript (page 21)
+# Figure data: pictures_5 of Public-test-manuscript (page 20)
 
 > **Machine-read from the figure.** Nothing here is taken from the paper's text or tables, and none of it was checked by a person.
-> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-20, figure-to-data step 3.
+> Method `cloud` (a cloud model's API, asked once for the figure), model `anthropic/claude-sonnet-5.5`, 2026-11-29, figure-to-data step 3.
 > Values can be wrong or missing: check them against `figure.png` before relying on them.
 
-**Caption in the paper:** Figure 6. Historical performance of GPT models on gastroenterology MCQ: (a) three ACG
+**Caption in the paper:** Figure 6. Historical performance of GPT models on gastroenterology MCQ: (a) three ACG datasets published in 2021, 2022, and 2023 and (b) training data cutoff dates of GPT models.
 
-**What the figure shows (model):** Two panels showing GPT model accuracy on gastroenterology MCQs: (a) accuracy of GPT-3.5 Turbo 0125 and GPT-4 0613 across three ACG self-assessment versions; (b) accuracy of various GPT models by training data cutoff date.
+**What the figure shows (model):** Accuracy of GPT models on gastroenterology MCQs: (a) over three ACG self-assessment versions 2021-2023 for GPT-3.5 Turbo 0125 and GPT-4 0613; (b) accuracy of various GPT models by training data cutoff date.
 
 ## Chart a (line, vertical)
 
@@ -39,9 +39,9 @@ x axis "Model Training Data Cutoff Date" categorical; y axis "Accuracy (%)" [%] 
 | 2023-09 |  | GPT4o-20240513 (2023-09) | 75.93 |  |  | 75.93% | printed | 0.95 |
 | 2023-09 |  | GPT4omini-20240718 (2023-09) | 56 |  |  | 56.0% | printed | 0.95 |
 
-- Note: Within 2021-09, the 43.83% and 39.51% orange points are assigned to GPT3.5-0613 and GPT3.5-Instruct respectively by guess; the figure does not say which is which.
+- Note: Series assignment of points at 2021-09 inferred from legend colors and labels.
 
 Column `from`: `printed` a number printed in the figure; `vector` measured on the PDF's drawing by code; `raster` measured on the pixels at a mark the model pointed to; `vlm`, `agent` the model's own reading against the axis.
 
 ---
-Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261120-162816_cloud_anthropic-claude-sonnet-5.5.json`.
+Same record for programs: `figure-to-data.json` (`extrct.figure-data/1`). What the reader was given: `figure.png`, `figure.txt`. How it was run: `../runs/20261129-181132_cloud_anthropic-claude-sonnet-5.5.json`.

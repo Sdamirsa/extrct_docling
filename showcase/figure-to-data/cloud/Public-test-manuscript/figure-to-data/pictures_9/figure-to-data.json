@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/9",
     "image_path": "images/picture_010.png",
-    "page": 61,
+    "page": 60,
     "bbox": [
       76.01,
       183.02,
@@ -17,13 +17,13 @@
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Heatmap-style strips showing per-question correctness (green correct, red incorrect, with a few yellow and light-grey cells) for about 37 LLM configurations, aligned with question characteristics (difficulty quartile, length tertile, taxonomy, topic and organ-system membership).",
+  "description": "Heatmap-style strip chart showing per-question correctness (green correct, red incorrect, other colours for other outcomes) for many LLMs across questions, with tracks for question difficulty, length, and taxonomy/topic categories.",
   "uncertain": [
-    "not a data chart: Heatmap-style strips showing per-question correctness (green correct, red incorrect, with a few yellow and light-grey cells) for about 37 LLM configurations, aligned with question characteristics (difficulty quartile, length tertile, taxonomy, topic and organ-system membership).",
-    "Per-question correct/incorrect status for each LLM row is shown as colour strips with no numeric values or axis ticks, so none were tabulated.",
-    "Question characteristic strips (difficulty quartiles, length tertiles, taxonomy, diagnosis/treatment/investigation/complications, organ systems) are binary or colour-coded marks with no values, so none were tabulated."
+    "not a data chart: Heatmap-style strip chart showing per-question correctness (green correct, red incorrect, other colours for other outcomes) for many LLMs across questions, with tracks for question difficulty, length, and taxonomy/topic categories.",
+    "Per-question colour strips for about 36 LLM rows (green/red/yellow/grey outcome per question) are dense and have no numeric values or tick scale, so no values were extracted.",
+    "Difficulty quartile, length tertile, taxonomy and organ-category tracks are per-question indicator strips with no numeric scale; not tabulated."
   ]
 }

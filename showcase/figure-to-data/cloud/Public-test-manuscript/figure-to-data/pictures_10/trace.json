@@ -7,10 +7,10 @@
  ],
  "reasoning_effort": "medium",
  "usage": {
-  "prompt_tokens": 11898,
-  "completion_tokens": 7518,
-  "total_tokens": 19416,
-  "cost": 0.098976,
+  "prompt_tokens": 11890,
+  "completion_tokens": 7543,
+  "total_tokens": 19433,
+  "cost": 0.09921,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.098976,
-   "upstream_inference_prompt_cost": 0.023796,
-   "upstream_inference_completions_cost": 0.07518
+   "upstream_inference_cost": 0.09921,
+   "upstream_inference_prompt_cost": 0.02378,
+   "upstream_inference_completions_cost": 0.07543
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,7 +30,7 @@
   }
  },
  "reply": {
-  "description": "Three stacked-bar charts of LLM performance on 2022 ACG questions (all, text-based, image-inclusive), showing the percentage of Correct answers per model, with the other response categories in the legend (2OP, EOP, NOP, Error, Incorrect).",
+  "description": "Stacked bars of response outcome percentages (Correct, 2OP, EOP, NOP, Error, Incorrect) for many LLMs on 2022 ACG questions: all questions, text-based only, and image-inclusive only.",
   "has_data": true,
   "panels": [
    {
@@ -39,7 +39,7 @@
     "kind": "stacked_bar",
     "orientation": "vertical",
     "x_axis": {
-     "name": null,
+     "name": "Model",
      "unit": null,
      "scale": "categorical",
      "min": null,
@@ -397,7 +397,7 @@
     ],
     "box": null,
     "notes": [
-     "Only Correct segments recorded."
+     "Correct segments only; other segments (2OP, EOP, NOP, Error, Incorrect) not tabulated, Incorrect fills the rest up to 100."
     ]
    },
    {
@@ -406,7 +406,7 @@
     "kind": "stacked_bar",
     "orientation": "vertical",
     "x_axis": {
-     "name": null,
+     "name": "Model",
      "unit": null,
      "scale": "categorical",
      "min": null,
@@ -764,7 +764,7 @@
     ],
     "box": null,
     "notes": [
-     "Only Correct segments recorded."
+     "Correct segments only."
     ]
    },
    {
@@ -773,7 +773,7 @@
     "kind": "stacked_bar",
     "orientation": "vertical",
     "x_axis": {
-     "name": null,
+     "name": "Model",
      "unit": null,
      "scale": "categorical",
      "min": null,
@@ -1131,12 +1131,12 @@
     ],
     "box": null,
     "notes": [
-     "Only Correct segments recorded."
+     "Correct segments only."
     ]
    }
   ],
   "not_read": [
-   "2OP, EOP, NOP, Error and Incorrect segment sizes were not read in any of the three charts; they are small and unlabeled, and Incorrect is the remainder to 100%."
+   "In all three charts the 2OP, EOP, NOP, Error and Incorrect segments were not tabulated (small segments, unlabeled); Incorrect is the remainder to 100%."
   ]
  },
  "reply_text": null,
@@ -1144,9 +1144,9 @@
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 5229,
-   "completion_tokens": 183,
-   "total_tokens": 5412,
-   "cost": 0.012288,
+   "completion_tokens": 197,
+   "total_tokens": 5426,
+   "cost": 0.012428,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -1155,9 +1155,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.012288,
+    "upstream_inference_cost": 0.012428,
     "upstream_inference_prompt_cost": 0.010458,
-    "upstream_inference_completions_cost": 0.00183
+    "upstream_inference_completions_cost": 0.00197
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -1166,7 +1166,7 @@
    }
   },
   "reply": {
-   "description": "Three stacked bar charts compare the percentage of correct, incorrect and other responses from many LLMs on 2022 ACG questions: all 300, the 162 text-based, and the 138 image-inclusive.",
+   "description": "Three stacked bar charts show the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for many LLMs on 2022 ACG questions: all 300, the 162 text-based, and the 138 image-inclusive.",
    "has_data": true,
    "charts": [
     {
@@ -1186,7 +1186,7 @@
       5,
       340,
       1000,
-      665
+      655
      ]
     },
     {
@@ -1194,9 +1194,9 @@
      "kind": "stacked_bar",
      "box": [
       5,
-      672,
+      675,
       1000,
-      1000
+      990
      ]
     }
    ]

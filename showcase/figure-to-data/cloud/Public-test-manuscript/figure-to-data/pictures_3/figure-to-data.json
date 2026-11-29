@@ -4,7 +4,7 @@
     "bundle": "Public-test-manuscript",
     "self_ref": "#/pictures/3",
     "image_path": "images/picture_004.png",
-    "page": 18,
+    "page": 17,
     "bbox": [
       127.38,
       79.1,
@@ -93,26 +93,6 @@
       "series": [
         {
           "name": "Correct",
-          "color": null
-        },
-        {
-          "name": "2OP",
-          "color": null
-        },
-        {
-          "name": "EOP",
-          "color": null
-        },
-        {
-          "name": "NOP",
-          "color": null
-        },
-        {
-          "name": "Error",
-          "color": null
-        },
-        {
-          "name": "Incorrect",
           "color": null
         }
       ],
@@ -526,19 +506,19 @@
         }
       ],
       "notes": [
-        "Only the Correct segment is printed per bar; the other segments extend to 100%.",
-        "Quantized-model and fine-tuned-model markers appear beside some rows."
+        "Bars are grouped by model family with gaps between groups.",
+        "Quantized and fine-tuned models are marked by icons at the right."
       ]
     }
   ],
   "labeler": {
     "kind": "engine",
     "name": "extrct figure-to-data cloud (anthropic/claude-sonnet-5.5)",
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "time_minutes": null
   },
-  "description": "Horizontal stacked bars showing, for each of 36 LLM configurations, the percentage of 300 ACG gastroenterology questions answered Correct, 2OP, EOP, NOP, Error or Incorrect; only the Correct share is printed.",
+  "description": "Horizontal stacked bars showing, for 36 LLM variants on 300 text-only 2022 ACG gastroenterology questions, the percentage of Correct answers (labelled) with the remainder split into 2OP, EOP, NOP, Error and Incorrect. Only the Correct share is labelled and read.",
   "uncertain": [
-    "2OP, EOP, NOP, Error and Incorrect segments for all 37 bars were not tabulated (no printed values; mostly small slivers, Incorrect fills the remainder to 100%)."
+    "Non-Correct segments (2OP, EOP, NOP, Error, Incorrect) were not read; Incorrect fills most of the remainder of each bar and the others are small slivers."
   ]
 }

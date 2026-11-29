@@ -2,18 +2,18 @@
   "schema_version": "1",
   "engine": {
     "name": "extrct_docling",
-    "version": "2.131.0-r7",
-    "release": "extrct_docling-v2.131.0-r7",
+    "version": "2.131.0-r9",
+    "release": "extrct_docling-v2.131.0-r9",
     "repository": "https://github.com/Sdamirsa/extrct_docling",
-    "git_commit": "e172e80f65f867ba1e78d9ec2f85496ebc1f699a",
+    "git_commit": "fdcb8bd13564c3d18f64ed5702b933d7447b7d0e",
     "git_dirty": false
   },
   "source": {
     "input": "showcase/Public-test-manuscript.pdf",
     "source_kind": "local_path",
     "file_name": "Public-test-manuscript.pdf",
-    "file_size_bytes": 4039703,
-    "binary_hash": "c82966117cd0336041b6276025eff5ecbadcee028b24718e6193ffa8ebd192ab"
+    "file_size_bytes": 4012105,
+    "binary_hash": "d1929f919daaaab8818b792a126283b26ec2fa4639bbf947d56f1ca6d1dc3033"
   },
   "status": "ConversionStatus.SUCCESS",
   "complete": true,
@@ -21,72 +21,67 @@
   "related": [],
   "structure_version": "1",
   "quality": {
-    "pages": 68,
+    "pages": 67,
     "label_counts": {
-      "caption": 24,
+      "caption": 23,
       "footnote": 1,
       "list_item": 132,
-      "page_footer": 68,
+      "page_footer": 67,
       "picture": 15,
-      "section_header": 65,
-      "table": 17,
-      "text": 1596,
+      "section_header": 64,
+      "table": 16,
+      "text": 1728,
       "title": 1
     },
     "layer_counts": {
-      "body": 1851,
-      "furniture": 68
+      "body": 1980,
+      "furniture": 67
     },
     "page_label_counts": {
       "1": {
         "list_item": 18,
         "page_footer": 1,
         "section_header": 1,
-        "text": 7,
+        "text": 6,
         "title": 1
       },
       "2": {
         "page_footer": 1,
         "section_header": 1,
-        "table": 1
+        "text": 5
       },
       "3": {
         "page_footer": 1,
         "section_header": 1,
-        "text": 5
-      },
-      "4": {
-        "page_footer": 1,
-        "section_header": 1,
         "text": 3
       },
-      "5": {
+      "4": {
         "caption": 1,
         "page_footer": 1,
         "table": 1
       },
-      "6": {
+      "5": {
         "page_footer": 1,
         "table": 1,
         "text": 1
       },
-      "7": {
+      "6": {
         "page_footer": 1,
         "section_header": 3,
         "text": 4
       },
-      "8": {
+      "7": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "text": 69
       },
-      "9": {
+      "8": {
         "page_footer": 1,
         "section_header": 2,
         "text": 3
       },
-      "10": {
+      "9": {
         "caption": 1,
         "list_item": 1,
         "page_footer": 1,
@@ -94,79 +89,83 @@
         "table": 1,
         "text": 2
       },
-      "11": {
+      "10": {
         "list_item": 3,
         "page_footer": 1,
         "section_header": 2,
         "text": 4
       },
-      "12": {
+      "11": {
         "list_item": 6,
         "page_footer": 1,
         "section_header": 1,
         "text": 3
       },
-      "13": {
+      "12": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "text": 47
       },
-      "14": {
+      "13": {
         "page_footer": 1,
         "section_header": 3,
-        "text": 3
+        "text": 4
       },
-      "15": {
+      "14": {
         "page_footer": 1,
         "section_header": 4,
         "text": 5
       },
-      "16": {
+      "15": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "text": 94
       },
-      "17": {
+      "16": {
         "page_footer": 1,
         "section_header": 1,
         "text": 4
       },
-      "18": {
+      "17": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "text": 93
       },
-      "19": {
+      "18": {
         "page_footer": 1,
         "section_header": 2,
         "text": 3
       },
-      "20": {
+      "19": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "text": 86
       },
-      "21": {
-        "caption": 2,
+      "20": {
+        "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "section_header": 3,
         "text": 63
       },
-      "22": {
+      "21": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "section_header": 1,
         "text": 109
       },
-      "23": {
+      "22": {
         "page_footer": 1,
         "section_header": 1,
+        "text": 4
+      },
+      "23": {
+        "page_footer": 1,
         "text": 4
       },
       "24": {
@@ -175,20 +174,20 @@
       },
       "25": {
         "page_footer": 1,
-        "text": 4
-      },
-      "26": {
-        "page_footer": 1,
         "section_header": 3,
         "text": 6
       },
-      "27": {
+      "26": {
         "page_footer": 1,
         "section_header": 5,
         "text": 5
       },
-      "28": {
+      "27": {
         "list_item": 9,
+        "page_footer": 1
+      },
+      "28": {
+        "list_item": 8,
         "page_footer": 1
       },
       "29": {
@@ -196,59 +195,61 @@
         "page_footer": 1
       },
       "30": {
-        "list_item": 8,
-        "page_footer": 1
-      },
-      "31": {
         "list_item": 9,
         "page_footer": 1
       },
-      "32": {
+      "31": {
         "list_item": 8,
         "page_footer": 1
       },
-      "33": {
+      "32": {
         "list_item": 2,
         "page_footer": 1
       },
-      "34": {
+      "33": {
         "page_footer": 1,
         "section_header": 1,
         "text": 8
       },
-      "35": {
+      "34": {
         "page_footer": 1,
         "section_header": 3,
         "text": 2
       },
-      "36": {
+      "35": {
         "caption": 1,
         "page_footer": 1,
         "table": 1,
         "text": 1
       },
-      "37": {
+      "36": {
         "page_footer": 1,
         "table": 1
       },
-      "38": {
+      "37": {
         "list_item": 1,
         "page_footer": 1,
         "section_header": 2,
         "text": 5
       },
-      "39": {
+      "38": {
         "list_item": 5,
         "page_footer": 1
       },
-      "40": {
+      "39": {
         "list_item": 2,
         "page_footer": 1,
         "section_header": 2,
         "text": 3
       },
-      "41": {
+      "40": {
         "page_footer": 1,
+        "text": 1
+      },
+      "41": {
+        "caption": 1,
+        "page_footer": 1,
+        "table": 1,
         "text": 1
       },
       "42": {
@@ -258,10 +259,8 @@
         "text": 1
       },
       "43": {
-        "caption": 1,
         "page_footer": 1,
-        "table": 1,
-        "text": 1
+        "table": 1
       },
       "44": {
         "page_footer": 1,
@@ -273,9 +272,11 @@
       },
       "46": {
         "page_footer": 1,
-        "table": 1
+        "table": 1,
+        "text": 1
       },
       "47": {
+        "caption": 1,
         "page_footer": 1,
         "table": 1,
         "text": 1
@@ -284,60 +285,54 @@
         "caption": 1,
         "page_footer": 1,
         "table": 1,
-        "text": 1
-      },
-      "49": {
-        "caption": 1,
-        "page_footer": 1,
-        "table": 1,
         "text": 2
       },
-      "50": {
+      "49": {
         "list_item": 21,
         "page_footer": 1,
         "section_header": 5,
         "text": 1
       },
-      "51": {
+      "50": {
         "list_item": 16,
         "page_footer": 1,
         "section_header": 2,
         "text": 1
       },
-      "52": {
+      "51": {
         "page_footer": 1,
         "text": 2
       },
-      "53": {
+      "52": {
         "list_item": 4,
         "page_footer": 1,
         "section_header": 2,
         "text": 1
       },
-      "54": {
+      "53": {
         "list_item": 6,
         "page_footer": 1,
         "text": 1
       },
-      "55": {
+      "54": {
         "list_item": 5,
         "page_footer": 1,
         "section_header": 1,
         "text": 3
       },
-      "56": {
+      "55": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "section_header": 1,
         "text": 104
       },
-      "57": {
+      "56": {
         "page_footer": 1,
         "section_header": 2,
         "text": 7
       },
-      "58": {
+      "57": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
@@ -345,83 +340,84 @@
         "table": 1,
         "text": 85
       },
-      "59": {
+      "58": {
         "page_footer": 1,
         "section_header": 4,
         "text": 5
       },
-      "60": {
+      "59": {
         "page_footer": 1,
         "section_header": 1,
         "text": 2
       },
-      "61": {
+      "60": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "section_header": 1,
         "text": 54
       },
-      "62": {
+      "61": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "text": 219
       },
-      "63": {
+      "62": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "text": 175
       },
-      "64": {
+      "63": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
         "text": 103
       },
+      "64": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 122
+      },
       "65": {
         "caption": 1,
         "page_footer": 1,
         "picture": 1,
-        "text": 52
+        "text": 194
       },
       "66": {
         "caption": 1,
         "page_footer": 1,
-        "picture": 1,
-        "text": 132
-      },
-      "67": {
-        "caption": 1,
-        "page_footer": 1,
         "table": 1
       },
-      "68": {
+      "67": {
         "footnote": 1,
         "page_footer": 1,
         "table": 1,
         "text": 1
       }
     },
-    "body_text_items": 353,
-    "body_text_chars": 93307,
-    "section_headers": 64,
+    "body_text_items": 351,
+    "body_text_chars": 90603,
+    "section_headers": 63,
     "pages_without_text": [
-      37,
+      36,
+      43,
       44,
-      45,
-      46
+      45
     ],
-    "chars_in_tables_share": 0.226,
+    "chars_in_tables_share": 0.205,
     "repeated_heading_texts": [],
     "text_layer": null,
+    "parser_repair": null,
     "warnings": []
   },
   "timing": {
-    "started_at": "2026-11-20T15:21:52.470323+00:00",
-    "finished_at": "2026-11-20T15:27:03.707793+00:00",
-    "duration_seconds": 311.237
+    "started_at": "2026-11-29T17:07:38.513509+00:00",
+    "finished_at": "2026-11-29T17:10:41.137350+00:00",
+    "duration_seconds": 182.624
   },
   "engine_config": {
     "with_page_images": false,
@@ -557,9 +553,9 @@
         "prompt": "<chart2csv>",
         "response_format": "plaintext",
         "supported_engines": [
-          "api_openai",
           "transformers",
           "api_ollama",
+          "api_openai",
           "api_lmstudio"
         ],
         "engine_overrides": {
@@ -610,6 +606,7 @@
     "do_code_enrichment": false,
     "do_formula_enrichment": false,
     "force_backend_text": false,
+    "repair_parser_text": true,
     "table_structure_options": {
       "tableformer_fallback": true,
       "pdf_text_first": true
@@ -866,9 +863,9 @@
         "prompt": "<chart2csv>",
         "response_format": "plaintext",
         "supported_engines": [
-          "api_openai",
           "transformers",
           "api_ollama",
+          "api_openai",
           "api_lmstudio"
         ],
         "engine_overrides": {
@@ -934,9 +931,9 @@
     "packages": {
       "docling": null,
       "docling-slim": "2.131.0",
-      "docling-core": "2.98.0",
+      "docling-core": "2.99.0",
       "docling-ibm-models": "4.0.2",
-      "docling-parse": "7.20.0",
+      "docling-parse": "7.28.0",
       "onnxruntime": "1.29.0",
       "onnxruntime-gpu": null,
       "open-clip-torch": "3.3.0",
@@ -946,28 +943,27 @@
     }
   },
   "output_summary": {
-    "page_count": 68,
+    "page_count": 67,
     "pictures_extracted": 15,
-    "tables_extracted": 17,
+    "tables_extracted": 16,
     "error_count": 0
   },
   "errors": [],
   "figure_to_data": {
     "step_version": "3",
-    "run_id": "20261120-162816_cloud_anthropic-claude-sonnet-5.5",
+    "run_id": "20261129-181132_cloud_anthropic-claude-sonnet-5.5",
     "method": "cloud",
     "backend": "openai-compatible",
     "model": "anthropic/claude-sonnet-5.5",
-    "ran_at": "2026-11-20T16:28:16",
-    "seconds": 237.74,
+    "ran_at": "2026-11-29T18:11:32",
+    "seconds": 242.72,
     "figures": {
-      "read": 9,
-      "no_data": 1,
-      "not_read": 2
+      "read": 11,
+      "no_data": 1
     },
-    "values": 517,
-    "cost_usd": 0.6936,
+    "values": 530,
+    "cost_usd": 0.72,
     "embedded": 12,
-    "record": "figure-to-data/runs/20261120-162816_cloud_anthropic-claude-sonnet-5.5.json"
+    "record": "figure-to-data/runs/20261129-181132_cloud_anthropic-claude-sonnet-5.5.json"
   }
 }

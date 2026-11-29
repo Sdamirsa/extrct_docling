@@ -8,9 +8,9 @@
  "reasoning_effort": "medium",
  "usage": {
   "prompt_tokens": 9702,
-  "completion_tokens": 2567,
-  "total_tokens": 12269,
-  "cost": 0.045074,
+  "completion_tokens": 2845,
+  "total_tokens": 12547,
+  "cost": 0.047854,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
@@ -19,9 +19,9 @@
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.045074,
+   "upstream_inference_cost": 0.047854,
    "upstream_inference_prompt_cost": 0.019404,
-   "upstream_inference_completions_cost": 0.02567
+   "upstream_inference_completions_cost": 0.02845
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,
@@ -30,7 +30,7 @@
   }
  },
  "reply": {
-  "description": "Four stacked bar charts (Q1-Q4) show the percentage of responses per model (Correct, 2OP, EOP, NOP, Error, Incorrect) for questions of increasing average human-score difficulty.",
+  "description": "Four stacked bar charts (Q1-Q4) showing, for each of about 31 LLM configurations, the percentage of responses rated Correct, 2OP, EOP, NOP, Error or Incorrect, stratified by question difficulty (average human score).",
   "has_data": true,
   "panels": [
    {
@@ -116,15 +116,6 @@
       "label": "48.0%"
      },
      {
-      "category": "Gemma2-27b Poe",
-      "x": null,
-      "series": "Correct",
-      "value": 33.3,
-      "err_lo": null,
-      "err_hi": null,
-      "label": "33.3%"
-     },
-     {
       "category": "Phi3-14b-Q6 Local",
       "x": null,
       "series": "Correct",
@@ -136,7 +127,7 @@
     ],
     "box": null,
     "notes": [
-     "Only a subset of the ~34 bars read; most are partly illegible. Red Incorrect fills the rest of each bar."
+     "Only a subset of bars and only the Correct segment were read; most bar labels are illegible. Incorrect fills the remainder up to 100."
     ]
    },
    {
@@ -168,22 +159,40 @@
     ],
     "points": [
      {
+      "category": "GPT-3.5 Web",
+      "x": null,
+      "series": "Correct",
+      "value": 46.7,
+      "err_lo": null,
+      "err_hi": null,
+      "label": null
+     },
+     {
+      "category": "GPT-4 Web",
+      "x": null,
+      "series": "Correct",
+      "value": 61.3,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "61.3%"
+     },
+     {
+      "category": "GPT-4 API",
+      "x": null,
+      "series": "Correct",
+      "value": 58.7,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "58.7%"
+     },
+     {
       "category": "GPT-4omini API",
       "x": null,
       "series": "Correct",
       "value": 54.7,
       "err_lo": null,
       "err_hi": null,
-      "label": null
-     },
-     {
-      "category": "GPT-4 API",
-      "x": null,
-      "series": "Correct",
-      "value": 69.3,
-      "err_lo": null,
-      "err_hi": null,
-      "label": "69.3%"
+      "label": "54.7%"
      },
      {
       "category": "Claude3.5-Sonnet API",
@@ -213,6 +222,15 @@
       "label": "62.7%"
      },
      {
+      "category": "Phi3-3b-Q16 Local",
+      "x": null,
+      "series": "Correct",
+      "value": 42.7,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "42.7%"
+     },
+     {
       "category": "Phi3-14b-Q6 Local",
       "x": null,
       "series": "Correct",
@@ -224,7 +242,7 @@
     ],
     "box": null,
     "notes": [
-     "Subset only."
+     "Partial reading of the Correct segment only."
     ]
    },
    {
@@ -274,13 +292,13 @@
       "label": "50.7%"
      },
      {
-      "category": "GPT-4 API",
+      "category": "GPT-4omini API",
       "x": null,
       "series": "Correct",
-      "value": 78.7,
+      "value": 60.0,
       "err_lo": null,
       "err_hi": null,
-      "label": "78.7%"
+      "label": "60.0%"
      },
      {
       "category": "Claude3.5-Sonnet API",
@@ -290,6 +308,15 @@
       "err_lo": null,
       "err_hi": null,
       "label": "80.0%"
+     },
+     {
+      "category": "Mistral-Large Poe",
+      "x": null,
+      "series": "Correct",
+      "value": 76.0,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "76.0%"
      },
      {
       "category": "Llama3.1-405b Poe",
@@ -312,7 +339,7 @@
     ],
     "box": null,
     "notes": [
-     "Subset only."
+     "Partial reading of the Correct segment only."
     ]
    },
    {
@@ -350,7 +377,16 @@
       "value": 58.1,
       "err_lo": null,
       "err_hi": null,
-      "label": "58.1%"
+      "label": null
+     },
+     {
+      "category": "GPT-4 Web",
+      "x": null,
+      "series": "Correct",
+      "value": 78.7,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "78.7%"
      },
      {
       "category": "GPT-4 API",
@@ -359,7 +395,16 @@
       "value": 92.7,
       "err_lo": null,
       "err_hi": null,
-      "label": "92.7%"
+      "label": "92.7"
+     },
+     {
+      "category": "GPT-4omini API",
+      "x": null,
+      "series": "Correct",
+      "value": 74.7,
+      "err_lo": null,
+      "err_hi": null,
+      "label": "74.7%"
      },
      {
       "category": "Claude3.5-Sonnet API",
@@ -378,15 +423,6 @@
       "err_lo": null,
       "err_hi": null,
       "label": "29.3%"
-     },
-     {
-      "category": "Llama2-7b-Q8 Local",
-      "x": null,
-      "series": "Correct",
-      "value": 25.3,
-      "err_lo": null,
-      "err_hi": null,
-      "label": "25.3%"
      },
      {
       "category": "Phi3-3b-Q16 Local",
@@ -409,13 +445,13 @@
     ],
     "box": null,
     "notes": [
-     "Subset only."
+     "Partial reading of the Correct segment only."
     ]
    }
   ],
   "not_read": [
-   "Most bars in all four charts, and nearly all minor segments (2OP, EOP, NOP, Error, Incorrect), were not transcribed; labels are small and overlapping.",
-   "Each chart has about 34 bars; only 6-8 per chart were read."
+   "Most bars (about 31 per chart) and the 2OP, EOP, NOP, Error and Incorrect segments were not tabulated because they are small, overlapping or illegible.",
+   "Many printed bar labels are garbled by OCR, so only clearly legible ones were used."
   ]
  },
  "reply_text": null,
@@ -423,9 +459,9 @@
   "reasoning_effort": "low",
   "usage": {
    "prompt_tokens": 4479,
-   "completion_tokens": 221,
-   "total_tokens": 4700,
-   "cost": 0.011168,
+   "completion_tokens": 234,
+   "total_tokens": 4713,
+   "cost": 0.011298,
    "is_byok": false,
    "prompt_tokens_details": {
     "cached_tokens": 0,
@@ -434,9 +470,9 @@
     "video_tokens": 0
    },
    "cost_details": {
-    "upstream_inference_cost": 0.011168,
+    "upstream_inference_cost": 0.011298,
     "upstream_inference_prompt_cost": 0.008958,
-    "upstream_inference_completions_cost": 0.00221
+    "upstream_inference_completions_cost": 0.00234
    },
    "completion_tokens_details": {
     "reasoning_tokens": 0,
@@ -445,7 +481,7 @@
    }
   },
   "reply": {
-   "description": "Four stacked bar charts (Q1-Q4) showing the percentage of Correct, 2OP, EOP, NOP, Error and Incorrect answers for many LLM models and interfaces on each question.",
+   "description": "Four stacked bar charts (Q1-Q4) show, for each AI model, the percentage of answers that were correct, partially correct (2OP, EOP, NOP), errors or incorrect on each question, with the question difficulty given as an average human score.",
    "has_data": true,
    "charts": [
     {
@@ -463,7 +499,7 @@
      "kind": "stacked_bar",
      "box": [
       0,
-      255,
+      257,
       1000,
       505
      ]
@@ -473,9 +509,9 @@
      "kind": "stacked_bar",
      "box": [
       0,
-      505,
+      508,
       1000,
-      755
+      757
      ]
     },
     {
@@ -483,7 +519,7 @@
      "kind": "stacked_bar",
      "box": [
       0,
-      755,
+      759,
       1000,
       1000
      ]

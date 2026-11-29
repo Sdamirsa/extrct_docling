@@ -85,16 +85,16 @@ Linux opens on Windows and vice versa.
 
 ### Hardware
 
-| Config | Command | GPU | 68-page paper |
+| Config | Command | GPU | 67-page paper |
 |---|---|---|---|
-| **Default**: VLM figure descriptions; each table by the model that has its text (TableFormer, Granite-Vision VLM for tables without PDF text) | `amir-batch paper.pdf` | **≥ 24 GB** (measured peak **18.8 GiB**) | 311 s |
-| Middle: VLM figure descriptions, TableFormer tables | `amir-batch paper.pdf --no-granite-vision-tables` | **≥ 16 GB** (measured peak 11.5 GiB) | 213 s |
-| Fast: no VLM | `amir-batch paper.pdf --picture-description off --no-granite-vision-tables` | not required (peak 1.6 GiB when a GPU is present; CPU-only is slower, untimed) | 55 s |
+| **Default**: VLM figure descriptions; each table by the model that has its text (TableFormer, Granite-Vision VLM for tables without PDF text) | `amir-batch paper.pdf` | **≥ 24 GB** (measured peak **18.8 GiB**) | 183 s |
+| Middle: VLM figure descriptions, TableFormer tables | `amir-batch paper.pdf --no-granite-vision-tables` | **≥ 16 GB** (measured peak 11.5 GiB) | 132 s |
+| Fast: no VLM | `amir-batch paper.pdf --picture-description off --no-granite-vision-tables` | not required (peak 1.6 GiB when a GPU is present; CPU-only is slower, untimed) | 53 s |
 
 Times: `run.json` → `timing.duration_seconds` of the three `showcase/`
-bundles (release r7, 2026-11-20, NVIDIA GB10 / DGX Spark with 128 GB unified
-memory, HF `transformers` backend, BiomedCLIP figure typing on, another
-conversion running on the same GPU, so upper bounds). Peaks: GPU memory of
+bundles (release r9 from its tag, 2026-11-29, NVIDIA GB10 / DGX Spark with
+128 GB unified memory, HF `transformers` backend, BiomedCLIP figure typing
+on, nothing else on the GPU). Peaks: GPU memory of
 the conversion process, measured 2026-10-01/02 on Docling v2.131.0 before
 the fork's first release, nothing else on the GPU (`.claude/AMIR_STAGE.md`);
 the minimums leave about 4 to 5 GiB headroom but have not been tested on
@@ -237,7 +237,9 @@ candidates, some of them grids of up to eleven charts). The latest round,
 showcase paper 148 and 378 of 573 values right, reading in 2,023 and 421 s.
 With the two recommended configs on the r7 showcase bundle (2026-11-20,
 `cloud` at effort medium): 5.0 min and 0.69 USD (cloud), 52 min (local),
-prepare to embed (`showcase/README.md`).
+prepare to embed. On the r9 showcase bundle (2026-11-29, the 67-page copy):
+4.0 min and 0.72 USD (cloud), 11 of 12 candidates read, 530 values
+(`showcase/README.md`).
 
 **The cloud method's API key.** The method reads the variable named by
 `--figure-data-key-env` (`amir-figdata`: `--api-key-env`; a config:

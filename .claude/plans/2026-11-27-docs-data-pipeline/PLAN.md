@@ -163,7 +163,7 @@ Asked: licences next to the release-set inputs ("full safety"); then: only the m
   (heredocs too): write scripts to a file. `rm -rf` is denied: list what should be
   deleted in your report.
 - Write-capable scripts run on scratch copies (hard links are fine) unless the WP
-  says that folder. Scratch: `<scratchpad>/<wp>/`.
+  says that folder. Scratch: the session's scratchpad directory, `<scratchpad>/<wp>/`.
 - An older release's code: a script file run from the repo root with
   `PYTHONPATH=<worktree>`; assert `docling.__file__` is under the worktree.
 - Max 1,500 lines per .py/.json/.md file (`scripts/check_max_lines.py`); files over

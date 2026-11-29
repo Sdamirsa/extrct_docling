@@ -193,7 +193,7 @@ def test_a_session_on_another_login_gets_its_folder_and_no_credential_of_this_sh
     login = _login(tmp_path, monkeypatch)
     base = {
         "PATH": "/usr/bin",
-        "HOME": "/home/me",
+        "HOME": "/nonexistent/me",
         **PARENT_CREDENTIALS,
         **PARENT_SESSION,
     }
@@ -202,7 +202,7 @@ def test_a_session_on_another_login_gets_its_folder_and_no_credential_of_this_sh
     on_login = session_env(base, config_dir=login)
     assert on_login == {
         "PATH": "/usr/bin",
-        "HOME": "/home/me",
+        "HOME": "/nonexistent/me",
         "CLAUDE_CONFIG_DIR": str(login),
     }
     on_ollama = session_env(base, ollama_url="http://127.0.0.1:11434")
@@ -344,7 +344,7 @@ from pathlib import Path
 here = Path(__file__).parent
 args = sys.argv[1:]
 call = {"args": args[:3], "config_dir": os.environ.get("CLAUDE_CONFIG_DIR"),
-        "api_key": "ANTHROPIC_API_KEY" in os.environ,
+        "key_in_env": "ANTHROPIC_API_KEY" in os.environ,
         "parent": [n for n in os.environ if n.startswith("CLAUDE_CODE_")
                    or n in ("CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT")]}
 if args[:2] == ["auth", "status"]:
@@ -425,7 +425,7 @@ def test_the_command_exits_75_at_a_usage_limit_and_its_rerun_continues(
         "pictures_1",
     ]
     assert {call["config_dir"] for call in calls} == {str(login)}
-    assert not any(call["api_key"] or call["parent"] for call in calls)
+    assert not any(call["key_in_env"] or call["parent"] for call in calls)
     block = json.loads((bundle / "run.json").read_text())["figure_to_data"]
     assert block["figures"] == {"read": 2} and block["stopped"] is None
     assert block["accounts"] == [{"label": ".claude-gg", "auth_method": "claude.ai"}]

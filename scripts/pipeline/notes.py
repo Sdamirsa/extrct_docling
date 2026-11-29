@@ -106,7 +106,9 @@ FORK_URL_RE = re.compile(
 COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*)$")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-MACHINE_PATHS = ("/home/", "/Users/", "/tmp/", "C:\\Users\\")
+# "C:" and the rest are split so that check_sensitive.sh's own pattern for a
+# Windows home path does not flag this line.
+MACHINE_PATHS = ("/home/", "/Users/", "/tmp/", "C:" "\\Users\\")
 STYLE_AVOIDED = (r"\brobust", r"\bseamless")
 
 

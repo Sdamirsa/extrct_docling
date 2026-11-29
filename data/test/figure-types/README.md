@@ -38,13 +38,18 @@ they are right.
 `self_ref`, the type a person gave, valid alternates); compare with
 `figures.jsonl[*].figure_type` of a bundle converted with `--figure-types`
 (the default): top-1 and top-1-or-alternate accuracy. The release set's
-pictures (`../release-set/`) are openly licensed and would make a
-publishable sample: ECG, ultrasound, MRI (BMC), ROC curves, confusion
-matrices, bar charts, a radiograph (arXiv), flow diagram and bar chart
-(PLOS ONE).
+synthetic pictures already have that row: their truths
+(`../release-set/truth/*.json` → `figures[]`: `figure_type`,
+`alternate_types`) name the type each was drawn as (flow diagram, 12-lead
+ECG, ROC curves, confusion-matrix heatmap, grouped bar chart, line chart
+with error bars, an MRI-like phantom), and
+`../release-set/tools/score_synthetic.py` scores them.
 
-**Licence.** The papers of the 2026-10-01 sample were not recorded.
+**Licence.** The papers of the 2026-10-01 sample were not recorded. The
+synthetic pictures are CC0.
 
 **Last measured.** 2026-10-01 (`.claude/AMIR_STAGE.md:109`). The showcase
-paper's types are listed in `showcase/README.md` (13 of 15 right, per the
-2026-10-02 row of `.claude/AMIR_STAGE.md`).
+paper's types are listed in `showcase/README.md` (13 of 15 right; the
+same in r9, 2026-11-29). The r9 release set's synthetic pictures,
+2026-11-29: 7 of 7 right on the article (the phantom as `ct`, an
+alternate) and 2 of 2 on the scan (ECG, ROC curves).

@@ -24,8 +24,11 @@ writes `check.json`; nothing is labelled by hand. Its blocks:
 | `text_quality` | pages with fused words, look-alike letters or unmapped glyph-number characters (`docling/utils/parser_repair.py`) | any such page |
 
 A page without a text layer (a scan) has no reference: its OCR text is not
-checked. The release set's `bmc-s12872-024-03959-z-p4-image.pdf` (page 4
-of the BMC paper rasterised, `../release-set/SOURCES.md`) is that case.
+checked by `check.json`. The release set's
+`synthetic-two-column-p2-scan.pdf` (page 2 of the synthetic article
+rasterised, `../release-set/SOURCES.md`) is that case, and its truth
+(`../release-set/truth/synthetic-two-column-p2-scan.json` → `page_text`, the
+born-digital page's own text) is the reference for its OCR.
 
 **Who reads it.** `amir-batch` writes `check.json` after each conversion
 and prints its summary line; `amir-batch <pdfs> -o <out> --check-only`
@@ -45,13 +48,19 @@ blocks above); across releases, diff the release set's
 
 **Last measured.**
 
-- r9 release set, 2026-11-27
-  (`../release-set/conversions/2.131.0-r9/*/check.json`): document recall
-  0.9951 to 1.0, lowest page 0.9712 (PLOS ONE p11), 0 uncovered words, every
-  HTML item tagged once; `export_fidelity` of the Word table (chunks
-  0.9895). The image-only page: no reference (0 PDF words), OCR text with
-  4 fused runs flagged by `text_quality` ("unaffectedmyocardium"). Both in
-  `../release-set/README.md`.
+- r9 release set, 2026-11-29
+  (`../release-set/conversions/2.131.0-r9/*/check.json`): every bundle
+  `ok`; the maintainer's paper: document recall 0.9976 over 60 checked
+  pages, lowest page 29 at 0.9485, every HTML item tagged once, chunks hold
+  0.9995 of the words. The synthetic scan: no text layer, so no `check.json`
+  reference; against its truth's `page_text`, OCR (RapidOCR) holds 506 of
+  the 530 words of 3+ letters (0.955), most of the misses in the running
+  header; `text_quality` flags no fused words.
+- The third-party release set of 2026-11-27, now private
+  (`data/private-test-set/conversions/2.131.0-r9/`, git-ignored): document
+  recall 0.9951 to 1.0, lowest page 0.9712 (PLOS ONE p11); the image-only
+  BMC page's OCR text had 4 fused runs flagged by `text_quality`
+  ("unaffectedmyocardium").
 - The sample sets (416 bundles, r7 / r8; docling-parse 7.20 against 7.28):
   `.claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md`
   §8-§9.

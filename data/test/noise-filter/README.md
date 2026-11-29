@@ -37,16 +37,26 @@ pictures, not the labelled ones).
 `self_ref`, noise or content by eye); compare with `figures.jsonl[*].is_noise`:
 content hidden (the costly error) and noise shown, counted separately.
 
-**What the release set shows (r9, looked at 2026-11-27).** Noise in BMC: 2
-of 5 pictures (the BMC logo, a "Check for updates" badge); PLOS ONE: 3 of 5
-(the PLOS ONE logo, "Check for updates", "OPEN ACCESS"): all right. arXiv:
-2 of 17, and **both are content**: `#/pictures/6` and `#/pictures/8`
-(`images/picture_007.png`, `picture_009.png`) are two tiles of the paper's
-grid of Grad-CAM heatmaps over chest radiographs. The generic classifier
-calls them `icon`, BiomedCLIP `heatmap` at 0.97, and `heatmap` is not in
-`IMAGING_FIGURE_TYPES`, so the veto does not apply. The other five tiles of
-the grid (`#/pictures/3` to `#/pictures/9`) are shown. A first truth for
-this folder could start from these 27 pictures.
+**A first exact truth (2026-11-29).** The release set's synthetic article
+(`../release-set/truth/synthetic-two-column.json` → `noise[]` and
+`figures[*].is_noise`) has 3 noise pictures on page 1, a masthead logo and
+two badges ("OPEN ACCESS", "VERSION CHECK"), drawn by its script and
+imitating no real mark, and 7 content pictures; the scan of its page 2 has
+2 content pictures. `../release-set/tools/score_synthetic.py` compares
+them with `figures.jsonl[*].is_noise`.
+
+**What the release set shows (r9, 2026-11-29).** The synthetic article: the
+3 noise pictures hidden (the generic classifier calls all three `logo`), the
+7 content pictures shown; the scan: both shown; the maintainer's paper: no
+picture hidden, none to hide (15 figures).
+
+**Seen on the third-party set, now private (r9, looked at 2026-11-27,
+`data/private-test-set/`).** Logos and badges of BMC and PLOS ONE hidden,
+all right. In the arXiv paper 2 of 17 pictures hidden, and **both are
+content**: two tiles of its grid of Grad-CAM heatmaps over chest
+radiographs. The generic classifier calls them `icon`, BiomedCLIP
+`heatmap` at 0.97, and `heatmap` is not in `IMAGING_FIGURE_TYPES`, so the
+veto does not apply.
 
 **Licence.** The 37 and 25 papers were the aca and earlier sample sets, not
 openly licensed; nothing of them is stored.

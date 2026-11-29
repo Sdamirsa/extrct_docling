@@ -22,7 +22,8 @@ see [RUN.md](../RUN.md).
 | `nirct_remaining127_pdfs/nirct_remaining127/` → `nirct_remaining127_out/` | 316 PDFs, 5 Word files or ZIPs and `FILES.csv` → 326 bundles |
 | `archived/` | earlier sets (`14v1_for_aca`, `4new_for_aca`, `supp_for_aca`, `S_20pdfs`, the first test PDFs) and outputs of earlier releases, kept as they were |
 | `figure-labeler-packs/` | packs made by `tools/figure-labeler/pack.py` |
-| `round-4-showcase/` | the four figure-reading methods run on `showcase/Public-test-manuscript.pdf` (2026-11-19) |
+| `round-4-showcase/` | the four figure-reading methods run on `showcase/Public-test-manuscript.pdf` (2026-11-19, the paper's 68-page version) |
+| `private-test-set/` | the third-party open-access papers the public release set held until 2026-11-29 (BMC, PLOS ONE, arXiv, an MMWR table), their sources and r9 conversions: for our own tests, never pushed (its `README.md`) |
 
 A Word or ZIP input is turned into PDFs under `<set>_out/_converted/`. Each
 `*_out/` folder also holds one page, `pipeline_extrct_docling-<version>.html`

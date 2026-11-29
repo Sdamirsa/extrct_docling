@@ -1,52 +1,66 @@
-<!-- last-reviewed: 2026-11-27 -->
+<!-- last-reviewed: 2026-11-29 -->
 
-# release-set: the same papers, converted by every release
+# release-set: the same inputs, converted by every release
 
-A small set of openly licensed inputs that every release of this fork
-converts with its full defaults, from a clean checkout of its tag. The
-bundles of each release are kept side by side in `conversions/<version>/`,
-so what a release changed can be read file by file, and every bundle can be
-shown and shared (the sample sets in `data/` cannot: their papers are not
-openly licensed).
+A small set of inputs that every release of this fork converts with its
+full defaults, from a clean checkout of its tag. The bundles of each
+release are kept side by side in `conversions/<version>/`, so what a
+release changed can be read file by file. Every input can be published:
+the maintainer's own paper (CC BY-NC-ND 4.0) and three synthetic inputs
+made for this set (CC0), each with its licence beside it. The sample sets
+in `data/` cannot be published (their papers are not openly licensed), and
+neither can the third-party papers this set held until 2026-11-29, now in
+`data/private-test-set/` (git-ignored).
 
 ## Why these inputs
 
-Each one stands for a kind of input the engine meets; per-file details,
-licences with their quoted sentences and sha256 are in
-[`SOURCES.md`](SOURCES.md).
+Per-file details, licences and sha256: [`SOURCES.md`](SOURCES.md).
 
 | Input | Pages | What it exercises |
 |---|---|---|
-| `bmc-s12872-024-03959-z.pdf` | 5 | two-column journal case report (BMC); clinical images (ECG, echo, MRI); journal logo and badge |
-| `plos-one-0292694.pdf` | 11 | single text column beside a margin column (PLOS ONE); a 41 × 9 table; flow diagram, bar chart; three publisher badges |
-| `arxiv-2410.15437v1.pdf` | 6 | LaTeX two-column preprint (IEEE style); 5 tables; 17 pictures: ROC curves, confusion matrices, bar charts, a Grad-CAM grid |
-| `bmc-s12872-024-03959-z-p4-image.pdf` | 1 | an image-only page for OCR and an image-only table: page 4 of the BMC paper (its table page) rasterised at 200 dpi greyscale; an adaptation under CC BY 4.0, not a real scan |
-| `mmwr-mm7302a1_table1.docx` | 1 | the Word → LibreOffice → PDF path; a table with merged header cells whose true grid is known |
+| `Public-test-manuscript.pdf` | 67 | the maintainer's paper (the showcase): a long single-column manuscript from Word, 15 figures, 16 tables (one printed as an image), a supplement; without the page of authors' email addresses |
+| `synthetic-two-column.pdf` | 4 | a two-column journal article: masthead logo and badges for the noise filter, a flow diagram, a 12-lead ECG, ROC curves, a confusion matrix, bar and line charts, an MRI-like phantom, a 45 × 9 table across the page |
+| `synthetic-two-column-p2-scan.pdf` | 1 | its page 2 as an image only (200 dpi greyscale, slightly turned, light noise): OCR and image-only tables |
+| `synthetic-table.docx` | 1 | the Word → LibreOffice → PDF path; a table with merged header cells |
 
-5 inputs, 24 pages. The Word file replaces PLOS ONE's S1 Table: PLOS does
-not state that supporting information is under the article's licence.
-
-**Optional:** `mmwr-mm7302a1.pdf` (US public domain, 5 pages, MMWR
-two-column) is not in the set: cdc.gov refuses scripted downloads. The
-maintainer can add it by browser download from
-https://www.cdc.gov/mmwr/volumes/73/wr/pdfs/mm7302a1-H.pdf (expected sha256
-`6e9bb839fb097f9531920b7d6e2431f41c5eb6ff7cefa0a1fcc341b6a9ac5aa1`), make an
-image page from it with the recipe in SOURCES.md, and run the release's
-conversion again (finished bundles are skipped).
+4 inputs, 73 pages. The synthetic inputs stand in for what the third-party
+papers exercised and the maintainer's paper does not (two columns,
+publisher marks, clinical images, a scan, a Word file). They are invented
+throughout and their truths are **exact**: [`truth/`](truth/README.md) holds
+the chart values, table grids, figure types and noise pictures they were
+drawn from.
 
 ## Layout
 
 ```text
 release-set/
-  inputs/                       the inputs (tracked)
-  tools/mmwr_table_html.py      how the Word file was made (the image page's
-                                recipe is in SOURCES.md)
-  SOURCES.md                    where each input comes from, its licence
+  inputs/                       the inputs, each with <input>.license beside it
+  LICENSES/                     the full licence texts the sidecars name
+  truth/                        exact truths of the synthetic inputs
+  tools/make_synthetic.py       makes the synthetic inputs and their truths
+  tools/score_synthetic.py      scores a release's synthetic bundles against them
+  SOURCES.md                    where each input comes from, its licence, sha256
   conversions/<version>/        what `amir-batch -o` wrote for that release
-    _converted/                 the PDF made from the Word file
-    <id>/                       one bundle per input (<id> = file stem)
+    _converted/                 the PDF made from the Word file (+ its .license)
+    <id>/                       one bundle per input (<id> = file stem),
+                                with LICENSE.md: the input's notice
     pipeline_extrct_docling-<version>.html   the folder's pipeline page
 ```
+
+## Licences, beside every file
+
+Each input has a sidecar, `inputs/<input>.license`: SPDX tags
+(`SPDX-FileCopyrightText`, `SPDX-License-Identifier`), then the work, its
+licence, what was changed and how it may be used. Its licence's full text
+is in `LICENSES/<SPDX id>.txt` (`CC-BY-NC-ND-4.0.txt`, `CC0-1.0.txt`, the
+official texts from creativecommons.org). The conversion writes each
+bundle's `LICENSE.md` from its input's sidecar, so what was made from an
+input carries the input's licence (`scripts/pipeline/convert_release_set.py`;
+an input without a sidecar gets a warning and no notice).
+`check_sensitive.sh` (release-tag skill) refuses to publish an input not
+listed by sha256 in `SOURCES.md`, an input without its sidecar, a sidecar
+whose licence text is not in `LICENSES/`, and a bundle without its
+`LICENSE.md`.
 
 ## Convert a release
 
@@ -72,22 +86,29 @@ PYTHONPATH=$WT uv run --no-sync python scripts/pipeline/convert_release_set.py \
 version and the engine's own provenance (what goes into every `run.json`:
 `engine.git_commit`, `git_dirty`, `release`) is the tag's commit with no
 uncommitted change. It then runs `amir-batch <inputs> -o <out>` with no other
-flag, checks every bundle's `run.json` (`engine.version`, `git_dirty: false`,
+flag (the `.license` sidecars are not inputs), writes the licence notices,
+checks every bundle's `run.json` (`engine.version`, `git_dirty: false`,
 the tag's commit, status SUCCESS or PARTIAL_SUCCESS, complete, no engine
 error) and prints pages, status, minutes, the `check.json` result and the MB
 git tracks and ignores per bundle. Exit 1 if a bundle fails those checks;
 `check.json` issues are printed for reading, not counted as failures.
 
-`amir-batch` also writes the folder's pipeline page,
+Then score the synthetic bundles against their truths:
+
+```bash
+uv run --no-sync python data/test/release-set/tools/score_synthetic.py \
+    data/test/release-set/conversions/$V data/test/release-set/truth
+```
+
+The folder's pipeline page,
 `conversions/<version>/pipeline_extrct_docling-<version>.html` (the
 release's pipeline with per-step bundle counts, settings against the
 release's defaults, checks; [RUN.md § The pipeline page of an output
-folder](../../../RUN.md#the-pipeline-page-of-an-output-folder)), at the
-end of every run, also when the bundles were skipped as finished. It is
-tracked with the bundles. r9's code writes no such page: the page of
-`conversions/2.131.0-r9/` is written by the code after r9
-(`write_set_page`), which reads the bundles and changes none of them; the
-page's header says which code drew it.
+folder](../../../RUN.md#the-pipeline-page-of-an-output-folder)), is written
+by `amir-batch` at the end of every run of a release that has it. r9's code
+writes no such page: the page of `conversions/2.131.0-r9/` is written by
+the code after r9 (`write_set_page`), which reads the bundles and changes
+none of them; the page's header says which code drew it.
 
 - The Python environment is the checkout's own (`uv run --no-sync`); it
   must hold the release's dependencies (`uv.lock` at the tag). `run.json` →
@@ -95,29 +116,32 @@ page's header says which code drew it.
 - A bundle that is already a finished run of the same file, release and
   options is skipped (`amir-batch --skip-existing`, the default): after
   adding an input, the same command converts only the new one.
-- `--summary-only` converts nothing and prints the checks and the summary
-  of an existing `conversions/<version>/`.
+- `--summary-only` converts nothing; it writes the licence notices again
+  and prints the checks and the summary of an existing
+  `conversions/<version>/`.
 - GPU: full defaults peaked at 19,225 MiB on the showcase paper (GB10,
   2026-10-01, `.claude/AMIR_STAGE.md`); not measured on this set. r9 took
-  3.1 minutes of wall clock for the 4 inputs, model loading included.
+  4.3 minutes of wall clock for the 4 inputs, model loading included.
 
 ## Tracked and rebuilt
 
 Tracked per bundle: `run.json`, `check.json`, `structure.json`,
-`provenance.html`, `methods.md`, `<id>.md`, `<id>.html`, `chunks.jsonl`,
-`figures.jsonl`, `tables.jsonl`, `nodes.jsonl`, the picture and table crops
-(`images/picture_*.png`, `images/table_*.png`); per release folder
-`_converted/` and the pipeline page.
+`provenance.html`, `methods.md`, `LICENSE.md`, `<id>.md`, `<id>.html`,
+`chunks.jsonl`, `figures.jsonl`, `tables.jsonl`, `nodes.jsonl`, the picture
+and table crops (`images/picture_*.png`, `images/table_*.png`); per release
+folder `_converted/` and the pipeline page.
 
 Ignored (`data/.gitignore`) and rebuilt by converting again from the tag and
 the inputs: page renders (`images/page_*.png`), `preview.html`,
 `preview.embedded.html`, `*.embedded.md`, `document.json`. Without
 `document.json` a bundle cannot be re-checked (`--check-only`) or read by
-`amir-figdata`; convert it again first.
+`amir-figdata`; convert it again first. The showcase (`showcase/`) keeps
+the paper's full bundles, viewers included.
 
-Measured on r9 (5 bundles, 24 pages): 6.36 MB tracked, 38.6 MB ignored.
-For the first 4 bundles: 6.12 MB tracked, 3.6 MB zlib-packed (picture crops
-1.4 MB, the three papers' HTML 2.5 MB). The inputs add 8.5 MB once.
+Measured on r9 (4 bundles, 73 pages): 14.3 MB tracked (the paper's bundle
+11.3 MB, mostly its HTML and crops), 80.9 MB ignored. The inputs add 5.5
+MB once (the paper is the same file as `showcase/Public-test-manuscript.pdf`,
+which git stores once).
 
 ## Compare two releases
 
@@ -129,45 +153,42 @@ diff -r -q data/test/release-set/conversions/<v1> data/test/release-set/conversi
 `run.json` always differs (timing, environment, engine block);
 `provenance.html` and the HTML manifest embed parts of it. The text is in
 `<id>.md` and `chunks.jsonl`, the grids in `tables.jsonl`, the outline in
-`structure.json`, the self-check in `check.json`.
+`structure.json`, the self-check in `check.json`; for the synthetic inputs
+the scorer's output says what changed against the truth.
 
 ## Conversions
 
-### 2.131.0-r9 (2026-11-27)
+### 2.131.0-r9 (2026-11-29)
 
 Converted from `extrct_docling-v2.131.0-r9` (`fdcb8bd1`), sparse worktree,
-`git_dirty: false` in every `run.json`; docling-parse 7.28.0, docling-core
-2.99.0. `amir-batch` exit code 3 (check issues, no failed bundle). The
-image page was added later the same day and converted by the same command;
-the other four bundles were skipped as finished.
+`git_dirty: false` in every `run.json`. `amir-batch` exit code 0. (The
+third-party set's r9 conversion of 2026-11-27 is kept privately in
+`data/private-test-set/conversions/2.131.0-r9/`.)
 
-| Bundle | Pages | Pictures | Tables | Seconds | Status | `check.json` |
+| Bundle | Pages | Pictures | Tables | Minutes | Status | `check.json` |
 |---|---:|---:|---:|---:|---|---|
-| `arxiv-2410.15437v1` | 6 | 17 | 5 | 113.6 (models loading) | SUCCESS | ok |
-| `bmc-s12872-024-03959-z` | 5 | 5 | 1 | 14.7 | SUCCESS | ok |
-| `bmc-s12872-024-03959-z-p4-image` | 1 | 0 | 1 | 113.8 (models loading) | SUCCESS | 1 issue |
-| `mmwr-mm7302a1_table1` | 1 | 0 | 1 | 1.3 | SUCCESS | 1 issue |
-| `plos-one-0292694` | 11 | 5 | 1 | 44.0 | SUCCESS | ok |
+| `Public-test-manuscript` | 67 | 15 | 16 | 3.1 | SUCCESS | ok |
+| `synthetic-table` | 1 | 0 | 1 | 0.0 | SUCCESS | ok |
+| `synthetic-two-column` | 4 | 10 | 3 | 0.5 | SUCCESS | ok |
+| `synthetic-two-column-p2-scan` | 1 | 2 | 2 | 0.5 | SUCCESS | ok |
 
-**The Word table's issue:** `export_fidelity: chunks holds 0.990 of the words of the body
-of document.json (missing e.g. survey, year)` (0.9895 against the 0.99
-bar). The chunker writes each table row as `2008, <column header> = value`
-and leaves out the corner header "Survey year" (the header of the row-label
-column); the HTML and the markdown keep it. In a one-table document the two
-words are 1 % of the text; in a paper they vanish under the bar. A finding
-about the chunk export, not about the input.
+Against the synthetic truths (`tools/score_synthetic.py`; details in
+[`../tables/README.md`](../tables/README.md),
+[`../noise-filter/README.md`](../noise-filter/README.md),
+[`../figure-types/README.md`](../figure-types/README.md),
+[`../text-layer/README.md`](../text-layer/README.md)):
 
-**The image page.** No text layer (`page_recall`: 0 PDF words,
-`no_text_layer: true`), so the text is OCR's (RapidOCR, `do_ocr` on by
-default; on the CPU here: onnxruntime has no CUDA provider): 8 body items,
-4,617 characters. Its table went to Granite-Vision (`tables.jsonl` →
-`structure_model: granite_vision`), 21 × 2, the grid TableFormer gives the
-born-digital page. `run.json` → `quality.text_layer` is null: there is no
-font to judge. The issue: `text_quality: p1: words run together (4 runs of
-18+ letters the PDF's text does not hold), e.g. unaffectedmyocardium`: OCR
-left out four spaces (`differentiatingbetween`, `fosteringVTemanating`,
-`intrinsicabnormalities`, `unaffectedmyocardium`; also "Thisfibrotic"). A
-finding about the OCR text, which nothing else checks.
+- **Pictures:** the logo and both badges hidden as noise, all 7 content
+  pictures shown; figure types 7 of 7 on the article (the phantom as `ct`,
+  an allowed alternate), 2 of 2 on the scan.
+- **Tables:** all 6 shapes right. Cells: article Tables 1 and 2 all right
+  but for en dashes read as hyphens; article Table 3, 374 of 405, its last
+  rows misaligned (two rows merged, one pushed into the pooled row) and its
+  2-row headers kept in the second row only; the scan's two tables by
+  Granite-Vision 49 of 50 (one digit); the Word table 48 of 50 forgiving
+  dashes and the space it puts before footnote markers, its 3-row
+  "Survey year" header in the last row only.
+- **Text:** OCR of the scan holds 0.955 of the page's words.
 
-**Seen by eye, not by the check:** two tiles of the arXiv paper's Grad-CAM
-grid are hidden as noise (`../noise-filter/README.md`).
+None of the table misses shows in `check.json`, which checks the PDF's
+words, not the grid: they are what the exact truths are for.

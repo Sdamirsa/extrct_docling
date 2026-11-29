@@ -117,8 +117,11 @@ uv run --no-sync python scripts/pipeline/build_site.py      # website/index.html
 
 Both are built from the frozen templates and the notes, so they come after
 (a) and (b), and both go into the release commit. The site deploys when the
-push reaches `dgx` (`.github/workflows/extrct-pages.yml`, paths
-`website/**`).
+push reaches `main`, the default branch, which is kept equal to `dgx`
+(`git push origin dgx:main`, a fast-forward;
+`.github/workflows/extrct-pages.yml`, paths `website/**`). The site serves
+the showcase's two viewers from `website/showcase/`, copied by
+`build_site.py` (rebuild it whenever `showcase/` changes).
 
 ### (e) The release set, after the tag exists
 
@@ -143,12 +146,20 @@ PYTHONPATH=$WT uv run --no-sync python scripts/pipeline/convert_release_set.py \
 - The script refuses (exit 2) unless `docling` comes from the worktree at the
   tag's commit, clean; exit 1 names a bundle that is not the tag's. It
   prints pages, status, minutes and each `check.json` issue.
+- It writes every bundle's `LICENSE.md` from its input's sidecar
+  (`inputs/<input>.license`); a warning names an input without one, and
+  `check_sensitive.sh` will refuse to publish it. A new input gets its
+  sidecar, its licence text in `LICENSES/` and its row in `SOURCES.md`
+  before it is converted.
 - `diff -r -q data/test/release-set/conversions/$PREV data/test/release-set/conversions/$V`
   says which files the release changed.
+- Score the synthetic bundles against their exact truths:
+  `uv run --no-sync python data/test/release-set/tools/score_synthetic.py data/test/release-set/conversions/$V data/test/release-set/truth`.
 - Add `### $V (<date>)` under "Conversions" in
   `data/test/release-set/README.md`: the tag and commit, the table the
-  script prints (bundle, pages, pictures, tables, seconds, status,
-  `check.json`), and each check issue explained, as for r9.
+  script prints (bundle, pages, pictures, tables, minutes, status,
+  `check.json`), each check issue explained, and the scorer's result
+  against the previous release's, as for r9.
 
 Then, in a follow-up commit (the bundles keep `git_dirty: false`: they were
 made in the clean worktree, and this commit does not touch the tag's code):

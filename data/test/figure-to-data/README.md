@@ -87,3 +87,8 @@ differently does not pair: compare `figure.page` and `figure.bbox` first.
 - Showcase: round 5, 2026-11-19,
   `docs/mini-bench/chart-to-data/round-5/README.md` (local 148 of 573 right,
   cloud 378 of 573; 46 of 60 sampled bars right in the cloud).
+- Not yet read: the release set's synthetic charts have exact values
+  (`../release-set/truth/synthetic-two-column.json` → `charts[]`: two ROC
+  curves, a confusion matrix, a grouped bar chart, a line chart with error
+  bars, 65 values; the scan's ROC curves again, 38), the first truth here
+  that is CC0 and exact rather than read by hand.

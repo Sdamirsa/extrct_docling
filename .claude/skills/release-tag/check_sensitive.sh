@@ -33,16 +33,32 @@ while IFS= read -r path; do
 done < <(git diff --name-only --diff-filter=AM "$range" | grep -P "$never" || true)
 
 # 1b. Every input of the release set (published in full) is listed by its
-#     sha256 in SOURCES.md, which says where it comes from and its licence.
-set_inputs="data/test/release-set/inputs/"
-set_sources="data/test/release-set/SOURCES.md"
+#     sha256 in SOURCES.md, which says where it comes from, and has its
+#     licence beside it: <input>.license, whose SPDX-License-Identifier has
+#     its full text in LICENSES/. Every bundle made from the set carries
+#     its notice (LICENSE.md, written by convert_release_set.py).
+set_dir="data/test/release-set"
+set_inputs="$set_dir/inputs/"
+set_sources="$set_dir/SOURCES.md"
 sha256() { if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1; }
 listed="$(git show "HEAD:$set_sources" 2>/dev/null || true)"
 while IFS= read -r path; do
   [ -z "$path" ] && continue
+  [[ "$path" == *.license ]] && continue
   sum="$(git cat-file blob "HEAD:$path" | sha256)"
   grep -qF "$sum" <<<"$listed" || fail "release-set input whose sha256 is not in $set_sources: $path ($sum)"
+  spdx="$(git show "HEAD:$path.license" 2>/dev/null | sed -n 's/^SPDX-License-Identifier:[[:space:]]*//p' | head -1)"
+  if [ -z "$spdx" ]; then
+    fail "release-set input without its licence sidecar ($path.license, with an SPDX-License-Identifier): $path"
+  elif ! git cat-file -e "HEAD:$set_dir/LICENSES/$spdx.txt" 2>/dev/null; then
+    fail "release-set input whose licence text is not in $set_dir/LICENSES/: $path ($spdx)"
+  fi
 done < <(git ls-tree -r --name-only HEAD -- "$set_inputs")
+while IFS= read -r run; do
+  [ -z "$run" ] && continue
+  bundle="${run%/run.json}"
+  git cat-file -e "HEAD:$bundle/LICENSE.md" 2>/dev/null || fail "release-set bundle without its LICENSE.md: $bundle"
+done < <(git ls-tree -r --name-only HEAD -- "$set_dir/conversions/" | grep '/run\.json$' || true)
 
 # 2. Added lines (outside this skill, whose docs name the patterns).
 added="$(git diff "$range" -- . ":(exclude)$self_dir" | grep -E '^\+[^+]' || true)"

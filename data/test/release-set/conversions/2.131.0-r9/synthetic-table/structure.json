@@ -1,0 +1,36 @@
+{
+  "schema_version": "extrct.structure/1",
+  "structure_version": "1",
+  "document_role": "manuscript",
+  "title_ref": "#/texts/1",
+  "outline": [],
+  "relabels": [
+    {
+      "ref": "#/texts/1",
+      "was": "section_header",
+      "now": "title",
+      "rule": "rule:largest-heading-on-first-page",
+      "page": 1,
+      "text": "TABLE. Percentage of adolescents aged 13-17 years who reported 4 hours or more of daily recreational screen time, by sur"
+    }
+  ],
+  "elements": {
+    "#/texts/0": {
+      "role": "body"
+    },
+    "#/texts/1": {
+      "role": "title",
+      "label_was": "section_header",
+      "label_source": "rule:largest-heading-on-first-page"
+    },
+    "#/tables/0": {
+      "role": "table"
+    },
+    "#/texts/2": {
+      "role": "body"
+    },
+    "#/texts/3": {
+      "role": "body"
+    }
+  }
+}

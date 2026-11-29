@@ -1,0 +1,952 @@
+{
+  "schema_version": "1",
+  "engine": {
+    "name": "extrct_docling",
+    "version": "2.131.0-r9",
+    "release": "extrct_docling-v2.131.0-r9",
+    "repository": "https://github.com/Sdamirsa/extrct_docling",
+    "git_commit": "fdcb8bd13564c3d18f64ed5702b933d7447b7d0e",
+    "git_dirty": false
+  },
+  "source": {
+    "input": "data/test/release-set/inputs/Public-test-manuscript.pdf",
+    "source_kind": "local_path",
+    "file_name": "Public-test-manuscript.pdf",
+    "file_size_bytes": 4012105,
+    "binary_hash": "d1929f919daaaab8818b792a126283b26ec2fa4639bbf947d56f1ca6d1dc3033"
+  },
+  "status": "ConversionStatus.SUCCESS",
+  "complete": true,
+  "document_role": "manuscript",
+  "related": [],
+  "structure_version": "1",
+  "quality": {
+    "pages": 67,
+    "label_counts": {
+      "caption": 23,
+      "footnote": 1,
+      "list_item": 132,
+      "page_footer": 67,
+      "picture": 15,
+      "section_header": 64,
+      "table": 16,
+      "text": 1728,
+      "title": 1
+    },
+    "layer_counts": {
+      "body": 1980,
+      "furniture": 67
+    },
+    "page_label_counts": {
+      "1": {
+        "list_item": 18,
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 6,
+        "title": 1
+      },
+      "2": {
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 5
+      },
+      "3": {
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 3
+      },
+      "4": {
+        "caption": 1,
+        "page_footer": 1,
+        "table": 1
+      },
+      "5": {
+        "page_footer": 1,
+        "table": 1,
+        "text": 1
+      },
+      "6": {
+        "page_footer": 1,
+        "section_header": 3,
+        "text": 4
+      },
+      "7": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 69
+      },
+      "8": {
+        "page_footer": 1,
+        "section_header": 2,
+        "text": 3
+      },
+      "9": {
+        "caption": 1,
+        "list_item": 1,
+        "page_footer": 1,
+        "section_header": 1,
+        "table": 1,
+        "text": 2
+      },
+      "10": {
+        "list_item": 3,
+        "page_footer": 1,
+        "section_header": 2,
+        "text": 4
+      },
+      "11": {
+        "list_item": 6,
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 3
+      },
+      "12": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 47
+      },
+      "13": {
+        "page_footer": 1,
+        "section_header": 3,
+        "text": 4
+      },
+      "14": {
+        "page_footer": 1,
+        "section_header": 4,
+        "text": 5
+      },
+      "15": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 94
+      },
+      "16": {
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 4
+      },
+      "17": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 93
+      },
+      "18": {
+        "page_footer": 1,
+        "section_header": 2,
+        "text": 3
+      },
+      "19": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 86
+      },
+      "20": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "section_header": 3,
+        "text": 63
+      },
+      "21": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "section_header": 1,
+        "text": 109
+      },
+      "22": {
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 4
+      },
+      "23": {
+        "page_footer": 1,
+        "text": 4
+      },
+      "24": {
+        "page_footer": 1,
+        "text": 4
+      },
+      "25": {
+        "page_footer": 1,
+        "section_header": 3,
+        "text": 6
+      },
+      "26": {
+        "page_footer": 1,
+        "section_header": 5,
+        "text": 5
+      },
+      "27": {
+        "list_item": 9,
+        "page_footer": 1
+      },
+      "28": {
+        "list_item": 8,
+        "page_footer": 1
+      },
+      "29": {
+        "list_item": 8,
+        "page_footer": 1
+      },
+      "30": {
+        "list_item": 9,
+        "page_footer": 1
+      },
+      "31": {
+        "list_item": 8,
+        "page_footer": 1
+      },
+      "32": {
+        "list_item": 2,
+        "page_footer": 1
+      },
+      "33": {
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 8
+      },
+      "34": {
+        "page_footer": 1,
+        "section_header": 3,
+        "text": 2
+      },
+      "35": {
+        "caption": 1,
+        "page_footer": 1,
+        "table": 1,
+        "text": 1
+      },
+      "36": {
+        "page_footer": 1,
+        "table": 1
+      },
+      "37": {
+        "list_item": 1,
+        "page_footer": 1,
+        "section_header": 2,
+        "text": 5
+      },
+      "38": {
+        "list_item": 5,
+        "page_footer": 1
+      },
+      "39": {
+        "list_item": 2,
+        "page_footer": 1,
+        "section_header": 2,
+        "text": 3
+      },
+      "40": {
+        "page_footer": 1,
+        "text": 1
+      },
+      "41": {
+        "caption": 1,
+        "page_footer": 1,
+        "table": 1,
+        "text": 1
+      },
+      "42": {
+        "caption": 1,
+        "page_footer": 1,
+        "table": 1,
+        "text": 1
+      },
+      "43": {
+        "page_footer": 1,
+        "table": 1
+      },
+      "44": {
+        "page_footer": 1,
+        "table": 1
+      },
+      "45": {
+        "page_footer": 1,
+        "table": 1
+      },
+      "46": {
+        "page_footer": 1,
+        "table": 1,
+        "text": 1
+      },
+      "47": {
+        "caption": 1,
+        "page_footer": 1,
+        "table": 1,
+        "text": 1
+      },
+      "48": {
+        "caption": 1,
+        "page_footer": 1,
+        "table": 1,
+        "text": 2
+      },
+      "49": {
+        "list_item": 21,
+        "page_footer": 1,
+        "section_header": 5,
+        "text": 1
+      },
+      "50": {
+        "list_item": 16,
+        "page_footer": 1,
+        "section_header": 2,
+        "text": 1
+      },
+      "51": {
+        "page_footer": 1,
+        "text": 2
+      },
+      "52": {
+        "list_item": 4,
+        "page_footer": 1,
+        "section_header": 2,
+        "text": 1
+      },
+      "53": {
+        "list_item": 6,
+        "page_footer": 1,
+        "text": 1
+      },
+      "54": {
+        "list_item": 5,
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 3
+      },
+      "55": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "section_header": 1,
+        "text": 104
+      },
+      "56": {
+        "page_footer": 1,
+        "section_header": 2,
+        "text": 7
+      },
+      "57": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "section_header": 2,
+        "table": 1,
+        "text": 85
+      },
+      "58": {
+        "page_footer": 1,
+        "section_header": 4,
+        "text": 5
+      },
+      "59": {
+        "page_footer": 1,
+        "section_header": 1,
+        "text": 2
+      },
+      "60": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "section_header": 1,
+        "text": 54
+      },
+      "61": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 219
+      },
+      "62": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 175
+      },
+      "63": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 103
+      },
+      "64": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 122
+      },
+      "65": {
+        "caption": 1,
+        "page_footer": 1,
+        "picture": 1,
+        "text": 194
+      },
+      "66": {
+        "caption": 1,
+        "page_footer": 1,
+        "table": 1
+      },
+      "67": {
+        "footnote": 1,
+        "page_footer": 1,
+        "table": 1,
+        "text": 1
+      }
+    },
+    "body_text_items": 351,
+    "body_text_chars": 90603,
+    "section_headers": 63,
+    "pages_without_text": [
+      36,
+      43,
+      44,
+      45
+    ],
+    "chars_in_tables_share": 0.205,
+    "repeated_heading_texts": [],
+    "text_layer": null,
+    "parser_repair": null,
+    "warnings": []
+  },
+  "timing": {
+    "started_at": "2026-11-29T17:35:03.453115+00:00",
+    "finished_at": "2026-11-29T17:38:08.624235+00:00",
+    "duration_seconds": 185.171
+  },
+  "engine_config": {
+    "with_page_images": false,
+    "embed_images": true,
+    "link_images": true,
+    "images_scale": 1.5,
+    "save_artifacts": true,
+    "chunk_tokenizer": "sentence-transformers/all-MiniLM-L6-v2",
+    "chunk_max_tokens": 512,
+    "granite_vision_tables": true,
+    "filter_noise_pictures": true,
+    "noise_picture_classes": [
+      "bar_code",
+      "barcode",
+      "icon",
+      "logo",
+      "page_footer",
+      "page_header",
+      "qr_code",
+      "seal",
+      "signature",
+      "stamp",
+      "watermark"
+    ],
+    "noise_repeat_threshold": 3,
+    "noise_imaging_veto": {
+      "figure_types": [
+        "angiography",
+        "ct",
+        "endoscopy",
+        "histopathology",
+        "mri",
+        "ophthalmic_imaging",
+        "radiograph",
+        "ultrasound"
+      ],
+      "min_confidence": 0.9
+    },
+    "picture_description": "granite_vision_4b",
+    "picture_description_engine": "default",
+    "picture_area_threshold": 0.03,
+    "figure_types": "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
+    "converter_supplied": false,
+    "make_html_preview": true
+  },
+  "pipeline_options": {
+    "document_timeout": null,
+    "accelerator_options": {
+      "num_threads": 4,
+      "device": "auto",
+      "cuda_use_flash_attention2": false
+    },
+    "enable_remote_services": false,
+    "allow_external_plugins": false,
+    "artifacts_path": null,
+    "do_picture_classification": true,
+    "picture_classification_options": {
+      "engine_options": {
+        "engine_type": "transformers",
+        "top_k": null,
+        "torch_dtype": null,
+        "compile_model": false
+      },
+      "model_spec": {
+        "name": "document_figure_classifier_v2",
+        "repo_id": "docling-project/DocumentFigureClassifier-v2.5",
+        "revision": "main",
+        "engine_overrides": {}
+      }
+    },
+    "do_picture_description": true,
+    "picture_description_options": {
+      "batch_size": 8,
+      "scale": 2.0,
+      "picture_area_threshold": 0.03,
+      "classification_allow": null,
+      "classification_deny": null,
+      "classification_min_confidence": 0.0,
+      "engine_options": {
+        "engine_type": "auto_inline",
+        "prefer_vllm": false
+      },
+      "model_spec": {
+        "name": "Granite-Vision-4.1-4B",
+        "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+        "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+        "prompt": "What is shown in this image? Describe it in 1-2 concise factual sentences.",
+        "response_format": "plaintext",
+        "supported_engines": null,
+        "engine_overrides": {
+          "transformers": {
+            "repo_id": null,
+            "revision": null,
+            "torch_dtype": "bfloat16",
+            "min_engine_version": null,
+            "extra_config": {
+              "transformers_model_type": "automodel-imagetexttotext"
+            }
+          }
+        },
+        "api_overrides": {},
+        "trust_remote_code": true,
+        "stop_strings": [],
+        "temperature": 0.0,
+        "max_new_tokens": 200,
+        "extra_generation_config": {
+          "skip_special_tokens": true
+        }
+      },
+      "prompt": "Describe this image in a few sentences.",
+      "generation_config": {
+        "max_new_tokens": 200,
+        "do_sample": false
+      }
+    },
+    "do_chart_extraction": false,
+    "chart_extraction_options": {
+      "engine_options": {
+        "engine_type": "transformers",
+        "device": null,
+        "load_in_8bit": true,
+        "llm_int8_threshold": 6.0,
+        "quantized": false,
+        "torch_dtype": null,
+        "trust_remote_code": true,
+        "use_kv_cache": true,
+        "compile_model": false
+      },
+      "model_spec": {
+        "name": "Granite-Vision-4.1-4B",
+        "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+        "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+        "prompt": "<chart2csv>",
+        "response_format": "plaintext",
+        "supported_engines": [
+          "api_lmstudio",
+          "api_ollama",
+          "api_openai",
+          "transformers"
+        ],
+        "engine_overrides": {
+          "transformers": {
+            "repo_id": null,
+            "revision": null,
+            "torch_dtype": "bfloat16",
+            "min_engine_version": null,
+            "extra_config": {
+              "transformers_model_type": "automodel-imagetexttotext"
+            }
+          }
+        },
+        "api_overrides": {
+          "api_lmstudio": {
+            "params": {
+              "model": "granite-vision-4.1-4b"
+            }
+          },
+          "api_ollama": {
+            "params": {
+              "model": "granite-vision-4.1-4b"
+            }
+          },
+          "api_openai": {
+            "params": {
+              "model": "granite-vision-4.1-4b"
+            }
+          }
+        },
+        "trust_remote_code": true,
+        "stop_strings": [],
+        "temperature": 0.0,
+        "max_new_tokens": 4096,
+        "extra_generation_config": {}
+      },
+      "chart2csv": true,
+      "chart2summary": false,
+      "chart2code": false,
+      "output_format": "granite_vision_charts",
+      "use_natural_language_prompts": false
+    },
+    "images_scale": 1.5,
+    "generate_page_images": true,
+    "generate_picture_images": true,
+    "do_table_structure": true,
+    "do_ocr": true,
+    "do_code_enrichment": false,
+    "do_formula_enrichment": false,
+    "force_backend_text": false,
+    "repair_parser_text": true,
+    "table_structure_options": {
+      "tableformer_fallback": true,
+      "pdf_text_first": true
+    },
+    "ocr_options": {
+      "mode": "default",
+      "lang": [],
+      "scale": 3.0,
+      "force_full_page_ocr": false
+    },
+    "layout_options": {
+      "keep_empty_clusters": false,
+      "skip_cell_assignment": false,
+      "create_orphan_clusters": true,
+      "engine_options": {
+        "engine_type": "transformers",
+        "score_threshold": 0.3,
+        "torch_dtype": null,
+        "compile_model": false
+      },
+      "model_spec": {
+        "name": "layout_heron",
+        "repo_id": "docling-project/docling-layout-heron",
+        "revision": "main",
+        "engine_overrides": {
+          "onnxruntime": {
+            "repo_id": "docling-project/docling-layout-heron-onnx",
+            "revision": null,
+            "torch_dtype": null,
+            "min_engine_version": null,
+            "extra_config": {
+              "model_filename": "model.onnx"
+            }
+          }
+        }
+      }
+    },
+    "code_formula_options": {
+      "engine_options": {
+        "engine_type": "auto_inline",
+        "prefer_vllm": false
+      },
+      "model_spec": {
+        "name": "CodeFormulaV2",
+        "default_repo_id": "docling-project/CodeFormulaV2",
+        "revision": "main",
+        "prompt": "",
+        "response_format": "plaintext",
+        "supported_engines": null,
+        "engine_overrides": {
+          "transformers": {
+            "repo_id": null,
+            "revision": null,
+            "torch_dtype": null,
+            "min_engine_version": null,
+            "extra_config": {
+              "transformers_model_type": "automodel-imagetexttotext",
+              "extra_generation_config": {
+                "skip_special_tokens": false
+              },
+              "torch_dtype": "bfloat16"
+            }
+          }
+        },
+        "api_overrides": {},
+        "trust_remote_code": false,
+        "stop_strings": [
+          "</doctag>",
+          "<end_of_utterance>"
+        ],
+        "temperature": 0.0,
+        "max_new_tokens": 4096,
+        "extra_generation_config": {}
+      },
+      "scale": 2.0,
+      "max_size": null,
+      "extract_code": true,
+      "extract_formulas": true
+    },
+    "generate_table_images": false,
+    "generate_parsed_pages": false,
+    "heading_hierarchy_options": {
+      "enabled": false,
+      "use_bookmarks": true,
+      "use_numbering": true,
+      "use_style": true,
+      "use_font_style": true,
+      "style_size_tolerance": 0.05,
+      "numbering_schemes": null,
+      "max_level": 6,
+      "bookmark_match_threshold": 0.8
+    },
+    "ocr_batch_size": 4,
+    "layout_batch_size": 4,
+    "table_batch_size": 4,
+    "batch_polling_interval_seconds": 0.5,
+    "queue_max_size": 100,
+    "stage_shutdown_timeout_seconds": 15.0
+  },
+  "models": {
+    "layout": {
+      "keep_empty_clusters": false,
+      "skip_cell_assignment": false,
+      "create_orphan_clusters": true,
+      "engine_options": {
+        "engine_type": "transformers",
+        "score_threshold": 0.3,
+        "torch_dtype": null,
+        "compile_model": false
+      },
+      "model_spec": {
+        "name": "layout_heron",
+        "repo_id": "docling-project/docling-layout-heron",
+        "revision": "main",
+        "engine_overrides": {
+          "onnxruntime": {
+            "repo_id": "docling-project/docling-layout-heron-onnx",
+            "revision": null,
+            "torch_dtype": null,
+            "min_engine_version": null,
+            "extra_config": {
+              "model_filename": "model.onnx"
+            }
+          }
+        }
+      }
+    },
+    "ocr": {
+      "mode": "default",
+      "lang": [],
+      "scale": 3.0,
+      "force_full_page_ocr": false
+    },
+    "table_structure": {
+      "tableformer_fallback": true,
+      "pdf_text_first": true
+    },
+    "picture_description": {
+      "batch_size": 8,
+      "scale": 2.0,
+      "picture_area_threshold": 0.03,
+      "classification_allow": null,
+      "classification_deny": null,
+      "classification_min_confidence": 0.0,
+      "engine_options": {
+        "engine_type": "auto_inline",
+        "prefer_vllm": false
+      },
+      "model_spec": {
+        "name": "Granite-Vision-4.1-4B",
+        "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+        "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+        "prompt": "What is shown in this image? Describe it in 1-2 concise factual sentences.",
+        "response_format": "plaintext",
+        "supported_engines": null,
+        "engine_overrides": {
+          "transformers": {
+            "repo_id": null,
+            "revision": null,
+            "torch_dtype": "bfloat16",
+            "min_engine_version": null,
+            "extra_config": {
+              "transformers_model_type": "automodel-imagetexttotext"
+            }
+          }
+        },
+        "api_overrides": {},
+        "trust_remote_code": true,
+        "stop_strings": [],
+        "temperature": 0.0,
+        "max_new_tokens": 200,
+        "extra_generation_config": {
+          "skip_special_tokens": true
+        }
+      },
+      "prompt": "Describe this image in a few sentences.",
+      "generation_config": {
+        "max_new_tokens": 200,
+        "do_sample": false
+      }
+    },
+    "picture_classification": {
+      "engine_options": {
+        "engine_type": "transformers",
+        "top_k": null,
+        "torch_dtype": null,
+        "compile_model": false
+      },
+      "model_spec": {
+        "name": "document_figure_classifier_v2",
+        "repo_id": "docling-project/DocumentFigureClassifier-v2.5",
+        "revision": "main",
+        "engine_overrides": {}
+      }
+    },
+    "code_formula": {
+      "engine_options": {
+        "engine_type": "auto_inline",
+        "prefer_vllm": false
+      },
+      "model_spec": {
+        "name": "CodeFormulaV2",
+        "default_repo_id": "docling-project/CodeFormulaV2",
+        "revision": "main",
+        "prompt": "",
+        "response_format": "plaintext",
+        "supported_engines": null,
+        "engine_overrides": {
+          "transformers": {
+            "repo_id": null,
+            "revision": null,
+            "torch_dtype": null,
+            "min_engine_version": null,
+            "extra_config": {
+              "transformers_model_type": "automodel-imagetexttotext",
+              "extra_generation_config": {
+                "skip_special_tokens": false
+              },
+              "torch_dtype": "bfloat16"
+            }
+          }
+        },
+        "api_overrides": {},
+        "trust_remote_code": false,
+        "stop_strings": [
+          "</doctag>",
+          "<end_of_utterance>"
+        ],
+        "temperature": 0.0,
+        "max_new_tokens": 4096,
+        "extra_generation_config": {}
+      },
+      "scale": 2.0,
+      "max_size": null,
+      "extract_code": true,
+      "extract_formulas": true
+    },
+    "chart_extraction": {
+      "engine_options": {
+        "engine_type": "transformers",
+        "device": null,
+        "load_in_8bit": true,
+        "llm_int8_threshold": 6.0,
+        "quantized": false,
+        "torch_dtype": null,
+        "trust_remote_code": true,
+        "use_kv_cache": true,
+        "compile_model": false
+      },
+      "model_spec": {
+        "name": "Granite-Vision-4.1-4B",
+        "default_repo_id": "ibm-granite/granite-vision-4.1-4b",
+        "revision": "dd48e97503de471803850df70843cf9eb5da8712",
+        "prompt": "<chart2csv>",
+        "response_format": "plaintext",
+        "supported_engines": [
+          "api_lmstudio",
+          "api_ollama",
+          "api_openai",
+          "transformers"
+        ],
+        "engine_overrides": {
+          "transformers": {
+            "repo_id": null,
+            "revision": null,
+            "torch_dtype": "bfloat16",
+            "min_engine_version": null,
+            "extra_config": {
+              "transformers_model_type": "automodel-imagetexttotext"
+            }
+          }
+        },
+        "api_overrides": {
+          "api_lmstudio": {
+            "params": {
+              "model": "granite-vision-4.1-4b"
+            }
+          },
+          "api_ollama": {
+            "params": {
+              "model": "granite-vision-4.1-4b"
+            }
+          },
+          "api_openai": {
+            "params": {
+              "model": "granite-vision-4.1-4b"
+            }
+          }
+        },
+        "trust_remote_code": true,
+        "stop_strings": [],
+        "temperature": 0.0,
+        "max_new_tokens": 4096,
+        "extra_generation_config": {}
+      },
+      "chart2csv": true,
+      "chart2summary": false,
+      "chart2code": false,
+      "output_format": "granite_vision_charts",
+      "use_natural_language_prompts": false
+    },
+    "accelerator": {
+      "num_threads": 4,
+      "device": "auto",
+      "cuda_use_flash_attention2": false
+    },
+    "do_ocr": true,
+    "do_table_structure": true,
+    "do_picture_classification": true,
+    "do_code_enrichment": false,
+    "do_formula_enrichment": false,
+    "do_chart_extraction": false
+  },
+  "environment": {
+    "python": "3.13.13",
+    "platform": "Linux-7.0.0-1019-nvidia-aarch64-with-glibc2.39",
+    "machine": "aarch64",
+    "system": "Linux",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "device_name": "NVIDIA GB10",
+    "packages": {
+      "docling": null,
+      "docling-slim": "2.131.0",
+      "docling-core": "2.99.0",
+      "docling-ibm-models": "4.0.2",
+      "docling-parse": "7.28.0",
+      "onnxruntime": "1.29.0",
+      "onnxruntime-gpu": null,
+      "open-clip-torch": "3.3.0",
+      "pypdfium2": "5.13.0",
+      "torch": "2.14.0",
+      "transformers": "5.17.0"
+    }
+  },
+  "output_summary": {
+    "page_count": 67,
+    "pictures_extracted": 15,
+    "tables_extracted": 16,
+    "error_count": 0
+  },
+  "errors": []
+}

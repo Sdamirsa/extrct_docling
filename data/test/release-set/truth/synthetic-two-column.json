@@ -1,0 +1,1415 @@
+{
+  "schema": "extrct.release-set-truth/1",
+  "input": "synthetic-two-column.pdf",
+  "synthetic": true,
+  "licence": "CC0-1.0",
+  "made_by": "data/test/release-set/tools/make_synthetic.py",
+  "description": "Synthetic two-column article of a fictional journal, Word -> LibreOffice PDF: masthead logo and two badges (noise), title block, abstract, numbered sections, 7 figures, 3 tables (Table 3 in a one-column section), references.",
+  "counts": {
+    "pages": 4,
+    "pictures": 10,
+    "content_pictures": 7,
+    "noise_pictures": 3,
+    "tables": 3,
+    "charts": 4
+  },
+  "figures": [
+    {
+      "figure": 1,
+      "name": "flow diagram",
+      "caption": "Flow of participants through the study (synthetic data).",
+      "page": 1,
+      "figure_type": "flow_diagram",
+      "alternate_types": [],
+      "is_noise": false,
+      "parameters": {}
+    },
+    {
+      "figure": 2,
+      "name": "12-lead ECG",
+      "caption": "Synthetic 12-lead ECG in sinus rhythm at 75 beats per minute, with a lead II rhythm strip (25 mm/s, 10 mm/mV). The waveform was generated, not recorded.",
+      "page": 2,
+      "figure_type": "ecg",
+      "alternate_types": [],
+      "is_noise": false,
+      "parameters": {
+        "heart_rate_bpm": 75.0,
+        "rhythm": "sinus",
+        "paper_speed_mm_s": 25.0,
+        "gain_mm_mv": 10.0,
+        "sampling_hz": 500.0,
+        "duration_s": 10.0,
+        "layout": "3 x 4 leads (I aVR V1 V4 / II aVL V2 V5 / III aVF V3 V6), 2.5 s each, + lead II rhythm strip 10 s"
+      }
+    },
+    {
+      "figure": 3,
+      "name": "ROC curves",
+      "caption": "Receiver operating characteristic curves of Model A and Model B for reduced LVEF (≤ 40%) in the validation cohort (n = 198).",
+      "page": 2,
+      "figure_type": "roc_curve",
+      "alternate_types": [
+        "line_chart"
+      ],
+      "is_noise": false,
+      "parameters": {}
+    },
+    {
+      "figure": 4,
+      "name": "confusion matrix",
+      "caption": "Confusion matrix of Model B against echocardiography in the validation cohort (n = 198); cells give the number of participants.",
+      "page": 3,
+      "figure_type": "heatmap",
+      "alternate_types": [],
+      "is_noise": false,
+      "parameters": {}
+    },
+    {
+      "figure": 5,
+      "name": "grouped bar chart",
+      "caption": "Sensitivity and specificity of Model B by age group in the derivation cohort.",
+      "page": 3,
+      "figure_type": "bar_chart",
+      "alternate_types": [],
+      "is_noise": false,
+      "parameters": {}
+    },
+    {
+      "figure": 6,
+      "name": "line chart with error bars",
+      "caption": "Mean LVEF at follow-up by predicted risk group; error bars show one standard deviation.",
+      "page": 4,
+      "figure_type": "line_chart",
+      "alternate_types": [],
+      "is_noise": false,
+      "parameters": {}
+    },
+    {
+      "figure": 7,
+      "name": "Shepp-Logan phantom",
+      "caption": "Digital head phantom (modified Shepp–Logan, computed from its ellipse definition) reconstructed as an MRI-like image; not a patient image.",
+      "page": 4,
+      "figure_type": "mri",
+      "alternate_types": [
+        "ct"
+      ],
+      "is_noise": false,
+      "parameters": {
+        "phantom": "modified Shepp-Logan (Toft), 10 ellipses",
+        "matrix_px": 256.0,
+        "display_window": "0 to 0.45 (skull saturated)",
+        "noise": "Rician, sigma 0.012, seed [20261129, 7]"
+      }
+    },
+    {
+      "figure": null,
+      "name": "masthead logo",
+      "caption": null,
+      "page": 1,
+      "figure_type": "other",
+      "alternate_types": [],
+      "is_noise": true,
+      "parameters": {}
+    },
+    {
+      "figure": null,
+      "name": "open access badge",
+      "caption": null,
+      "page": 1,
+      "figure_type": "other",
+      "alternate_types": [],
+      "is_noise": true,
+      "parameters": {}
+    },
+    {
+      "figure": null,
+      "name": "version check badge",
+      "caption": null,
+      "page": 1,
+      "figure_type": "other",
+      "alternate_types": [],
+      "is_noise": true,
+      "parameters": {}
+    }
+  ],
+  "charts": [
+    {
+      "figure": 3,
+      "caption": "Receiver operating characteristic curves of Model A and Model B for reduced LVEF (≤ 40%) in the validation cohort (n = 198).",
+      "page": 2,
+      "figure_type": "roc_curve",
+      "kind": "line",
+      "x_axis": {
+        "label": "1 − specificity",
+        "scale": "linear",
+        "range": [
+          0.0,
+          1.0
+        ],
+        "categories": null
+      },
+      "y_axis": {
+        "label": "Sensitivity",
+        "scale": "linear",
+        "range": [
+          0.0,
+          1.0
+        ],
+        "categories": null
+      },
+      "legend": [
+        "Model B (ECG + clinical), AUC = 0.92",
+        "Model A (ECG only), AUC = 0.82",
+        "Chance, AUC = 0.50"
+      ],
+      "series": [
+        {
+          "name": "Model A (ECG only)",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0,
+              "err": null
+            },
+            {
+              "x": 0.01,
+              "y": 0.152,
+              "err": null
+            },
+            {
+              "x": 0.02,
+              "y": 0.226,
+              "err": null
+            },
+            {
+              "x": 0.04,
+              "y": 0.326,
+              "err": null
+            },
+            {
+              "x": 0.06,
+              "y": 0.399,
+              "err": null
+            },
+            {
+              "x": 0.08,
+              "y": 0.458,
+              "err": null
+            },
+            {
+              "x": 0.1,
+              "y": 0.507,
+              "err": null
+            },
+            {
+              "x": 0.15,
+              "y": 0.604,
+              "err": null
+            },
+            {
+              "x": 0.2,
+              "y": 0.677,
+              "err": null
+            },
+            {
+              "x": 0.25,
+              "y": 0.734,
+              "err": null
+            },
+            {
+              "x": 0.3,
+              "y": 0.781,
+              "err": null
+            },
+            {
+              "x": 0.4,
+              "y": 0.852,
+              "err": null
+            },
+            {
+              "x": 0.5,
+              "y": 0.903,
+              "err": null
+            },
+            {
+              "x": 0.6,
+              "y": 0.94,
+              "err": null
+            },
+            {
+              "x": 0.7,
+              "y": 0.966,
+              "err": null
+            },
+            {
+              "x": 0.8,
+              "y": 0.984,
+              "err": null
+            },
+            {
+              "x": 0.9,
+              "y": 0.995,
+              "err": null
+            },
+            {
+              "x": 1.0,
+              "y": 1.0,
+              "err": null
+            }
+          ]
+        },
+        {
+          "name": "Model B (ECG + clinical)",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0,
+              "err": null
+            },
+            {
+              "x": 0.01,
+              "y": 0.443,
+              "err": null
+            },
+            {
+              "x": 0.02,
+              "y": 0.54,
+              "err": null
+            },
+            {
+              "x": 0.04,
+              "y": 0.646,
+              "err": null
+            },
+            {
+              "x": 0.06,
+              "y": 0.709,
+              "err": null
+            },
+            {
+              "x": 0.08,
+              "y": 0.753,
+              "err": null
+            },
+            {
+              "x": 0.1,
+              "y": 0.787,
+              "err": null
+            },
+            {
+              "x": 0.15,
+              "y": 0.845,
+              "err": null
+            },
+            {
+              "x": 0.2,
+              "y": 0.883,
+              "err": null
+            },
+            {
+              "x": 0.25,
+              "y": 0.91,
+              "err": null
+            },
+            {
+              "x": 0.3,
+              "y": 0.93,
+              "err": null
+            },
+            {
+              "x": 0.4,
+              "y": 0.957,
+              "err": null
+            },
+            {
+              "x": 0.5,
+              "y": 0.974,
+              "err": null
+            },
+            {
+              "x": 0.6,
+              "y": 0.985,
+              "err": null
+            },
+            {
+              "x": 0.7,
+              "y": 0.992,
+              "err": null
+            },
+            {
+              "x": 0.8,
+              "y": 0.997,
+              "err": null
+            },
+            {
+              "x": 0.9,
+              "y": 0.999,
+              "err": null
+            },
+            {
+              "x": 1.0,
+              "y": 1.0,
+              "err": null
+            }
+          ]
+        },
+        {
+          "name": "Chance",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0,
+              "err": null
+            },
+            {
+              "x": 1.0,
+              "y": 1.0,
+              "err": null
+            }
+          ]
+        }
+      ],
+      "values_printed": false,
+      "notes": [
+        "Each curve is the polyline through its points; the printed AUC is the trapezoid area under that polyline, rounded to 2 decimals (Model A (ECG only): 0.82, Model B (ECG + clinical): 0.924)."
+      ]
+    },
+    {
+      "figure": 4,
+      "caption": "Confusion matrix of Model B against echocardiography in the validation cohort (n = 198); cells give the number of participants.",
+      "page": 3,
+      "figure_type": "heatmap",
+      "kind": "heatmap",
+      "x_axis": {
+        "label": "Predicted class (Model B)",
+        "scale": "categorical",
+        "range": null,
+        "categories": [
+          "Normal",
+          "Mildly reduced",
+          "Reduced"
+        ]
+      },
+      "y_axis": {
+        "label": "True class (echocardiography)",
+        "scale": "categorical",
+        "range": null,
+        "categories": [
+          "Normal",
+          "Mildly reduced",
+          "Reduced"
+        ]
+      },
+      "legend": [
+        "Participants (n)"
+      ],
+      "series": [
+        {
+          "name": "True: Normal",
+          "points": [
+            {
+              "x": "Normal",
+              "y": 104.0,
+              "err": null
+            },
+            {
+              "x": "Mildly reduced",
+              "y": 12.0,
+              "err": null
+            },
+            {
+              "x": "Reduced",
+              "y": 4.0,
+              "err": null
+            }
+          ]
+        },
+        {
+          "name": "True: Mildly reduced",
+          "points": [
+            {
+              "x": "Normal",
+              "y": 9.0,
+              "err": null
+            },
+            {
+              "x": "Mildly reduced",
+              "y": 27.0,
+              "err": null
+            },
+            {
+              "x": "Reduced",
+              "y": 6.0,
+              "err": null
+            }
+          ]
+        },
+        {
+          "name": "True: Reduced",
+          "points": [
+            {
+              "x": "Normal",
+              "y": 2.0,
+              "err": null
+            },
+            {
+              "x": "Mildly reduced",
+              "y": 5.0,
+              "err": null
+            },
+            {
+              "x": "Reduced",
+              "y": 29.0,
+              "err": null
+            }
+          ]
+        }
+      ],
+      "values_printed": true,
+      "notes": [
+        "Rows are the true class, columns the predicted class; colour scale 0 to 104 (Blues)."
+      ]
+    },
+    {
+      "figure": 5,
+      "caption": "Sensitivity and specificity of Model B by age group in the derivation cohort.",
+      "page": 3,
+      "figure_type": "bar_chart",
+      "kind": "grouped_bar",
+      "x_axis": {
+        "label": "Age group (years)",
+        "scale": "categorical",
+        "range": null,
+        "categories": [
+          "18–44",
+          "45–64",
+          "65–79",
+          "≥ 80"
+        ]
+      },
+      "y_axis": {
+        "label": "Percent (%)",
+        "scale": "linear",
+        "range": [
+          0.0,
+          100.0
+        ],
+        "categories": null
+      },
+      "legend": [
+        "Sensitivity",
+        "Specificity"
+      ],
+      "series": [
+        {
+          "name": "Sensitivity",
+          "points": [
+            {
+              "x": "18–44",
+              "y": 88.2,
+              "err": null
+            },
+            {
+              "x": "45–64",
+              "y": 84.6,
+              "err": null
+            },
+            {
+              "x": "65–79",
+              "y": 80.3,
+              "err": null
+            },
+            {
+              "x": "≥ 80",
+              "y": 74.1,
+              "err": null
+            }
+          ]
+        },
+        {
+          "name": "Specificity",
+          "points": [
+            {
+              "x": "18–44",
+              "y": 91.5,
+              "err": null
+            },
+            {
+              "x": "45–64",
+              "y": 89.0,
+              "err": null
+            },
+            {
+              "x": "65–79",
+              "y": 85.7,
+              "err": null
+            },
+            {
+              "x": "≥ 80",
+              "y": 81.2,
+              "err": null
+            }
+          ]
+        }
+      ],
+      "values_printed": true,
+      "notes": []
+    },
+    {
+      "figure": 6,
+      "caption": "Mean LVEF at follow-up by predicted risk group; error bars show one standard deviation.",
+      "page": 4,
+      "figure_type": "line_chart",
+      "kind": "line",
+      "x_axis": {
+        "label": "Months since baseline",
+        "scale": "linear",
+        "range": [
+          -0.8,
+          12.8
+        ],
+        "categories": null
+      },
+      "y_axis": {
+        "label": "LVEF (%)",
+        "scale": "linear",
+        "range": [
+          30.0,
+          70.0
+        ],
+        "categories": null
+      },
+      "legend": [
+        "Low predicted risk",
+        "High predicted risk"
+      ],
+      "series": [
+        {
+          "name": "Low predicted risk",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 58.4,
+              "err": 4.1
+            },
+            {
+              "x": 3.0,
+              "y": 58.1,
+              "err": 4.3
+            },
+            {
+              "x": 6.0,
+              "y": 57.6,
+              "err": 4.6
+            },
+            {
+              "x": 9.0,
+              "y": 57.9,
+              "err": 4.4
+            },
+            {
+              "x": 12.0,
+              "y": 57.2,
+              "err": 4.8
+            }
+          ]
+        },
+        {
+          "name": "High predicted risk",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 41.2,
+              "err": 6.3
+            },
+            {
+              "x": 3.0,
+              "y": 42.5,
+              "err": 6.1
+            },
+            {
+              "x": 6.0,
+              "y": 43.9,
+              "err": 6.6
+            },
+            {
+              "x": 9.0,
+              "y": 44.8,
+              "err": 6.0
+            },
+            {
+              "x": 12.0,
+              "y": 45.3,
+              "err": 6.4
+            }
+          ]
+        }
+      ],
+      "values_printed": false,
+      "notes": [
+        "Error bars are one standard deviation, symmetric."
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "figure": 1,
+      "caption": "Flow of participants through the study (synthetic data).",
+      "page": 1,
+      "boxes": [
+        {
+          "id": "assessed",
+          "text": "Assessed for eligibility (n = 1,024)"
+        },
+        {
+          "id": "excluded",
+          "text": "Excluded (n = 414) • No stored digital ECG (n = 187) • No echocardiogram within 30 days (n = 151) • Declined consent (n = 76)"
+        },
+        {
+          "id": "enrolled",
+          "text": "Enrolled and randomly assigned 2:1 (n = 610)"
+        },
+        {
+          "id": "derivation",
+          "text": "Derivation cohort (n = 412)"
+        },
+        {
+          "id": "validation",
+          "text": "Validation cohort (n = 198)"
+        },
+        {
+          "id": "derivation_excluded",
+          "text": "Excluded from analysis (n = 7) • Poor signal quality (n = 7)"
+        },
+        {
+          "id": "validation_excluded",
+          "text": "Excluded from analysis (n = 0)"
+        },
+        {
+          "id": "derivation_analysed",
+          "text": "Analysed (n = 405)"
+        },
+        {
+          "id": "validation_analysed",
+          "text": "Analysed (n = 198)"
+        }
+      ],
+      "edges": [
+        {
+          "source": "assessed",
+          "target": "enrolled"
+        },
+        {
+          "source": "assessed",
+          "target": "excluded"
+        },
+        {
+          "source": "enrolled",
+          "target": "derivation"
+        },
+        {
+          "source": "enrolled",
+          "target": "validation"
+        },
+        {
+          "source": "derivation",
+          "target": "derivation_excluded"
+        },
+        {
+          "source": "derivation_excluded",
+          "target": "derivation_analysed"
+        },
+        {
+          "source": "validation",
+          "target": "validation_excluded"
+        },
+        {
+          "source": "validation_excluded",
+          "target": "validation_analysed"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table": 1,
+      "caption": "Baseline characteristics of the derivation and validation cohorts (synthetic data).",
+      "page": 2,
+      "num_rows": 10,
+      "num_cols": 3,
+      "header_rows": 1,
+      "grid": [
+        [
+          "Characteristic",
+          "Derivation (n = 405)",
+          "Validation (n = 198)"
+        ],
+        [
+          "Age, years, mean (SD)",
+          "63.4 (12.1)",
+          "62.8 (12.6)"
+        ],
+        [
+          "Female sex",
+          "182 (44.9)",
+          "91 (46.0)"
+        ],
+        [
+          "BMI, kg/m², mean (SD)",
+          "27.6 (4.8)",
+          "27.9 (5.1)"
+        ],
+        [
+          "Hypertension",
+          "221 (54.6)",
+          "104 (52.5)"
+        ],
+        [
+          "Diabetes mellitus",
+          "97 (24.0)",
+          "45 (22.7)"
+        ],
+        [
+          "Atrial fibrillation",
+          "58 (14.3)",
+          "27 (13.6)"
+        ],
+        [
+          "LVEF, %, mean (SD)",
+          "52.1 (11.8)",
+          "51.7 (12.2)"
+        ],
+        [
+          "LVEF ≤ 40%",
+          "74 (18.3)",
+          "36 (18.2)"
+        ],
+        [
+          "QRS duration, ms, median (IQR)",
+          "98 (88–112)",
+          "97 (87–110)"
+        ]
+      ],
+      "spans": [],
+      "footnotes": [
+        "Values are n (%) unless stated otherwise. SD, standard deviation; IQR, interquartile range; BMI, body mass index; LVEF, left ventricular ejection fraction."
+      ]
+    },
+    {
+      "table": 2,
+      "caption": "Diagnostic performance for reduced LVEF (≤ 40%) in the validation cohort (n = 198).",
+      "page": 2,
+      "num_rows": 4,
+      "num_cols": 5,
+      "header_rows": 1,
+      "grid": [
+        [
+          "Model",
+          "AUC (95% CI)",
+          "Sens, %",
+          "Spec, %",
+          "F1"
+        ],
+        [
+          "Model A (ECG only)",
+          "0.82 (0.76–0.87)",
+          "72.2",
+          "90.1",
+          "0.67"
+        ],
+        [
+          "Model B (ECG + clinical)",
+          "0.92 (0.87–0.96)",
+          "80.6",
+          "93.8",
+          "0.77"
+        ],
+        [
+          "Clinical score only",
+          "0.71 (0.63–0.79)",
+          "61.1",
+          "84.0",
+          "0.52"
+        ]
+      ],
+      "spans": [],
+      "footnotes": [
+        "AUC, area under the receiver operating characteristic curve; CI, confidence interval; Sens, sensitivity; Spec, specificity. The clinical score used age, sex, BMI, hypertension and diabetes mellitus."
+      ]
+    },
+    {
+      "table": 3,
+      "caption": "Participants and performance of Model B by site (derivation and validation cohorts combined, n = 603; synthetic data).",
+      "page": 3,
+      "num_rows": 45,
+      "num_cols": 9,
+      "header_rows": 2,
+      "grid": [
+        [
+          "Site",
+          "Region",
+          "n",
+          "Age, years, mean (SD)",
+          "Female, %",
+          "Model B performance, %",
+          "Model B performance, %",
+          "Model B performance, %",
+          "Model B performance, %"
+        ],
+        [
+          "Site",
+          "Region",
+          "n",
+          "Age, years, mean (SD)",
+          "Female, %",
+          "Sens",
+          "Spec",
+          "PPV",
+          "NPV"
+        ],
+        [
+          "S01",
+          "A",
+          "11",
+          "58.9 (11.0)",
+          "48.7",
+          "90.4",
+          "96.4",
+          "56.3",
+          "97.4"
+        ],
+        [
+          "S02",
+          "A",
+          "13",
+          "61.6 (12.5)",
+          "38.9",
+          "88.3",
+          "84.6",
+          "60.2",
+          "92.0"
+        ],
+        [
+          "S03",
+          "A",
+          "15",
+          "58.1 (13.1)",
+          "47.4",
+          "73.1",
+          "88.5",
+          "69.5",
+          "96.6"
+        ],
+        [
+          "S04",
+          "A",
+          "15",
+          "66.8 (11.8)",
+          "53.7",
+          "83.8",
+          "88.7",
+          "55.8",
+          "98.0"
+        ],
+        [
+          "S05",
+          "A",
+          "14",
+          "65.3 (13.3)",
+          "49.6",
+          "94.2",
+          "95.1",
+          "76.4",
+          "94.3"
+        ],
+        [
+          "S06",
+          "A",
+          "17",
+          "65.1 (12.8)",
+          "49.4",
+          "90.5",
+          "89.1",
+          "83.7",
+          "96.2"
+        ],
+        [
+          "S07",
+          "A",
+          "10",
+          "58.2 (11.5)",
+          "40.7",
+          "73.2",
+          "88.3",
+          "71.9",
+          "92.2"
+        ],
+        [
+          "S08",
+          "B",
+          "16",
+          "59.1 (13.9)",
+          "54.0",
+          "86.4",
+          "94.3",
+          "57.2",
+          "95.8"
+        ],
+        [
+          "S09",
+          "B",
+          "12",
+          "60.4 (11.0)",
+          "53.8",
+          "71.4",
+          "82.5",
+          "67.1",
+          "92.5"
+        ],
+        [
+          "S10",
+          "B",
+          "13",
+          "62.0 (13.1)",
+          "45.5",
+          "82.0",
+          "83.4",
+          "75.1",
+          "94.3"
+        ],
+        [
+          "S11",
+          "B",
+          "16",
+          "63.8 (12.2)",
+          "45.9",
+          "91.4",
+          "88.1",
+          "77.0",
+          "95.2"
+        ],
+        [
+          "S12",
+          "B",
+          "13",
+          "60.3 (11.5)",
+          "51.3",
+          "75.3",
+          "85.6",
+          "67.7",
+          "94.9"
+        ],
+        [
+          "S13",
+          "B",
+          "10",
+          "56.5 (13.7)",
+          "46.1",
+          "74.8",
+          "86.0",
+          "84.8",
+          "97.0"
+        ],
+        [
+          "S14",
+          "B",
+          "17",
+          "66.6 (11.4)",
+          "38.4",
+          "78.6",
+          "91.5",
+          "75.4",
+          "92.6"
+        ],
+        [
+          "S15",
+          "C",
+          "15",
+          "59.9 (10.3)",
+          "40.3",
+          "77.3",
+          "94.6",
+          "71.2",
+          "94.2"
+        ],
+        [
+          "S16",
+          "C",
+          "13",
+          "60.6 (14.2)",
+          "43.7",
+          "88.1",
+          "88.8",
+          "71.1",
+          "98.3"
+        ],
+        [
+          "S17",
+          "C",
+          "12",
+          "61.5 (11.0)",
+          "50.2",
+          "94.0",
+          "82.1",
+          "63.6",
+          "97.2"
+        ],
+        [
+          "S18",
+          "C",
+          "15",
+          "60.6 (11.0)",
+          "48.7",
+          "91.9",
+          "92.6",
+          "55.1",
+          "96.2"
+        ],
+        [
+          "S19",
+          "C",
+          "11",
+          "56.8 (12.0)",
+          "52.9",
+          "94.9",
+          "88.0",
+          "69.3",
+          "94.5"
+        ],
+        [
+          "S20",
+          "C",
+          "18",
+          "64.5 (10.2)",
+          "50.2",
+          "81.6",
+          "96.0",
+          "55.0",
+          "96.6"
+        ],
+        [
+          "S21",
+          "C",
+          "16",
+          "61.6 (14.0)",
+          "43.5",
+          "70.3",
+          "90.6",
+          "69.9",
+          "96.9"
+        ],
+        [
+          "S22",
+          "D",
+          "20",
+          "61.7 (13.7)",
+          "42.1",
+          "93.1",
+          "94.2",
+          "58.1",
+          "98.1"
+        ],
+        [
+          "S23",
+          "D",
+          "17",
+          "64.6 (10.2)",
+          "53.0",
+          "78.3",
+          "84.2",
+          "80.4",
+          "94.4"
+        ],
+        [
+          "S24",
+          "D",
+          "17",
+          "65.3 (9.9)",
+          "41.7",
+          "76.5",
+          "87.5",
+          "82.3",
+          "92.7"
+        ],
+        [
+          "S25",
+          "D",
+          "13",
+          "65.5 (12.3)",
+          "45.0",
+          "93.3",
+          "90.7",
+          "60.5",
+          "96.9"
+        ],
+        [
+          "S26",
+          "D",
+          "13",
+          "64.7 (14.3)",
+          "39.4",
+          "85.3",
+          "94.4",
+          "59.7",
+          "92.4"
+        ],
+        [
+          "S27",
+          "D",
+          "15",
+          "63.1 (12.8)",
+          "50.2",
+          "84.6",
+          "96.3",
+          "80.6",
+          "92.3"
+        ],
+        [
+          "S28",
+          "D",
+          "13",
+          "58.6 (11.8)",
+          "50.9",
+          "86.3",
+          "83.8",
+          "59.0",
+          "92.4"
+        ],
+        [
+          "S29",
+          "E",
+          "10",
+          "66.5 (13.4)",
+          "40.3",
+          "70.9",
+          "96.0",
+          "77.9",
+          "94.9"
+        ],
+        [
+          "S30",
+          "E",
+          "16",
+          "61.3 (11.8)",
+          "39.2",
+          "87.7",
+          "90.4",
+          "82.0",
+          "94.9"
+        ],
+        [
+          "S31",
+          "E",
+          "11",
+          "57.2 (10.9)",
+          "50.0",
+          "83.6",
+          "95.4",
+          "62.0",
+          "94.0"
+        ],
+        [
+          "S32",
+          "E",
+          "16",
+          "59.3 (14.1)",
+          "45.5",
+          "80.8",
+          "92.1",
+          "76.2",
+          "95.8"
+        ],
+        [
+          "S33",
+          "E",
+          "13",
+          "70.5 (9.7)",
+          "47.6",
+          "82.8",
+          "82.1",
+          "80.3",
+          "92.3"
+        ],
+        [
+          "S34",
+          "E",
+          "17",
+          "63.5 (13.7)",
+          "41.4",
+          "70.7",
+          "92.3",
+          "84.9",
+          "95.9"
+        ],
+        [
+          "S35",
+          "E",
+          "19",
+          "67.2 (11.5)",
+          "49.0",
+          "75.1",
+          "95.8",
+          "77.2",
+          "93.3"
+        ],
+        [
+          "S36",
+          "F",
+          "13",
+          "62.6 (10.0)",
+          "45.6",
+          "72.2",
+          "89.0",
+          "81.1",
+          "93.7"
+        ],
+        [
+          "S37",
+          "F",
+          "16",
+          "61.4 (12.1)",
+          "47.3",
+          "83.1",
+          "95.7",
+          "59.0",
+          "94.0"
+        ],
+        [
+          "S38",
+          "F",
+          "14",
+          "59.8 (10.5)",
+          "43.0",
+          "90.1",
+          "90.1",
+          "59.8",
+          "98.1"
+        ],
+        [
+          "S39",
+          "F",
+          "14",
+          "58.2 (11.9)",
+          "47.3",
+          "73.0",
+          "96.3",
+          "72.7",
+          "97.7"
+        ],
+        [
+          "S40",
+          "F",
+          "14",
+          "62.3 (12.6)",
+          "43.2",
+          "94.8",
+          "90.9",
+          "71.5",
+          "92.9"
+        ],
+        [
+          "S41",
+          "F",
+          "13",
+          "65.3 (12.2)",
+          "53.3",
+          "91.9",
+          "89.4",
+          "80.5",
+          "93.3"
+        ],
+        [
+          "S42",
+          "F",
+          "17",
+          "63.6 (13.4)",
+          "50.0",
+          "86.7",
+          "93.3",
+          "73.8",
+          "96.4"
+        ],
+        [
+          "All sites",
+          "A–F",
+          "603",
+          "62.4 (12.1)",
+          "46.6",
+          "83.2",
+          "90.6",
+          "70.4",
+          "95.0"
+        ]
+      ],
+      "spans": [
+        {
+          "row": 0,
+          "col": 0,
+          "row_span": 2,
+          "col_span": 1,
+          "text": "Site"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "row_span": 2,
+          "col_span": 1,
+          "text": "Region"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "row_span": 2,
+          "col_span": 1,
+          "text": "n"
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "row_span": 2,
+          "col_span": 1,
+          "text": "Age, years, mean (SD)"
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "row_span": 2,
+          "col_span": 1,
+          "text": "Female, %"
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "row_span": 1,
+          "col_span": 4,
+          "text": "Model B performance, %"
+        }
+      ],
+      "footnotes": [
+        "Region codes A–F and site codes are invented. Sens, sensitivity; Spec, specificity; PPV, positive predictive value; NPV, negative predictive value. The last row pools all sites."
+      ]
+    }
+  ],
+  "noise": [
+    {
+      "name": "masthead logo",
+      "kind": "logo",
+      "page": 1,
+      "text_in_image": "SJCT synthetic journal of cardiac testing"
+    },
+    {
+      "name": "open access badge",
+      "kind": "badge",
+      "page": 1,
+      "text_in_image": "OPEN ACCESS"
+    },
+    {
+      "name": "version check badge",
+      "kind": "badge",
+      "page": 1,
+      "text_in_image": "VERSION CHECK"
+    }
+  ],
+  "source_page": null,
+  "page_text": null
+}

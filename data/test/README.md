@@ -25,15 +25,19 @@ A new truth is written into its task folder here.
 | [`tables/`](tables/README.md) | table structure and cell text | no cell-level hand truth; 4 showcase tables by eye; the PDF's own words per table box | |
 | [`text-layer/`](text-layer/README.md) | the text of the page | no hand truth: the PDF's own text layer, through `check.json` | every bundle |
 | [`structure/`](structure/README.md) | furniture, captions, headings, levels | rules + unit tests on built documents | 11 + 1 tests |
-| [`release-set/`](release-set/README.md) | the whole conversion, release to release | 5 openly licensed inputs (the MMWR PDF optional, added by hand); one conversion per release | 24 pages, converted by r9 |
+| [`release-set/`](release-set/README.md) | the whole conversion, release to release | the maintainer's own paper + 3 synthetic inputs with exact truths (`release-set/truth/`); one conversion per release | 73 pages, converted by r9 |
 
 ## Licences, in short
 
-- **Release set:** US public domain (MMWR) and CC BY 4.0 (BMC, PLOS ONE,
-  arXiv); inputs and conversions are tracked here. Per file:
-  [`release-set/SOURCES.md`](release-set/SOURCES.md).
+- **Release set:** the maintainer's paper under CC BY-NC-ND 4.0 and three
+  synthetic inputs under CC0 1.0; every input has its licence beside it
+  (`inputs/<input>.license`, texts in `release-set/LICENSES/`), every bundle
+  its `LICENSE.md`. Per file:
+  [`release-set/SOURCES.md`](release-set/SOURCES.md). The third-party papers
+  it held until 2026-11-29 are in `data/private-test-set/`, git-ignored.
 - **Showcase paper** (`showcase/Public-test-manuscript.pdf`, arXiv:2409.00084 /
-  npj Digit Med 8, 797): CC BY-NC-ND 4.0 (`showcase/LICENSE`).
+  npj Digit Med 8, 797; without the page of authors' email addresses):
+  CC BY-NC-ND 4.0 (`showcase/LICENSE`).
 - **aca papers** (`data/aca-papers/`, 18 papers on medical AI agents and 5
   supplements) and **nirct papers** (`data/nirct_*`, trial papers): not
   openly licensed. Only numbers derived from them (truth values, boxes,

@@ -36,6 +36,9 @@ def _script(name: str) -> ModuleType:
 
 notes = _script("notes")
 freeze = _script("freeze")
+convert = _script("convert_release_set")
+
+_RELEASE_SET = _REPO / "data" / "test" / "release-set"
 
 
 @pytest.fixture
@@ -171,3 +174,58 @@ def test_freeze_refuses_a_release_whose_tag_exists(tmp_path: Path) -> None:
         freeze.main(["--version", version, "--releases-dir", str(tmp_path)])
     assert refused.value.code == 2
     assert (tmp_path / f"{version}.json").read_bytes() == before
+
+
+def test_every_release_set_input_has_its_licence_beside_it() -> None:
+    """What check_sensitive.sh refuses to publish, caught before the push:
+    each input's sidecar names an SPDX licence whose text is in LICENSES/,
+    and each committed bundle made from it carries its notice."""
+    inputs = convert.input_files(_RELEASE_SET / "inputs")
+    assert inputs
+    for source in inputs:
+        sidecar = convert.sidecar_of(source).read_text(encoding="utf-8")
+        spdx = next(
+            line.split(":", 1)[1].strip()
+            for line in sidecar.splitlines()
+            if line.startswith("SPDX-License-Identifier:")
+        )
+        assert (_RELEASE_SET / "LICENSES" / f"{spdx}.txt").is_file(), (source, spdx)
+    for run in (_RELEASE_SET / "conversions").glob("*/*/run.json"):
+        notice = run.parent / convert.NOTICE_NAME
+        assert notice.is_file(), run.parent
+        assert f"`{run.parent.name}." in notice.read_text(encoding="utf-8")
+
+
+def test_notices_follow_the_sidecars(tmp_path: Path) -> None:
+    """A bundle (and an Office input's PDF) gets its input's notice; an input
+    without a sidecar gets a warning and no notice; sidecars are not inputs."""
+    inputs, out = tmp_path / "inputs", tmp_path / "out"
+    inputs.mkdir()
+    (inputs / "paper.pdf").write_bytes(b"%PDF-1.7\n")
+    (inputs / "paper.pdf.license").write_text(
+        "SPDX-License-Identifier: CC0-1.0\n\nWork: an invented paper\n",
+        encoding="utf-8",
+    )
+    (inputs / "table.docx").write_bytes(b"PK")
+    (inputs / "table.docx.license").write_text(
+        "SPDX-License-Identifier: CC0-1.0\n", encoding="utf-8"
+    )
+    (inputs / "orphan.pdf").write_bytes(b"%PDF-1.7\n")
+    for stem in ("paper", "table", "orphan"):
+        (out / stem).mkdir(parents=True)
+    (out / convert.CONVERTED_DIRNAME).mkdir()
+    (out / convert.CONVERTED_DIRNAME / "table.pdf").write_bytes(b"%PDF-1.7\n")
+
+    assert [p.name for p in convert.input_files(inputs)] == [
+        "orphan.pdf",
+        "paper.pdf",
+        "table.docx",
+    ]
+    warnings = convert.write_notices(inputs, out, "9.9.9-r1")
+
+    assert warnings == ["orphan.pdf has no orphan.pdf.license: no notice written"]
+    notice = (out / "paper" / convert.NOTICE_NAME).read_text(encoding="utf-8")
+    assert "by extrct_docling 9.9.9-r1" in notice
+    assert "    Work: an invented paper" in notice
+    assert not (out / "orphan" / convert.NOTICE_NAME).exists()
+    assert (out / convert.CONVERTED_DIRNAME / "table.pdf.license").is_file()

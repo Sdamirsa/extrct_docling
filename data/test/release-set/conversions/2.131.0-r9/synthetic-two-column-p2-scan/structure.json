@@ -1,0 +1,361 @@
+{
+  "schema_version": "extrct.structure/1",
+  "structure_version": "1",
+  "document_role": "manuscript",
+  "outline": [
+    {
+      "ref": "#/texts/13",
+      "level": 2,
+      "number": "2.3",
+      "title": "Echocardiography",
+      "page": 1,
+      "path": [
+        "Echocardiography"
+      ],
+      "level_source": "numbering",
+      "zone": "front-matter"
+    },
+    {
+      "ref": "#/texts/15",
+      "level": 2,
+      "number": "2.4",
+      "title": "Model development",
+      "page": 1,
+      "path": [
+        "Model development"
+      ],
+      "level_source": "numbering",
+      "zone": "front-matter"
+    },
+    {
+      "ref": "#/texts/17",
+      "level": 2,
+      "number": "2.5",
+      "title": "Imaging substudy",
+      "page": 1,
+      "path": [
+        "Imaging substudy"
+      ],
+      "level_source": "numbering",
+      "zone": "front-matter"
+    },
+    {
+      "ref": "#/texts/19",
+      "level": 2,
+      "number": "2.6",
+      "title": "Statistical analysis",
+      "page": 1,
+      "path": [
+        "Statistical analysis"
+      ],
+      "level_source": "numbering",
+      "zone": "front-matter"
+    },
+    {
+      "ref": "#/texts/21",
+      "level": 1,
+      "number": "3",
+      "title": "Results",
+      "page": 1,
+      "path": [
+        "Results"
+      ],
+      "level_source": "numbering",
+      "zone": "body"
+    },
+    {
+      "ref": "#/texts/22",
+      "level": 2,
+      "number": "3.1",
+      "title": "Participants",
+      "page": 1,
+      "parent": "#/texts/21",
+      "path": [
+        "Results",
+        "Participants"
+      ],
+      "level_source": "numbering",
+      "zone": "body"
+    },
+    {
+      "ref": "#/texts/26",
+      "level": 2,
+      "number": "3.2",
+      "title": "Discrimination",
+      "page": 1,
+      "parent": "#/texts/21",
+      "path": [
+        "Results",
+        "Discrimination"
+      ],
+      "level_source": "numbering",
+      "zone": "body"
+    },
+    {
+      "ref": "#/texts/48",
+      "level": 2,
+      "number": "3.3",
+      "title": "Three-class agreement",
+      "page": 1,
+      "parent": "#/texts/21",
+      "path": [
+        "Results",
+        "Three-class agreement"
+      ],
+      "level_source": "numbering",
+      "zone": "body"
+    }
+  ],
+  "relabels": [],
+  "elements": {
+    "#/texts/0": {
+      "role": "page-header"
+    },
+    "#/texts/1": {
+      "role": "front-matter"
+    },
+    "#/pictures/0": {
+      "role": "figure",
+      "number": "Figure 2",
+      "caption_ref": "#/texts/2"
+    },
+    "#/texts/2": {
+      "role": "figure-caption",
+      "number": "Figure 2",
+      "caption_for": "#/pictures/0"
+    },
+    "#/texts/3": {
+      "role": "figure-text"
+    },
+    "#/texts/4": {
+      "role": "figure-text"
+    },
+    "#/texts/5": {
+      "role": "figure-text"
+    },
+    "#/texts/6": {
+      "role": "figure-text"
+    },
+    "#/texts/7": {
+      "role": "figure-text"
+    },
+    "#/texts/8": {
+      "role": "figure-text"
+    },
+    "#/texts/9": {
+      "role": "figure-text"
+    },
+    "#/texts/10": {
+      "role": "figure-text"
+    },
+    "#/texts/11": {
+      "role": "figure-text"
+    },
+    "#/texts/12": {
+      "role": "figure-text"
+    },
+    "#/texts/13": {
+      "role": "section",
+      "level": 2,
+      "level_source": "numbering",
+      "number": "2.3"
+    },
+    "#/texts/14": {
+      "role": "front-matter",
+      "section_ref": "#/texts/13"
+    },
+    "#/texts/15": {
+      "role": "section",
+      "level": 2,
+      "level_source": "numbering",
+      "number": "2.4"
+    },
+    "#/texts/16": {
+      "role": "front-matter",
+      "section_ref": "#/texts/15"
+    },
+    "#/texts/17": {
+      "role": "section",
+      "level": 2,
+      "level_source": "numbering",
+      "number": "2.5"
+    },
+    "#/texts/18": {
+      "role": "front-matter",
+      "section_ref": "#/texts/17"
+    },
+    "#/texts/19": {
+      "role": "section",
+      "level": 2,
+      "level_source": "numbering",
+      "number": "2.6"
+    },
+    "#/texts/20": {
+      "role": "front-matter",
+      "section_ref": "#/texts/19"
+    },
+    "#/texts/21": {
+      "role": "section",
+      "level": 1,
+      "level_source": "numbering",
+      "number": "3"
+    },
+    "#/texts/22": {
+      "role": "section",
+      "section_ref": "#/texts/21",
+      "level": 2,
+      "level_source": "numbering",
+      "number": "3.1",
+      "parent_ref": "#/texts/21"
+    },
+    "#/texts/23": {
+      "role": "body",
+      "section_ref": "#/texts/22"
+    },
+    "#/tables/0": {
+      "role": "table",
+      "section_ref": "#/texts/22",
+      "number": "Table 1",
+      "caption_ref": "#/texts/24",
+      "first_mention_ref": "#/texts/23",
+      "first_mention_section_ref": "#/texts/22"
+    },
+    "#/texts/24": {
+      "role": "table-caption",
+      "section_ref": "#/texts/22",
+      "number": "Table 1",
+      "caption_for": "#/tables/0"
+    },
+    "#/texts/25": {
+      "role": "body",
+      "section_ref": "#/texts/22"
+    },
+    "#/texts/26": {
+      "role": "section",
+      "section_ref": "#/texts/21",
+      "level": 2,
+      "level_source": "numbering",
+      "number": "3.2",
+      "parent_ref": "#/texts/21"
+    },
+    "#/texts/27": {
+      "role": "body",
+      "section_ref": "#/texts/26"
+    },
+    "#/pictures/1": {
+      "role": "figure",
+      "section_ref": "#/texts/26",
+      "number": "Figure 3",
+      "caption_ref": "#/texts/28",
+      "first_mention_ref": "#/texts/27",
+      "first_mention_section_ref": "#/texts/26"
+    },
+    "#/texts/28": {
+      "role": "figure-caption",
+      "section_ref": "#/texts/26",
+      "number": "Figure 3",
+      "caption_for": "#/pictures/1"
+    },
+    "#/texts/29": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/30": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/31": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/32": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/33": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/34": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/35": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/36": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/37": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/38": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/39": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/40": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/41": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/42": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/43": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/44": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/45": {
+      "role": "figure-text",
+      "section_ref": "#/texts/26"
+    },
+    "#/tables/1": {
+      "role": "table",
+      "section_ref": "#/texts/26",
+      "number": "Table 2",
+      "caption_ref": "#/texts/46",
+      "first_mention_ref": "#/texts/27",
+      "first_mention_section_ref": "#/texts/26"
+    },
+    "#/texts/46": {
+      "role": "table-caption",
+      "section_ref": "#/texts/26",
+      "number": "Table 2",
+      "caption_for": "#/tables/1"
+    },
+    "#/texts/47": {
+      "role": "body",
+      "section_ref": "#/texts/26"
+    },
+    "#/texts/48": {
+      "role": "section",
+      "section_ref": "#/texts/21",
+      "level": 2,
+      "level_source": "numbering",
+      "number": "3.3",
+      "parent_ref": "#/texts/21"
+    },
+    "#/texts/49": {
+      "role": "body",
+      "section_ref": "#/texts/48"
+    },
+    "#/texts/50": {
+      "role": "page-footer"
+    }
+  }
+}

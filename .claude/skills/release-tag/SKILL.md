@@ -71,7 +71,10 @@ ride along.
      `.claude/worktrees/`, `data/` (also under its old name) except its
      README, `.gitignore` and `test/`, `*.log`, keys); a file under
      `data/test/release-set/inputs/` whose sha256 is not listed in
-     `data/test/release-set/SOURCES.md` (its source and licence unrecorded);
+     `data/test/release-set/SOURCES.md` (its source unrecorded), or without
+     its licence sidecar `<input>.license` whose `SPDX-License-Identifier`
+     has its text in `data/test/release-set/LICENSES/`; a release-set bundle
+     without its `LICENSE.md`;
      token patterns (GitHub, Hugging Face, OpenAI/Anthropic, AWS, Slack,
      private keys, `api_key = "…"`); this machine's home path, username,
      hostname, `/tmp/claude…` scratch paths, private IPs.
@@ -86,9 +89,12 @@ ride along.
 
    ```bash
    git tag -a extrct_docling-v<base>-r<n> -F <notes-file>
-   git push origin dgx && git push origin extrct_docling-v<base>-r<n>
+   git push origin dgx && git push origin dgx:main && git push origin extrct_docling-v<base>-r<n>
    git ls-remote --tags origin extrct_docling-v<base>-r<n>
    ```
+
+   `main` is the default branch and is kept equal to `dgx`: `dgx:main` must
+   be a fast-forward (never force it; if it is refused, ask).
 
    Never move or reuse a pushed tag: people may have pinned it. To replace
    one, ask, then delete it (`git tag -d …` and `git push origin --delete …`)
@@ -111,12 +117,16 @@ ride along.
    If the user wants a release page: ask, `gh workflow disable pypi.yml` and
    `gh workflow disable discord-release.yml` on the fork, then
    `gh release create <tag> --notes-file <notes-file>`. After the push of
-   `dgx`, expect exactly one new run, the site
-   (`.github/workflows/extrct-pages.yml`, on a push that changes
-   `website/**`): `gh run list --workflow extrct-pages.yml --limit 1` shows
-   it, and `gh run list --limit 5` shows no PyPI (`pypi.yml`) or Discord
-   (`discord-release.yml`) run. The release set's follow-up commit does not
-   touch `website/`, so its push starts none.
+   `main`, expect the site's run (`.github/workflows/extrct-pages.yml`, on
+   a push that changes `website/**`): `gh run list --workflow
+   extrct-pages.yml --limit 1` shows it, and `gh run list --limit 5` shows
+   no PyPI (`pypi.yml`) or Discord (`discord-release.yml`) run. Upstream's
+   "Run CI Main" (`ci-main.yml`) and "Run Docs CD" (`cd-docs.yml`) also run
+   on a push to `main` unless the user disabled them on the fork
+   (`gh workflow disable ci-main.yml`, `gh workflow disable cd-docs.yml`);
+   `gh workflow list --all` says which are active. The release set's
+   follow-up commit does not touch `website/`, so its push starts no site
+   run.
 
 9. **Outputs that should carry the release.** Bundles converted from a clean
    checkout of the tag get `run.json` → `engine.version`, `git_commit`,

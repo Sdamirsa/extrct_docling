@@ -1,0 +1,415 @@
+{
+  "schema": "extrct.release-set-truth/1",
+  "input": "synthetic-two-column-p2-scan.pdf",
+  "synthetic": true,
+  "licence": "CC0-1.0",
+  "made_by": "data/test/release-set/tools/make_synthetic.py",
+  "description": "Page 2 of synthetic-two-column.pdf as one greyscale image with no text layer, made to look a little like a scan; the text is OCR's to read.",
+  "counts": {
+    "pages": 1,
+    "pictures": 2,
+    "content_pictures": 2,
+    "noise_pictures": 0,
+    "tables": 2,
+    "charts": 1
+  },
+  "figures": [
+    {
+      "figure": 2,
+      "name": "12-lead ECG",
+      "caption": "Synthetic 12-lead ECG in sinus rhythm at 75 beats per minute, with a lead II rhythm strip (25 mm/s, 10 mm/mV). The waveform was generated, not recorded.",
+      "page": 1,
+      "figure_type": "ecg",
+      "alternate_types": [],
+      "is_noise": false,
+      "parameters": {
+        "heart_rate_bpm": 75.0,
+        "rhythm": "sinus",
+        "paper_speed_mm_s": 25.0,
+        "gain_mm_mv": 10.0,
+        "sampling_hz": 500.0,
+        "duration_s": 10.0,
+        "layout": "3 x 4 leads (I aVR V1 V4 / II aVL V2 V5 / III aVF V3 V6), 2.5 s each, + lead II rhythm strip 10 s"
+      }
+    },
+    {
+      "figure": 3,
+      "name": "ROC curves",
+      "caption": "Receiver operating characteristic curves of Model A and Model B for reduced LVEF (≤ 40%) in the validation cohort (n = 198).",
+      "page": 1,
+      "figure_type": "roc_curve",
+      "alternate_types": [
+        "line_chart"
+      ],
+      "is_noise": false,
+      "parameters": {}
+    }
+  ],
+  "charts": [
+    {
+      "figure": 3,
+      "caption": "Receiver operating characteristic curves of Model A and Model B for reduced LVEF (≤ 40%) in the validation cohort (n = 198).",
+      "page": 1,
+      "figure_type": "roc_curve",
+      "kind": "line",
+      "x_axis": {
+        "label": "1 − specificity",
+        "scale": "linear",
+        "range": [
+          0.0,
+          1.0
+        ],
+        "categories": null
+      },
+      "y_axis": {
+        "label": "Sensitivity",
+        "scale": "linear",
+        "range": [
+          0.0,
+          1.0
+        ],
+        "categories": null
+      },
+      "legend": [
+        "Model B (ECG + clinical), AUC = 0.92",
+        "Model A (ECG only), AUC = 0.82",
+        "Chance, AUC = 0.50"
+      ],
+      "series": [
+        {
+          "name": "Model A (ECG only)",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0,
+              "err": null
+            },
+            {
+              "x": 0.01,
+              "y": 0.152,
+              "err": null
+            },
+            {
+              "x": 0.02,
+              "y": 0.226,
+              "err": null
+            },
+            {
+              "x": 0.04,
+              "y": 0.326,
+              "err": null
+            },
+            {
+              "x": 0.06,
+              "y": 0.399,
+              "err": null
+            },
+            {
+              "x": 0.08,
+              "y": 0.458,
+              "err": null
+            },
+            {
+              "x": 0.1,
+              "y": 0.507,
+              "err": null
+            },
+            {
+              "x": 0.15,
+              "y": 0.604,
+              "err": null
+            },
+            {
+              "x": 0.2,
+              "y": 0.677,
+              "err": null
+            },
+            {
+              "x": 0.25,
+              "y": 0.734,
+              "err": null
+            },
+            {
+              "x": 0.3,
+              "y": 0.781,
+              "err": null
+            },
+            {
+              "x": 0.4,
+              "y": 0.852,
+              "err": null
+            },
+            {
+              "x": 0.5,
+              "y": 0.903,
+              "err": null
+            },
+            {
+              "x": 0.6,
+              "y": 0.94,
+              "err": null
+            },
+            {
+              "x": 0.7,
+              "y": 0.966,
+              "err": null
+            },
+            {
+              "x": 0.8,
+              "y": 0.984,
+              "err": null
+            },
+            {
+              "x": 0.9,
+              "y": 0.995,
+              "err": null
+            },
+            {
+              "x": 1.0,
+              "y": 1.0,
+              "err": null
+            }
+          ]
+        },
+        {
+          "name": "Model B (ECG + clinical)",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0,
+              "err": null
+            },
+            {
+              "x": 0.01,
+              "y": 0.443,
+              "err": null
+            },
+            {
+              "x": 0.02,
+              "y": 0.54,
+              "err": null
+            },
+            {
+              "x": 0.04,
+              "y": 0.646,
+              "err": null
+            },
+            {
+              "x": 0.06,
+              "y": 0.709,
+              "err": null
+            },
+            {
+              "x": 0.08,
+              "y": 0.753,
+              "err": null
+            },
+            {
+              "x": 0.1,
+              "y": 0.787,
+              "err": null
+            },
+            {
+              "x": 0.15,
+              "y": 0.845,
+              "err": null
+            },
+            {
+              "x": 0.2,
+              "y": 0.883,
+              "err": null
+            },
+            {
+              "x": 0.25,
+              "y": 0.91,
+              "err": null
+            },
+            {
+              "x": 0.3,
+              "y": 0.93,
+              "err": null
+            },
+            {
+              "x": 0.4,
+              "y": 0.957,
+              "err": null
+            },
+            {
+              "x": 0.5,
+              "y": 0.974,
+              "err": null
+            },
+            {
+              "x": 0.6,
+              "y": 0.985,
+              "err": null
+            },
+            {
+              "x": 0.7,
+              "y": 0.992,
+              "err": null
+            },
+            {
+              "x": 0.8,
+              "y": 0.997,
+              "err": null
+            },
+            {
+              "x": 0.9,
+              "y": 0.999,
+              "err": null
+            },
+            {
+              "x": 1.0,
+              "y": 1.0,
+              "err": null
+            }
+          ]
+        },
+        {
+          "name": "Chance",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0,
+              "err": null
+            },
+            {
+              "x": 1.0,
+              "y": 1.0,
+              "err": null
+            }
+          ]
+        }
+      ],
+      "values_printed": false,
+      "notes": [
+        "Each curve is the polyline through its points; the printed AUC is the trapezoid area under that polyline, rounded to 2 decimals (Model A (ECG only): 0.82, Model B (ECG + clinical): 0.924)."
+      ]
+    }
+  ],
+  "diagrams": [],
+  "tables": [
+    {
+      "table": 1,
+      "caption": "Baseline characteristics of the derivation and validation cohorts (synthetic data).",
+      "page": 1,
+      "num_rows": 10,
+      "num_cols": 3,
+      "header_rows": 1,
+      "grid": [
+        [
+          "Characteristic",
+          "Derivation (n = 405)",
+          "Validation (n = 198)"
+        ],
+        [
+          "Age, years, mean (SD)",
+          "63.4 (12.1)",
+          "62.8 (12.6)"
+        ],
+        [
+          "Female sex",
+          "182 (44.9)",
+          "91 (46.0)"
+        ],
+        [
+          "BMI, kg/m², mean (SD)",
+          "27.6 (4.8)",
+          "27.9 (5.1)"
+        ],
+        [
+          "Hypertension",
+          "221 (54.6)",
+          "104 (52.5)"
+        ],
+        [
+          "Diabetes mellitus",
+          "97 (24.0)",
+          "45 (22.7)"
+        ],
+        [
+          "Atrial fibrillation",
+          "58 (14.3)",
+          "27 (13.6)"
+        ],
+        [
+          "LVEF, %, mean (SD)",
+          "52.1 (11.8)",
+          "51.7 (12.2)"
+        ],
+        [
+          "LVEF ≤ 40%",
+          "74 (18.3)",
+          "36 (18.2)"
+        ],
+        [
+          "QRS duration, ms, median (IQR)",
+          "98 (88–112)",
+          "97 (87–110)"
+        ]
+      ],
+      "spans": [],
+      "footnotes": [
+        "Values are n (%) unless stated otherwise. SD, standard deviation; IQR, interquartile range; BMI, body mass index; LVEF, left ventricular ejection fraction."
+      ]
+    },
+    {
+      "table": 2,
+      "caption": "Diagnostic performance for reduced LVEF (≤ 40%) in the validation cohort (n = 198).",
+      "page": 1,
+      "num_rows": 4,
+      "num_cols": 5,
+      "header_rows": 1,
+      "grid": [
+        [
+          "Model",
+          "AUC (95% CI)",
+          "Sens, %",
+          "Spec, %",
+          "F1"
+        ],
+        [
+          "Model A (ECG only)",
+          "0.82 (0.76–0.87)",
+          "72.2",
+          "90.1",
+          "0.67"
+        ],
+        [
+          "Model B (ECG + clinical)",
+          "0.92 (0.87–0.96)",
+          "80.6",
+          "93.8",
+          "0.77"
+        ],
+        [
+          "Clinical score only",
+          "0.71 (0.63–0.79)",
+          "61.1",
+          "84.0",
+          "0.52"
+        ]
+      ],
+      "spans": [],
+      "footnotes": [
+        "AUC, area under the receiver operating characteristic curve; CI, confidence interval; Sens, sensitivity; Spec, specificity. The clinical score used age, sex, BMI, hypertension and diabetes mellitus."
+      ]
+    }
+  ],
+  "noise": [],
+  "source_page": {
+    "pdf": "synthetic-two-column.pdf",
+    "page": 2,
+    "dpi": 200,
+    "greyscale": true,
+    "rotation_degrees": 0.4,
+    "noise_sigma": 4.0,
+    "noise_seed": [
+      20261129,
+      9
+    ],
+    "jpeg_quality": 75
+  },
+  "page_text": "Synthetic Journal of Cardiac Testing (fictional) · 2026 · Volume 3 · Testwell et al.\n\nband-pass filter before feature extraction, and recordings with\nlead reversal or more than two seconds of artefact were flagged\nfor manual review.\n\nFigure 2. Synthetic 12-lead ECG in sinus rhythm at 75 beats per\nminute, with a lead II rhythm strip (25 mm/s, 10 mm/mV). The waveform\nwas generated, not recorded.\n\n2.3 Echocardiography\nLVEF was measured by the biplane method of discs by\nsonographers blinded to the ECG. Participants were classed as\nhaving normal LVEF (≥ 50%), mildly reduced LVEF (41–49%)\nor reduced LVEF (≤ 40%). The binary outcome of the main\nanalysis was reduced LVEF; the three-class label was used for the\nagreement analysis.\n\nTable 1. Baseline characteristics of the derivation and validation\ncohorts (synthetic data).\nCharacteristic\nAge, years, mean (SD)\nFemale sex\nBMI, kg/m², mean (SD)\nHypertension\nDiabetes mellitus\nAtrial fibrillation\nLVEF, %, mean (SD)\nLVEF ≤ 40%\nQRS duration, ms, median\n(IQR)\n\nDerivation (n =\n405)\n63.4 (12.1)\n182 (44.9)\n27.6 (4.8)\n221 (54.6)\n97 (24.0)\n58 (14.3)\n52.1 (11.8)\n74 (18.3)\n\nValidation (n =\n198)\n62.8 (12.6)\n91 (46.0)\n27.9 (5.1)\n104 (52.5)\n45 (22.7)\n27 (13.6)\n51.7 (12.2)\n36 (18.2)\n\n98 (88–112)\n\n97 (87–110)\n\nValues are n (%) unless stated otherwise. SD, standard deviation; IQR,\ninterquartile range; BMI, body mass index; LVEF, left ventricular ejection fraction.\n\n3.2 Discrimination\nIn the validation cohort, Model B discriminated reduced from\npreserved or mildly reduced LVEF better than Model A (Fig. 3).\nThe AUC was 0.92 for Model B and 0.82 for Model A; the\nclinical variables alone reached 0.71. At the prespecified\nthreshold, Model B had a sensitivity of 80.6% and a specificity of\n93.8%, against 72.2% and 90.1% for Model A (Table 2).\n\n2.4 Model development\nModel A was an invented convolutional network that takes the\neight independent leads of the ECG as input and returns the\nprobability of reduced LVEF. Model B combined the output of\nModel A with age, sex, body mass index, hypertension and\ndiabetes mellitus in a logistic regression. Both models were fitted\nin the derivation cohort only; thresholds were fixed before the\nvalidation cohort was examined, at the point that maximised\nYouden's index in derivation.\n2.5 Imaging substudy\nA subset of sites recorded cardiac magnetic resonance imaging.\nTo check the image-processing pipeline independently of patient\ndata, every scanner first reconstructed a digital head phantom\ncomputed from ten ellipses (Fig. 7). The phantom has a known\ngeometry, so any distortion in the processed image can be\nattributed to the pipeline rather than to the subject.\n2.6 Statistical analysis\nContinuous variables are reported as mean (standard deviation) or\nmedian (interquartile range), and categorical variables as counts\nand percentages. Discrimination was summarised by the AUC\nwith 95% confidence intervals from 2,000 bootstrap samples.\nSensitivity, specificity and predictive values were computed at\nthe prespecified thresholds. Three-class agreement was the\nproportion of participants on the diagonal of the confusion\nmatrix. Repeated LVEF measurements were described by visit\nand predicted risk group without formal modelling. All analyses\nare invented; no statistical software was run on patient data.\n\n3 Results\n3.1 Participants\nOf 1,024 adults assessed for eligibility, 414 were excluded: 187\nhad no stored digital ECG, 151 had no echocardiogram within 30\ndays and 76 declined consent. The derivation and validation\ncohorts were similar in age, sex and comorbidity, as Table 1\nshows. Reduced LVEF was present in 74 participants (18.3%) in\nderivation and 36 (18.2%) in validation.\n\nFigure 3. Receiver operating characteristic curves of Model A and\nModel B for reduced LVEF (≤ 40%) in the validation cohort (n = 198).\nTable 2. Diagnostic performance for reduced LVEF (≤ 40%) in the\nvalidation cohort (n = 198).\nModel\nModel A (ECG only)\nModel B (ECG +\nclinical)\nClinical score only\n\nAUC (95% CI)\n0.82 (0.76–0.87)\n\nSens, % Spec, %\n72.2\n90.1\n\nF1\n0.67\n\n0.92 (0.87–0.96)\n\n80.6\n\n93.8\n\n0.77\n\n0.71 (0.63–0.79)\n\n61.1\n\n84.0\n\n0.52\n\nAUC, area under the receiver operating characteristic curve; CI, confidence\ninterval; Sens, sensitivity; Spec, specificity. The clinical score used age, sex, BMI,\nhypertension and diabetes mellitus.\n\n3.3 Three-class agreement\nThe three-class confusion matrix of Model B against\nechocardiography is shown in Fig. 4. Of 198 participants, 160\n(80.8%) were placed in the correct class. Most errors were\nbetween adjacent classes: 12 participants with normal LVEF were\nlabelled mildly reduced, and 9 with mildly reduced LVEF were\nlabelled normal. Only 2 participants with reduced LVEF were\nlabelled normal.\n\nSYNTHETIC TEST DOCUMENT: all names, data, results and references are invented. Public domain (CC0-1.0). Page 2\n"
+}

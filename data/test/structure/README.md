@@ -43,10 +43,14 @@ paper of more than 5 pages is an issue).
 `quality.warnings`, and compare a release's against the previous one on the
 release set (`diff` of `conversions/<v>/<id>/structure.json`). A labelled
 truth (headings with their levels, captions with their float, per paper)
-would go in this folder; the release set's papers can be published.
+would go in this folder; the release set's inputs can be published, and
+the synthetic ones' captions are in their truths
+(`../release-set/truth/`).
 
 **Licence.** The tests' documents are built in code; nothing from a paper.
 
-**Last measured.** The r9 release set, 2026-11-27: every bundle's
+**Last measured.** The r9 release set, 2026-11-29: every bundle's
 `check.json` structure block has no issue
-(`../release-set/conversions/2.131.0-r9/*/check.json`).
+(`../release-set/conversions/2.131.0-r9/*/check.json`); every caption of
+the synthetic article was found at its picture or table (10 pictures, 3
+tables, paired with the truth by page and caption).

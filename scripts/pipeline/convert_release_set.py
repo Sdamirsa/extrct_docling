@@ -24,6 +24,14 @@ options is skipped by ``amir-batch`` (its ``--skip-existing`` default), so a
 rerun after adding an input converts only the new one. ``--summary-only``
 converts nothing and only checks and summarises the output folder.
 
+Every input may have a licence sidecar beside it, ``<input>.license``
+(SPDX tags, then its attribution, licence and changes). Sidecars are not
+inputs. Each run, also with ``--summary-only``, writes from it the notice
+of what was made from that input: ``<bundle>/LICENSE.md`` and, for an
+Office input, ``_converted/<stem>.pdf.license``. An input with no sidecar
+gets no notice, and a warning (``check_sensitive.sh`` refuses to publish a
+release-set input without one).
+
 Exit code: 0 when every bundle is the tag's and converted, 1 otherwise (a
 provenance check before converting fails with 2). Issues found by a bundle's
 ``check.json`` are printed, not counted as a failure: they are findings
@@ -46,6 +54,8 @@ TAG_PREFIX = "extrct_docling-v"
 RUN_JSON = "run.json"
 CHECK_JSON = "check.json"
 CONVERTED_DIRNAME = "_converted"
+SIDECAR_SUFFIX = ".license"
+NOTICE_NAME = "LICENSE.md"
 _DONE_STATUSES = {"SUCCESS", "PARTIAL_SUCCESS"}
 
 
@@ -199,6 +209,69 @@ def _files(folder: Path) -> list[Path]:
     return sorted(p for p in folder.rglob("*") if p.is_file())
 
 
+def input_files(inputs: Path) -> list[Path]:
+    """The inputs to convert: every file of *inputs* but the sidecars."""
+    return sorted(
+        p for p in inputs.iterdir() if p.is_file() and p.suffix != SIDECAR_SUFFIX
+    )
+
+
+def sidecar_of(path: Path) -> Path:
+    return path.with_name(path.name + SIDECAR_SUFFIX)
+
+
+def _indented(text: str) -> str:
+    return "\n".join(f"    {line}" if line else "" for line in text.splitlines())
+
+
+def bundle_notice(source: Path, sidecar: str, version: str) -> str:
+    return (
+        "# Licence of this folder\n\n"
+        f"Every file here was made by machine from the release-set input "
+        f"`{source.name}` by extrct_docling {version} (`amir-batch`, full "
+        "defaults): its text, tables, outline and figure crops, re-encoded as "
+        "Markdown, HTML, JSON and PNG. Nothing was edited by hand, and the "
+        "authors have not reviewed it. These files carry the input's licence "
+        "and its conditions; the repository's MIT licence does not apply to "
+        "them.\n\n"
+        f"The input's own notice (`inputs/{source.name}{SIDECAR_SUFFIX}`):\n\n"
+        f"{_indented(sidecar)}\n"
+    )
+
+
+def converted_notice(source: Path, sidecar: str, version: str) -> str:
+    return (
+        f"This PDF was made from the release-set input {source.name} by "
+        f"LibreOffice, inside amir-batch of extrct_docling {version}, so that it "
+        "could be converted; it carries the input's licence.\n\n"
+        f"The input's own notice ({source.name}{SIDECAR_SUFFIX}):\n\n"
+        f"{_indented(sidecar)}\n"
+    )
+
+
+def write_notices(inputs: Path, output_dir: Path, version: str) -> list[str]:
+    """Write the notice of every bundle (and Office-made PDF) whose input
+    has a sidecar; return a warning per input that has none."""
+    warnings: list[str] = []
+    for source in input_files(inputs):
+        sidecar = sidecar_of(source)
+        if not sidecar.is_file():
+            warnings.append(f"{source.name} has no {sidecar.name}: no notice written")
+            continue
+        text = sidecar.read_text(encoding="utf-8").strip()
+        bundle = output_dir / source.stem
+        if bundle.is_dir():
+            (bundle / NOTICE_NAME).write_text(
+                bundle_notice(source, text, version), encoding="utf-8"
+            )
+        converted = output_dir / CONVERTED_DIRNAME / f"{source.stem}.pdf"
+        if source.suffix.lower() != ".pdf" and converted.is_file():
+            sidecar_of(converted).write_text(
+                converted_notice(source, text, version), encoding="utf-8"
+            )
+    return warnings
+
+
 def report_bundle(bundle: Path, target: ReleaseTarget, repo: Path) -> BundleReport:
     report = BundleReport(name=bundle.name)
     run = RunJson.model_validate_json((bundle / RUN_JSON).read_text(encoding="utf-8"))
@@ -244,7 +317,7 @@ def summarise(
         root = BundleReport(name="(root: _converted/ and set files)")
         root.tracked_bytes, root.ignored_bytes = _sizes(repo, extra)
         reports.append(root)
-    n_inputs = sum(1 for p in inputs.iterdir() if p.is_file())
+    n_inputs = len(input_files(inputs))
     if len(bundles) < n_inputs:
         print(f"warning: {n_inputs} input files, {len(bundles)} bundles")
     return reports
@@ -311,6 +384,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.summary_only:
         check_release_code(target)
         batch_code = run_batch(args.inputs, args.output_dir)
+    for warning in write_notices(args.inputs, args.output_dir, target.version):
+        print(f"warning: {warning}")
     reports = summarise(args.output_dir, args.inputs, target, repo)
     print_summary(reports, target)
     if batch_code is not None:

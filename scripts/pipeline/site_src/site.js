@@ -148,7 +148,7 @@
           "the release notes below were reconstructed from the repository's records.")));
     }
     var jumps = [["pipeline", "The pipeline"], ["gpu", "Pick a config for your GPU"],
-      ["defaults", "Defaults you don't see"], ["changes", "Changes"], ["notes", "Release notes"], ["links", "Links"]];
+      ["showcase", "Showcase"], ["defaults", "Defaults you don't see"], ["changes", "Changes"], ["notes", "Release notes"], ["links", "Links"]];
     var nav = h("nav", { class: "jump", "aria-label": "Sections of this release" });
     node.appendChild(nav);
     node.appendChild(h("details", null, h("summary", { text: "All releases (" + SITE.versions.length + ")" }),
@@ -420,11 +420,14 @@
       untested ? h("strong", { text: "Not tested on discrete cards." }) : null,
       " Pick the tier of your GPU, change any setting, and copy the command."));
     var tiers = h("div", { class: "tiers", role: "group", "aria-label": "GPU tiers" });
+    picker.choose = function (preset) {
+      picker.setPreset(preset);
+      drawControls();
+      update();
+    };
     var tierButtons = data.presets.map(function (preset) {
       var button = h("button", { type: "button", class: "tier", "aria-pressed": "false", onclick: function () {
-        picker.setPreset(preset);
-        drawControls();
-        update();
+        picker.choose(preset);
       } }, h("span", { class: "big", text: preset.title }),
       h("span", { class: "small", text: preset.measured ? "measured peak " + preset.measured.peak_gib + " GiB" : "not measured" }));
       tiers.appendChild(button);
@@ -585,6 +588,68 @@
 
     drawControls();
     picker.update = update;
+    return node;
+  }
+
+  // --- the showcase ----------------------------------------------------------------
+
+  function showcase(view, picker) {
+    var data = SITE.showcase;
+    if (!data) return null;
+    var paper = data.paper;
+    var node = section("showcase", "Showcase: one paper, each config");
+    node.appendChild(h("p", null, "The maintainer's own paper, converted with each config. Every number on a card is read from " +
+      "that folder's ", h("code", { text: "run.json" }), " when this site is built; the times are of the machine and release it names."));
+    node.appendChild(h("p", { class: "cite" }, paper.authors + " ", h("cite", { text: paper.title }), ". " + paper.journal + ". ",
+      link("doi:" + paper.doi, paper.doi_url), " · preprint ", link(paper.arxiv, paper.arxiv_url), " · ",
+      link("this copy (PDF)", data.pdf_url), " · ", link("the showcase README", data.readme_url)));
+    node.appendChild(h("div", { class: "notice", role: "note" },
+      h("p", null, h("strong", { text: "Licence: " + data.licence + "." }), " The paper and its conversions are under ",
+        link(data.licence, data.licence_url), " (© The Author(s)), not this repository's MIT licence; see ",
+        link("showcase/LICENSE", data.licence_file_url), "."),
+      h("p", { class: "small" }, data.redaction)));
+    if (!data.cards.length) {
+      node.appendChild(h("p", { class: "muted", text: "No showcase folder was converted when this site was built." }));
+      return node;
+    }
+    var presets = picker ? picker.data.presets : [];
+    node.appendChild(h("div", { class: "shows" }, data.cards.map(function (card) {
+      var facts = h("dl", { class: "facts" });
+      function fact(term, value) { facts.appendChild(h("dt", { text: term })); facts.appendChild(h("dd", null, value)); }
+      var tierPreset = card.tier ? presets.filter(function (p) { return p.id === card.tier.id; })[0] : null;
+      fact("GPU tier", card.tier ? [h("strong", { text: card.tier.title }),
+        card.tier.peak_gib !== null ? " (measured peak " + card.tier.peak_gib + " GiB)" : ""] : "no tier of this release");
+      fact("Pages", String(card.pages));
+      fact("Pictures", String(card.pictures));
+      fact("Tables", String(card.tables));
+      fact("Conversion", card.minutes + " min (" + card.seconds + " s)");
+      fact("Figure descriptions", h("code", { text: card.picture_description }));
+      fact("Granite-Vision tables", card.granite_vision_tables ? "on" : "off");
+      var reading = card.reading;
+      if (reading) {
+        fact("Figure reading", [reading.model ? h("code", { text: reading.model }) : "a model", " (" + reading.method + ")"]);
+        fact("Values read", reading.values + ", from " + reading.figures_read + " of " + reading.figures + " figures");
+        fact("Reading time", reading.minutes + " min (" + reading.seconds + " s)");
+        fact("Cost", reading.cost_usd === null ? "not reported" : reading.cost_usd.toFixed(2) + " USD, as the endpoint reported it");
+      }
+      var commands = card.commands.map(function (command) { return h("pre", { class: "cmd" }, h("code", { text: command })); });
+      var actions = h("p", { class: "show-links" },
+        card.viewer ? link("Open the viewer (" + card.viewer_mb + " MB, one file)", card.viewer) : null,
+        link("The folder on GitHub", card.folder_url));
+      return h("article", { class: "show", "aria-labelledby": "show-" + card.folder.replace(/\W/g, "-") },
+        h("h3", { id: "show-" + card.folder.replace(/\W/g, "-"), text: card.title }),
+        h("p", { class: "meta" }, h("code", { text: "showcase/" + card.folder + "/" }),
+          h("span", null, link(card.release, card.release_url),
+            card.release !== view.tag ? h("span", { text: " (not the release above)" }) : null)),
+        h("p", { class: "small" }, card.about),
+        h("p", { class: "small muted", text: card.commands.length > 1 ? "Commands, in order" : "Command" }),
+        commands, facts,
+        tierPreset ? h("p", null, h("button", { type: "button", class: "ghost small", onclick: function () {
+          picker.choose(tierPreset);
+          document.getElementById("gpu").scrollIntoView({ behavior: "smooth", block: "start" });
+        } }, "Set the picker to " + card.tier.title)) : null,
+        actions);
+    })));
     return node;
   }
 
@@ -784,8 +849,10 @@
     var picker = null;
     if (template && view.picker) {
       picker = makePicker(view, template);
-      parts.push(pipeline(view, template, picker), gpu(view, template, picker), defaults(view, template));
+      parts.push(pipeline(view, template, picker), gpu(view, template, picker));
     }
+    parts.push(showcase(view, picker));
+    if (picker) parts.push(defaults(view, template));
     parts.push(changes(view), notesSection(view), links(view));
     main.replaceChildren.apply(main, parts.filter(Boolean));
     if (picker) picker.update();

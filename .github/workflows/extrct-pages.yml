@@ -1,13 +1,15 @@
 name: "Deploy the pipeline site"
 
 # Publishes website/ (built and committed locally by
-# scripts/pipeline/build_site.py: importing the engine needs the full stack)
-# to GitHub Pages. Only on the fork, only from dgx.
+# scripts/pipeline/build_site.py: importing the engine needs the full stack),
+# the showcase viewers it copies to website/showcase/ included, to GitHub
+# Pages. Only on the fork, only from main: the default branch, the only one
+# the github-pages environment lets deploy unless its rules are widened.
 
 on:
   push:
     branches:
-      - "dgx"
+      - "main"
     paths:
       - "website/**"
       - ".github/workflows/extrct-pages.yml"
@@ -34,7 +36,8 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          # The site only: the repository holds large example bundles.
+          # The site only (website/showcase/ with it): the repository holds
+          # large example bundles.
           sparse-checkout: website
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

@@ -19,8 +19,15 @@ page from the argument lists here (:func:`command_args` does the same in
 Python), so the tests can parse every one through ``amir-batch``.
 
 A repository path is linked at the release's tag; a path the tag does not
-hold (a note written after the release) is linked on the ``dgx`` branch.
+hold (a note written after the release) is linked on the ``main`` branch.
 Built locally, not in CI: importing the engine needs the full stack.
+
+The showcase section is the maintainer's paper converted with each config
+(``showcase/<folder>/Public-test-manuscript/``): every number on a card is
+read from that bundle's ``run.json``, and the viewers it links
+(``preview.embedded.html``, one self-contained file each) are copied to
+``website/showcase/<folder>/``, so the site serves them; git stores the
+identical files once. A folder not converted yet is left out with a warning.
 """
 
 from __future__ import annotations
@@ -31,6 +38,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
@@ -59,8 +67,11 @@ REPO = Path(__file__).resolve().parents[2]
 SITE = REPO / "website"
 SOURCES = Path(__file__).resolve().parent / "site_src"
 RELEASE_SET = REPO / "data" / "test" / "release-set" / "conversions"
+SHOWCASE = REPO / "showcase"
+SHOWCASE_BUNDLE = "Public-test-manuscript"
+SHOWCASE_VIEWER = "preview.embedded.html"
 REPO_URL = "https://github.com/Sdamirsa/extrct_docling"
-BRANCH = "dgx"
+BRANCH = "main"
 SITE_SCHEMA = "extrct.pipeline-site/1"
 MAX_PAGE_BYTES = 5 * 1024 * 1024
 COMMAND = ["uv", "run", "amir-batch"]
@@ -206,6 +217,72 @@ class VersionView(_Model):
     changes: Changes | None
 
 
+class Citation(_Model):
+    authors: str
+    title: str
+    journal: str
+    doi: str
+    doi_url: str
+    arxiv: str
+    arxiv_url: str
+
+
+class ShowcaseTier(_Model):
+    id: str
+    title: str
+    min_gpu_gb: int
+    peak_gib: float | None
+
+
+class ShowcaseReading(_Model):
+    """The figure-to-data step on a showcase bundle (``run.json`` ->
+    ``figure_to_data``)."""
+
+    method: str
+    model: str | None
+    seconds: int
+    minutes: float
+    figures: int
+    figures_read: int
+    values: int
+    cost_usd: float | None
+
+
+class ShowcaseCard(_Model):
+    """One folder of ``showcase/``: how it was made, and what its bundle's
+    ``run.json`` records."""
+
+    folder: str
+    title: str
+    about: str
+    commands: list[str]
+    release: str
+    release_url: str
+    tier: ShowcaseTier | None
+    pages: int
+    pictures: int
+    tables: int
+    seconds: int
+    minutes: float
+    picture_description: str
+    granite_vision_tables: bool
+    reading: ShowcaseReading | None
+    viewer: str | None
+    viewer_mb: float | None
+    folder_url: str
+
+
+class Showcase(_Model):
+    paper: Citation
+    licence: str
+    licence_url: str
+    licence_file_url: str
+    pdf_url: str
+    readme_url: str
+    redaction: str
+    cards: list[ShowcaseCard]
+
+
 class SiteData(_Model):
     """What the page reads beside the templates and notes."""
 
@@ -214,6 +291,7 @@ class SiteData(_Model):
     branch: str
     latest: str
     versions: list[VersionView]
+    showcase: Showcase | None = None
 
 
 class IndexEntry(_Model):
@@ -542,6 +620,265 @@ def notes_views(notes: Mapping[str, ReleaseNotes]) -> dict[str, NotesView]:
     }
 
 
+# --- the showcase ---------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ShowcaseFolder:
+    """A folder of ``showcase/`` and how it was made; its numbers are read
+    from its bundle's ``run.json``."""
+
+    path: str
+    title: str
+    about: str
+    commands: tuple[str, ...]
+    viewer: bool = False
+    reading: bool = False
+
+
+SHOWCASE_FOLDERS = (
+    ShowcaseFolder(
+        "fast",
+        "Fast",
+        "The quickest: no vision-language model.",
+        ("amir-batch paper.pdf --picture-description off --no-granite-vision-tables",),
+    ),
+    ShowcaseFolder(
+        "figures-vlm",
+        "Figure descriptions",
+        "Adds a vision-language description of each figure.",
+        ("amir-batch paper.pdf --no-granite-vision-tables",),
+    ),
+    ShowcaseFolder(
+        "default",
+        "The defaults",
+        "What amir-batch does with no options.",
+        ("amir-batch paper.pdf",),
+        viewer=True,
+    ),
+    ShowcaseFolder(
+        "figure-to-data/cloud",
+        "Defaults, then figure to data (cloud)",
+        "The default bundle, then the numbers behind its charts read through "
+        "an API endpoint: the figure images go to OpenRouter.",
+        (
+            "amir-batch paper.pdf",
+            "amir-figdata step <bundle> --config configs/figure-to-data/recommended-cloud.toml",
+        ),
+        viewer=True,
+        reading=True,
+    ),
+)
+SHOWCASE_PAPER = Citation(
+    authors="Safavi-Naini SAA et al.",
+    title=(
+        "Vision-Language and Large Language Model Performance in "
+        "Gastroenterology: GPT, Claude, Llama, Phi, Mistral, Gemma, and "
+        "Quantized Models"
+    ),
+    journal="npj Digital Medicine 8, 797 (2025)",
+    doi="10.1038/s41746-025-02174-0",
+    doi_url="https://doi.org/10.1038/s41746-025-02174-0",
+    arxiv="arXiv:2409.00084",
+    arxiv_url="https://arxiv.org/abs/2409.00084",
+)
+SHOWCASE_LICENCE = "CC BY-NC-ND 4.0"
+SHOWCASE_LICENCE_URL = "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+SHOWCASE_REDACTION = (
+    "This copy omits page 2 of the manuscript (the author-details table) and "
+    "has the two correspondence email addresses on pages 1 and 34 redacted, "
+    "so it holds no one's email."
+)
+
+
+class _Read(BaseModel):
+    """The fields used here of a file another program writes."""
+
+    model_config = ConfigDict(extra="ignore")
+
+
+class _RunEngine(_Read):
+    release: str
+
+
+class _RunTiming(_Read):
+    duration_seconds: float
+
+
+class _RunSummary(_Read):
+    page_count: int
+    pictures_extracted: int
+    tables_extracted: int
+
+
+class _RunEngineConfig(_Read):
+    """``run.json`` -> ``engine_config``: the conversion settings the GPU
+    tiers set, by their record name."""
+
+    picture_description: str | None
+    granite_vision_tables: bool
+
+
+class _RunReading(_Read):
+    method: str
+    model: str | None = None
+    seconds: float
+    figures: dict[str, int]
+    values: int
+    cost_usd: float | None = None
+
+
+class ShowcaseRun(_Read):
+    """What a showcase card shows of its bundle's ``run.json``."""
+
+    engine: _RunEngine
+    timing: _RunTiming
+    output_summary: _RunSummary
+    engine_config: _RunEngineConfig
+    figure_to_data: _RunReading | None = None
+
+
+def _recorded(knob: Knob, value: Any) -> Any:
+    """*value* of *knob* as ``run.json`` writes it."""
+    for written in knob.recorded_values:
+        if written.value == value:
+            return written.recorded
+    return value
+
+
+def fitting_tier(
+    template: PipelineTemplate, config: _RunEngineConfig
+) -> GpuPreset | None:
+    """The smallest GPU tier of *template* whose conversion settings are the
+    ones *config* records. The figure-to-data settings are left out: a cloud
+    reading runs on its endpoint, not on this GPU."""
+    recorded = config.model_dump()
+    knob_ids = sorted(
+        {k for p in template.presets for k in p.knob_values} - _FIGURE_DATA_KNOBS
+    )
+    fields: dict[str, str] = {}
+    for knob_id in knob_ids:
+        path = template.knob(knob_id).record_path or ""
+        field = path.removeprefix("engine_config.")
+        if field == path or field not in recorded:
+            raise ValueError(f"knob {knob_id}: the showcase does not read {path!r}")
+        fields[knob_id] = field
+
+    def fits(preset: GpuPreset) -> bool:
+        return all(
+            recorded[fields[knob_id]]
+            == _recorded(
+                template.knob(knob_id),
+                preset.knob_values.get(knob_id, template.knob(knob_id).default),
+            )
+            for knob_id in knob_ids
+        )
+
+    matches = [preset for preset in template.presets if fits(preset)]
+    return min(matches, key=lambda preset: preset.min_gpu_gb, default=None)
+
+
+def _warn(message: str) -> None:
+    print(f"warning: {message}", file=sys.stderr)
+
+
+def _reading(record: _RunReading) -> ShowcaseReading:
+    return ShowcaseReading(
+        method=record.method,
+        model=record.model,
+        seconds=round(record.seconds),
+        minutes=round(record.seconds / 60, 1),
+        figures=sum(record.figures.values()),
+        figures_read=record.figures.get("read", 0),
+        values=record.values,
+        cost_usd=record.cost_usd,
+    )
+
+
+def build_showcase(
+    root: Path, templates: Mapping[str, PipelineTemplate]
+) -> tuple[Showcase, dict[str, Path]]:
+    """The showcase section from the bundles under *root*, and the viewers
+    the site serves (site path -> source). A folder without ``run.json``
+    (or, for a reading, without its ``figure_to_data`` block) is left out
+    with a warning, as is a missing viewer."""
+    latest = templates[max(templates, key=version_key)] if templates else None
+    cards: list[ShowcaseCard] = []
+    copies: dict[str, Path] = {}
+    for folder in SHOWCASE_FOLDERS:
+        bundle = root / folder.path / SHOWCASE_BUNDLE
+        shown = f"{root.name}/{folder.path}/{SHOWCASE_BUNDLE}"
+        if not (bundle / "run.json").is_file():
+            _warn(f"{shown}/run.json is missing: the {folder.path} card is left out")
+            continue
+        run = ShowcaseRun.model_validate_json(
+            (bundle / "run.json").read_text(encoding="utf-8")
+        )
+        if folder.reading and run.figure_to_data is None:
+            _warn(
+                f"{shown}/run.json has no figure_to_data block: "
+                f"the {folder.path} card is left out"
+            )
+            continue
+        template = next(
+            (t for t in templates.values() if t.tag == run.engine.release), latest
+        )
+        tier = fitting_tier(template, run.engine_config) if template else None
+        viewer = viewer_mb = None
+        if folder.viewer:
+            source = bundle / SHOWCASE_VIEWER
+            if source.is_file():
+                viewer = f"showcase/{folder.path}/{SHOWCASE_VIEWER}"
+                copies[viewer] = source
+                viewer_mb = round(source.stat().st_size / 1e6, 1)
+            else:
+                _warn(f"{shown}/{SHOWCASE_VIEWER} is missing: no viewer link")
+        seconds = run.timing.duration_seconds
+        cards.append(
+            ShowcaseCard(
+                folder=folder.path,
+                title=folder.title,
+                about=folder.about,
+                commands=list(folder.commands),
+                release=run.engine.release,
+                release_url=f"{REPO_URL}/tree/{run.engine.release}",
+                tier=ShowcaseTier(
+                    id=tier.id,
+                    title=tier.title,
+                    min_gpu_gb=tier.min_gpu_gb,
+                    peak_gib=tier.measured.peak_gib if tier.measured else None,
+                )
+                if tier is not None
+                else None,
+                pages=run.output_summary.page_count,
+                pictures=run.output_summary.pictures_extracted,
+                tables=run.output_summary.tables_extracted,
+                seconds=round(seconds),
+                minutes=round(seconds / 60, 1),
+                # run.json writes "off" as null.
+                picture_description=run.engine_config.picture_description or "off",
+                granite_vision_tables=run.engine_config.granite_vision_tables,
+                reading=_reading(run.figure_to_data)
+                if run.figure_to_data is not None
+                else None,
+                viewer=viewer,
+                viewer_mb=viewer_mb,
+                folder_url=f"{REPO_URL}/tree/{BRANCH}/showcase/{folder.path}/{SHOWCASE_BUNDLE}",
+            )
+        )
+    showcase = Showcase(
+        paper=SHOWCASE_PAPER,
+        licence=SHOWCASE_LICENCE,
+        licence_url=SHOWCASE_LICENCE_URL,
+        licence_file_url=f"{REPO_URL}/blob/{BRANCH}/showcase/LICENSE",
+        pdf_url=f"{REPO_URL}/blob/{BRANCH}/showcase/{SHOWCASE_BUNDLE}.pdf",
+        readme_url=f"{REPO_URL}/blob/{BRANCH}/showcase/README.md",
+        redaction=SHOWCASE_REDACTION,
+        cards=cards,
+    )
+    return showcase, copies
+
+
 # --- the site -------------------------------------------------------------------
 
 
@@ -595,7 +932,9 @@ def load_all() -> tuple[dict[str, PipelineTemplate], dict[str, ReleaseNotes]]:
 
 
 def build_site_data(
-    templates: Mapping[str, PipelineTemplate], notes: Mapping[str, ReleaseNotes]
+    templates: Mapping[str, PipelineTemplate],
+    notes: Mapping[str, ReleaseNotes],
+    showcase: Showcase | None = None,
 ) -> SiteData:
     versions = sorted(set(templates) | set(notes), key=version_key, reverse=True)
     if not versions:
@@ -639,7 +978,13 @@ def build_site_data(
                 changes=changes,
             )
         )
-    return SiteData(repo=REPO_URL, branch=BRANCH, latest=versions[0], versions=entries)
+    return SiteData(
+        repo=REPO_URL,
+        branch=BRANCH,
+        latest=versions[0],
+        versions=entries,
+        showcase=showcase,
+    )
 
 
 def _embedded(data: Any) -> str:
@@ -701,10 +1046,23 @@ def site_schema() -> dict[str, Any]:
     }
 
 
-def build() -> dict[str, str]:
-    """Every file of ``website/`` (path relative to it -> text)."""
+@dataclass(frozen=True)
+class SiteFiles:
+    """Every file of ``website/``, by its path there: the ones written
+    (-> text) and the ones copied (-> source)."""
+
+    texts: dict[str, str]
+    copies: dict[str, Path]
+
+    @property
+    def names(self) -> set[str]:
+        return set(self.texts) | set(self.copies)
+
+
+def build(showcase_root: Path = SHOWCASE) -> SiteFiles:
     templates, notes = load_all()
-    site = build_site_data(templates, notes)
+    showcase, copies = build_showcase(showcase_root, templates)
+    site = build_site_data(templates, notes, showcase)
     files = {"index.html": render_page(site, templates, notes)}
     size = len(files["index.html"].encode("utf-8"))
     if size > MAX_PAGE_BYTES:
@@ -730,7 +1088,7 @@ def build() -> dict[str, str]:
         files[f"pipelines/{version}.json"] = template_json(template)
     for version, note in notes.items():
         files[f"pipelines/{version}.notes.json"] = _pretty(note.model_dump(mode="json"))
-    return files
+    return SiteFiles(texts=files, copies=copies)
 
 
 def _on_disk(root: Path) -> set[str]:
@@ -741,41 +1099,70 @@ def _on_disk(root: Path) -> set[str]:
     }
 
 
-def stale(files: Mapping[str, str], root: Path = SITE) -> list[str]:
-    """The files of *root* that differ from *files*, are missing or are
-    left over."""
-    found = sorted(
+def _same_bytes(source: Path, target: Path) -> bool:
+    return (
+        target.is_file()
+        and target.stat().st_size == source.stat().st_size
+        and target.read_bytes() == source.read_bytes()
+    )
+
+
+def stale(files: SiteFiles, root: Path = SITE) -> list[str]:
+    """The files of *root* that differ from *files* (a copy from its
+    source), are missing or are left over."""
+    found = [
         name
-        for name, text in files.items()
+        for name, text in files.texts.items()
         if not (root / name).is_file()
         or (root / name).read_text(encoding="utf-8") != text
-    )
-    return found + sorted(_on_disk(root) - set(files))
+    ]
+    found += [
+        name
+        for name, source in files.copies.items()
+        if not _same_bytes(source, root / name)
+    ]
+    return sorted(found) + sorted(_on_disk(root) - files.names)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None,
+    site_root: Path = SITE,
+    showcase_root: Path = SHOWCASE,
+) -> int:
     parser = argparse.ArgumentParser(description="Build the pipeline site in website/.")
     parser.add_argument(
         "--check", action="store_true", help="exit 1 when website/ is stale"
     )
     args = parser.parse_args(argv)
-    files = build()
-    differing = stale(files)
+    files = build(showcase_root)
+    differing = stale(files, site_root)
     if args.check:
         for name in differing:
             print(f"website/{name}: stale")
         print("website/: " + ("stale; run build_site.py" if differing else "current"))
         return 1 if differing else 0
-    for name in sorted(_on_disk(SITE) - set(files)):
-        (SITE / name).unlink()
+    for name in sorted(_on_disk(site_root) - files.names):
+        target = site_root / name
+        target.unlink()
         print(f"website/{name}: removed")
-    for name, text in files.items():
-        target = SITE / name
+        folder = target.parent
+        while folder != site_root and not any(folder.iterdir()):
+            folder.rmdir()
+            folder = folder.parent
+    for name, text in files.texts.items():
+        target = site_root / name
         if target.is_file() and target.read_text(encoding="utf-8") == text:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
         print(f"website/{name}: written ({len(text.encode('utf-8')):,} bytes)")
+    for name, source in files.copies.items():
+        target = site_root / name
+        if _same_bytes(source, target):
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+        print(f"website/{name}: copied ({target.stat().st_size:,} bytes)")
     return 0
 
 

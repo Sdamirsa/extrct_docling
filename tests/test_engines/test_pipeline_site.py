@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 
 """The pipeline site (``website/``) and the README's pipeline diagram
-against the templates and notes they are built from, and every command the
-site's GPU picker can show against ``amir-batch`` itself."""
+against the templates and notes they are built from, every command the
+site's GPU picker can show against ``amir-batch`` itself, and the showcase
+cards against their bundles' ``run.json``."""
 
 from __future__ import annotations
 
@@ -81,6 +82,53 @@ def _plain(value: Any) -> Any:
     return str(value) if isinstance(value, Path) else value
 
 
+def _showcase_bundle(
+    root: Path,
+    folder: str,
+    *,
+    seconds: float,
+    pages: int,
+    pictures: int,
+    tables: int,
+    picture_description: str | None,
+    granite_vision_tables: bool,
+    figure_to_data: dict[str, Any] | None = None,
+    viewer: bytes | None = None,
+) -> Path:
+    """A showcase bundle under *root* as ``amir-batch`` writes it, with the
+    latest release's tag and the fields the site does not read beside."""
+    template = load_template(release_versions()[-1])
+    assert template is not None
+    bundle = root / folder / "Public-test-manuscript"
+    bundle.mkdir(parents=True)
+    record: dict[str, Any] = {
+        "schema_version": "extrct.run/1",
+        "engine": {"name": "extrct_docling", "release": template.tag},
+        "status": "ConversionStatus.SUCCESS",
+        "timing": {
+            "started_at": "2026-11-29T17:04:05+00:00",
+            "duration_seconds": seconds,
+        },
+        "engine_config": {
+            "picture_description": picture_description,
+            "granite_vision_tables": granite_vision_tables,
+            "images_scale": 1.5,
+        },
+        "output_summary": {
+            "page_count": pages,
+            "pictures_extracted": pictures,
+            "tables_extracted": tables,
+            "error_count": 0,
+        },
+    }
+    if figure_to_data is not None:
+        record["figure_to_data"] = figure_to_data
+    (bundle / "run.json").write_text(json.dumps(record), encoding="utf-8")
+    if viewer is not None:
+        (bundle / "preview.embedded.html").write_bytes(viewer)
+    return bundle
+
+
 def test_readme_draws_the_latest_frozen_template() -> None:
     """The diagram between the README markers is the one the newest frozen
     template gives, with every pipeline step drawn once (provenance's
@@ -139,6 +187,143 @@ def test_website_is_self_contained_and_a_fresh_build(site: ModuleType) -> None:
     assert site.stale(site.build()) == [], (
         "website/ is stale: run scripts/pipeline/build_site.py"
     )
+
+
+def test_showcase_cards_show_what_each_run_json_records(
+    site: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Each card's numbers are its bundle's ``run.json``; its GPU tier is the
+    smallest one whose settings that run.json records (a default-folder
+    bundle converted without Granite-Vision tables lands on that tier, not
+    on the defaults'); its viewer is a file the site copies. A folder with
+    no run.json, or a reading folder whose run.json has no reading, is left
+    out with a warning."""
+    root = tmp_path / "showcase"
+    default = _showcase_bundle(
+        root,
+        "default",
+        seconds=150.4,
+        pages=7,
+        pictures=3,
+        tables=2,
+        picture_description="granite_vision_4b",
+        granite_vision_tables=False,
+        viewer=b"<!doctype html>" + b"x" * 2_500_000,
+    )
+    _showcase_bundle(
+        root,
+        "fast",
+        seconds=20,
+        pages=7,
+        pictures=3,
+        tables=2,
+        picture_description=None,
+        granite_vision_tables=False,
+    )
+    _showcase_bundle(
+        root,
+        "figure-to-data/cloud",
+        seconds=150.4,
+        pages=7,
+        pictures=3,
+        tables=2,
+        picture_description="granite_vision_4b",
+        granite_vision_tables=True,
+        figure_to_data={
+            "method": "cloud",
+            "model": "vendor/some-model",
+            "seconds": 95.2,
+            "figures": {"read": 2, "no_data": 1, "not_read": 1},
+            "values": 41,
+            "cost_usd": 0.1234,
+            "embedded": 4,
+        },
+        viewer=b"<!doctype html>cloud",
+    )
+    (root / "figures-vlm").mkdir()
+    templates, _ = site.load_all()
+
+    showcase, copies = site.build_showcase(root, templates)
+
+    cards = {card.folder: card for card in showcase.cards}
+    assert list(cards) == ["fast", "default", "figure-to-data/cloud"]
+    card = cards["default"]
+    assert (card.pages, card.pictures, card.tables) == (7, 3, 2)
+    assert (card.seconds, card.minutes) == (150, 2.5)
+    assert card.picture_description == "granite_vision_4b"
+    assert card.granite_vision_tables is False
+    assert card.tier is not None and card.tier.id == "gpu-16gb"
+    assert cards["fast"].picture_description == "off"
+    assert cards["fast"].tier is not None and cards["fast"].tier.id == "no-gpu"
+    assert cards["figure-to-data/cloud"].tier is not None
+    assert cards["figure-to-data/cloud"].tier.id == "gpu-24gb"
+    reading = cards["figure-to-data/cloud"].reading
+    assert reading is not None
+    assert (reading.method, reading.model) == ("cloud", "vendor/some-model")
+    assert (reading.values, reading.figures_read, reading.figures) == (41, 2, 4)
+    assert (reading.seconds, reading.minutes, reading.cost_usd) == (95, 1.6, 0.1234)
+    assert card.reading is None and cards["fast"].viewer is None
+    assert card.viewer_mb == 2.5
+    assert copies == {
+        card.viewer: default / "preview.embedded.html",
+        cards["figure-to-data/cloud"].viewer: root
+        / "figure-to-data/cloud/Public-test-manuscript/preview.embedded.html",
+    }
+    warned = capsys.readouterr().err
+    assert "figures-vlm" in warned
+
+    # A reading folder converted but not yet read is no reading card.
+    record = root / "figure-to-data/cloud/Public-test-manuscript/run.json"
+    without = json.loads(record.read_text(encoding="utf-8"))
+    del without["figure_to_data"]
+    record.write_text(json.dumps(without), encoding="utf-8")
+    showcase, copies = site.build_showcase(root, templates)
+    assert [c.folder for c in showcase.cards] == ["fast", "default"]
+    assert list(copies) == [card.viewer]
+    assert "figure_to_data" in capsys.readouterr().err
+
+
+def test_check_fails_when_a_viewer_copy_differs_from_its_bundle(
+    site: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``build_site.py`` copies each card's viewer into the site; ``--check``
+    passes on that site and fails, naming the copy, once the copy no
+    longer has its bundle's bytes; building again restores it, and a
+    folder gone from the showcase takes its copy with it."""
+    show = tmp_path / "showcase"
+    web = tmp_path / "website"
+    bundle = _showcase_bundle(
+        show,
+        "default",
+        seconds=60,
+        pages=7,
+        pictures=3,
+        tables=2,
+        picture_description="granite_vision_4b",
+        granite_vision_tables=True,
+        viewer=b"<!doctype html><p>viewer</p>",
+    )
+    copy = web / "showcase" / "default" / "preview.embedded.html"
+
+    assert site.main([], site_root=web, showcase_root=show) == 0
+    assert copy.read_bytes() == (bundle / "preview.embedded.html").read_bytes()
+    assert site.main(["--check"], site_root=web, showcase_root=show) == 0
+    capsys.readouterr()
+
+    copy.write_bytes(b"<!doctype html><p>VIEWER</p>")
+    assert site.main(["--check"], site_root=web, showcase_root=show) == 1
+    assert (
+        "website/showcase/default/preview.embedded.html: stale"
+        in capsys.readouterr().out
+    )
+
+    assert site.main([], site_root=web, showcase_root=show) == 0
+    assert site.main(["--check"], site_root=web, showcase_root=show) == 0
+
+    (bundle / "run.json").unlink()
+    assert site.main([], site_root=web, showcase_root=show) == 0
+    assert not (web / "showcase").exists()
+    assert site.main(["--check"], site_root=web, showcase_root=show) == 0
 
 
 def test_each_gpu_tier_command_sets_what_the_tier_says(

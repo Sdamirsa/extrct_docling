@@ -14,7 +14,7 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=5120]
-        exclude: ^(showcase|data/test)/  # committed example bundle; release-set inputs and conversions
+        exclude: ^(showcase|data/test|website/showcase)/  # committed example bundle and the site's copies of its viewers; release-set inputs and conversions
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.5
     hooks:

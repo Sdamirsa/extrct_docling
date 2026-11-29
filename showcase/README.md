@@ -154,3 +154,11 @@ typing), on a clean checkout of the tag (`git_dirty: false`), from the
 trimmed paper above. Each `run.json` has the engine release, the git commit
 and the exact package versions. Reproduce any folder with the command in the
 table above plus `-o <dir>`.
+
+Each folder also has its pipeline page,
+`pipeline_extrct_docling-2.131.0-r9.html`: the release's pipeline with the
+settings against its defaults, the checks and, in `figure-to-data/cloud/`,
+the figure reading per route ([RUN.md § The pipeline page of an output
+folder](../RUN.md#the-pipeline-page-of-an-output-folder)). r9 writes no such
+page; these are drawn by the code after r9 (commit 4a472d16), which reads
+the bundles and changes none of them.

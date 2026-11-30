@@ -668,6 +668,18 @@ SHOWCASE_FOLDERS = (
         viewer=True,
         reading=True,
     ),
+    ShowcaseFolder(
+        "figure-to-data/ollama",
+        "Defaults, then figure to data (local)",
+        "The default bundle, then the numbers behind its charts read on this "
+        "machine by Gemma 4 26B (4-bit) in Ollama: nothing leaves the machine.",
+        (
+            "amir-batch paper.pdf",
+            "amir-figdata step <bundle> --config configs/figure-to-data/recommended-local.toml",
+        ),
+        viewer=True,
+        reading=True,
+    ),
 )
 SHOWCASE_PAPER = Citation(
     authors="Safavi-Naini SAA et al.",

@@ -1,0 +1,106 @@
+Figure pictures_3 of Public-test-manuscript, page 17
+Image: figure.png, 1090 x 1537 px
+Caption in the paper: Figure 4. LLM Performance on Text-Only Gastroenterology Multiple-choice Questions.
+
+Charts found by layout analysis: 2 (box = [x0, y0, x1, y1] on a 0-1000 grid of the image, x from the left, y from the top). The analysis can be wrong: trust the image.
+- chart 1, box [17, 1, 993, 672], crop panel-1.png, y ticks GPT-3.5 Web | GPT-3.5 API- | GPT-4 Web- | GPT-4 API- | GPT-4o API- | GPT-4omini API- | Claude3-Hiaku Web- | Claude3-Haiku API- | Claude3-Sonnet Web- | Claude3-Sonnet API- | Claude3-Opus Web- | Claude3-Opus API. | Claude3.5-Sonnet API. | Mistralv2-7b Poe- | Mistralv2-7b-Q8 Local- | Mistral-Large Poe- | Mixtral-8x7b Poe- | Llama2-7b Poe | Llama2-7b-Q8 Local | medicineLLM-7b-Q8 Local- | Llama2-13b Poe- | Llama2-13b-Q5 Local- | Llama2-70b Poe- | Llama3-8b Poe- (categorical), x ticks Mistralv2-7b Poe- | 40.7% (categorical)
+- chart 2, box [17, 672, 993, 998], crop panel-2.png, y ticks Llama3.1-8b Poe- | Llama3.1-70b Poe- | Llama3.1-405b Poe- | Gemini Web | GeminiAdvanced Web- | Gemma2-9b Poe- | Gemma2-9b-Q8 Local- | Gemma2-27b Poe- | Phi3-3b-Q16 Local- | Phi3-14b-Q6 Local | 0 (categorical), x ticks 0 | 20 | 40 | 60 | 80 | 100 (linear)
+
+Text printed in chart 1 (text @ x,y on a 0-1000 grid of that chart's crop):
+All 2022 ACG questions (N = 300) @ 619,13
+47.7% @ 527,102
+GPT-3.5 Web @ 168,104
+GPT-3.5 API- @ 174,134
+46.0% @ 515,132
+GPT-4 Web- @ 175,163
+66.0% @ 661,162
+GPT-4 API- @ 183,194
+66.0% @ 661,193
+GPT-4o API- @ 177,223
+73.7% @ 716,223
+GPT-4omini API- @ 158,253
+56.0% @ 587,253
+Claude3-Hiaku Web- @ 138,312
+[50.0%] @ 544,314
+Claude3-Haiku API- @ 143,342
+50.3% @ 547,344
+Claude3-Sonnet Web- @ 133,372
+55.3% @ 583,375
+Claude3-Sonnet API- @ 139,402
+52.3% @ 561,405
+Claude3-Opus Web- @ 141,432
+65.7% @ 658,435
+Claude3-Opus API. @ 146,462
+66.0% @ 661,466
+Claude3.5-Sonnet API. @ 130,492
+74.0% @ 719,496
+Mistralv2-7b Poe- @ 151,558
+40.7% @ 476,557
+Mistralv2-7b-Q8 Local- @ 130,589
+37.3% @ 452,587
+Mistral-Large Poe- @ 149,619
+60.3% @ 619,617
+Mixtral-8x7b Poe- @ 151,648
+54.3% @ 576,647
+30.7% @ 403,707
+Llama2-7b Poe @ 160,710
+30.3% @ 401,739
+Llama2-7b-Q8 Local @ 139,741
+27.0% @ 376,769
+medicineLLM-7b-Q8 Local- @ 113,772
+Llama2-13b Poe- @ 154,801
+33.0% @ 419,798
+Llama2-13b-Q5 Local- @ 133,831
+33.4% @ 423,830
+Llama2-70b Poe- @ 155,860
+37.3% @ 451,860
+Llama3-8b Poe- @ 160,891
+43.3% @ 495,891
+Llama3-8b-Q8 Local- @ 139,921
+31.0% @ 404,920
+OpenBioLLM-8b-Q8 Local- @ 117,950
+29.0% @ 390,952
+Llama3-70b Poe- @ 154,980
+54.7% @ 578,982
+
+Text printed in chart 2 (text @ x,y on a 0-1000 grid of that chart's crop):
+Llama3.1-8b Poe- @ 151,18
+43.0% @ 493,24
+Llama3.1-70b Poe- @ 145,78
+58.3% @ 605,88
+Llama3.1-405b Poe- @ 141,143
+64.0% @ 646,149
+41.3% @ 481,274
+Gemini Web @ 171,279
+GeminiAdvanced Web- @ 128,340
+51.7% @ 554,334
+Gemma2-9b Poe- @ 152,402
+44.7% @ 504,399
+Gemma2-9b-Q8 Local- @ 129,462
+45.3% @ 510,462
+Gemma2-27b Poe- @ 147,526
+[50.0%] @ 545,523
+Correct @ 329,545
+2OP @ 314,598
+Phi3-3b-Q16 Local- @ 142,653
+EOP @ 315,652
+42.7% @ 491,650
+NOP @ 315,705
+Phi3-14b-Q6 Local @ 141,714
+48.7% @ 534,712
+Error @ 319,759
+Incorrect @ 336,812
+Quantized Model @ 115,867
+0 @ 231,914
+20 @ 378,914
+40 @ 524,912
+60 @ 670,912
+80 @ 816,911
+100 @ 962,912
+Fine-tuned Model @ 117,945
+Percentage @ 639,972
+
+Text printed outside the charts (legend, titles; text @ x,y on a 0-1000 grid of the image):
+(none found)
+
+Part of this text was read by OCR and can hold misreads; the image decides.

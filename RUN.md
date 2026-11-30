@@ -235,9 +235,10 @@ candidates, some of them grids of up to eleven charts). The latest round,
 showcase paper 148 and 378 of 573 values right, reading in 2,023 and 421 s.
 With the two recommended configs on the r7 showcase bundle (2026-11-20,
 `cloud` at effort medium): 5.0 min and 0.69 USD (cloud), 52 min (local),
-prepare to embed. On the r9 showcase bundle (2026-11-29, the 67-page copy):
-4.0 min and 0.72 USD (cloud), 11 of 12 candidates read, 530 values
-(`showcase/README.md`).
+prepare to embed. On the r9 showcase bundle (the 67-page copy): 4.0 min
+and 0.72 USD (cloud, 2026-11-29), 33.4 min (local, 2026-11-30), each 11 of
+12 candidates read; 530 and 1,531 values returned, of which 258 and 148 of
+the six main figures' 573 are right (`showcase/README.md`).
 
 **The cloud method's API key.** The method reads the variable named by
 `--figure-data-key-env` (`amir-figdata`: `--api-key-env`; a config:

@@ -1,10 +1,10 @@
 # Showcase: one paper, three conversion configs, and the figure-to-data step
 
 Same input, three `amir-batch` configurations, full output committed for each;
-then the figure-to-data step on the default bundle with the recommended cloud
-config. Pick the folder that matches your hardware and open its
-`preview.embedded.html`; the pipeline site shows the default viewer and the
-figure-to-data viewer directly.
+then the figure-to-data step on the default bundle with each recommended
+config, cloud and local. Pick the folder that matches your hardware and open
+its `preview.embedded.html`; the pipeline site shows the default viewer and
+the two figure-to-data viewers directly.
 
 **Input:** [`Public-test-manuscript.pdf`](Public-test-manuscript.pdf):
 *Vision-Language and Large Language Model Performance in Gastroenterology*
@@ -27,14 +27,16 @@ pages 1 and 34 (now 33) are removed from the text. Nothing else changed.
 | [`figures-vlm/`](figures-vlm/Public-test-manuscript/) | `amir-batch paper.pdf --no-granite-vision-tables` | + VLM description | TableFormer | ≥ 16 GB (peak 11.5 GiB) | **2.2 min** |
 | [`default/`](default/Public-test-manuscript/) | `amir-batch paper.pdf` | + VLM description | each table by the model that has its text | ≥ 24 GB (peak 18.8 GiB) | **3.1 min** |
 | [`figure-to-data/cloud/`](figure-to-data/cloud/Public-test-manuscript/) | `default/` + `amir-figdata step <bundle> --config configs/figure-to-data/recommended-cloud.toml` | + the numbers behind the charts, read by Claude Sonnet 5.5 | as `default/` | as `default/` | + **4.0 min**, 0.72 USD |
+| [`figure-to-data/ollama/`](figure-to-data/ollama/Public-test-manuscript/) | `default/` + `amir-figdata step <bundle> --config configs/figure-to-data/recommended-local.toml` | + the numbers behind the charts, read on this machine by Gemma 4 26B (4-bit) in Ollama | as `default/` | as `default/`; the model takes 15 GB while it reads, after the conversion | + **33.4 min**, no cost |
 
 \*The runs that produced these folders: NVIDIA GB10 (DGX Spark), release
 `extrct_docling-v2.131.0-r9` (Docling v2.131.0), from a clean checkout of
-the tag, 2026-11-29, nothing else on the GPU. Time = the `amir-batch`
+the tag, nothing else on the GPU; the conversions and the cloud reading on
+2026-11-29, the local reading on 2026-11-30. Time = the `amir-batch`
 duration (conversion + figure typing + all outputs) as `run.json` records
 it (`timing.duration_seconds`: 53, 132 and 183 s), or the duration of the
 figure-to-data step from prepare to embed (`run.json` →
-`figure_to_data.seconds`: 243 s). The peaks are the GPU memory of the
+`figure_to_data.seconds`: 243 and 2,002 s). The peaks are the GPU memory of the
 conversion process, measured on 2026-10-01/02 on Docling v2.131.0 before
 the fork's first release (`.claude/AMIR_STAGE.md`), and not measured again
 since.
@@ -42,9 +44,9 @@ since.
 The conversion calls no external API: it runs locally. Its only VLM is
 [Granite-Vision 4.1-4B](https://huggingface.co/ibm-granite/granite-vision-4.1-4b)
 (HF `transformers`; vLLM is used instead when installed). The figure-to-data
-step with the cloud config sends the chart images to OpenRouter. The local
-config (Gemma 4 26B in Ollama, `configs/figure-to-data/recommended-local.toml`)
-has no folder here yet.
+step with the cloud config sends the chart images to OpenRouter; with the
+local config (Gemma 4 26B in Ollama,
+`configs/figure-to-data/recommended-local.toml`) nothing leaves the machine.
 
 ## 🔍 What actually changes between configs
 
@@ -91,27 +93,38 @@ held 0.95 of their printed words with the routing, none without
 
 ## 📈 The figure-to-data step
 
-`figure-to-data/cloud/` is `default/` with the step run on it: for every
-chart, the values it shows, written at the figure in the HTML, the markdown,
-the chunks, `document.json` and the viewer (a `data` tag on the figure),
-each with the note that these are a model's readings, not the authors'
-numbers. The full reading of a figure is in
+`figure-to-data/cloud/` and `figure-to-data/ollama/` are `default/` with the
+step run on it, once with each recommended config: for every chart, the
+values it shows, written at the figure in the HTML, the markdown, the
+chunks, `document.json` and the viewer (a `data` tag on the figure), each
+with the note that these are a model's readings, not the authors' numbers.
+The full reading of a figure is in
 `figure-to-data/<figure>/figure-to-data.md`, with what the model was given.
 
-| | Chart candidates | Read | No data | Not read | Values | Time | Cost |
+| | Chart candidates | Read | No data | Not read | Values returned | Time | Cost |
 |---|---|---|---|---|---|---|---|
 | cloud: Claude Sonnet 5.5 through OpenRouter, effort medium | 12 | 11 | 1 | 0 | 530 | 4.0 min | 0.72 USD |
+| local: Gemma 4 26B (4-bit) in Ollama | 12 | 11 | 0 | 1 | 1,531 | 33.4 min | none |
 
-The one "no data" is a strip of per-question results coloured like a
-heatmap, which the model judged not to be a chart with values.
+The one figure without values is the same in both: a strip of per-question
+results coloured like a heatmap, which the cloud model judged not to be a
+chart with values and the local model returned no values for.
 
-Measured on this paper against a hand-made truth of its six main figures
-(573 values, the chart-to-data mini bench, `docs/mini-bench/chart-to-data/`,
-round 5 and a check run of 2026-11-20, on the r7 bundle): the cloud config
-returned 258 of them within 5 % of the axis at effort medium (378 at high,
-which costs half as much again), the local one 148 (it returns more values,
-and far fewer of them are right); of the values the cloud model returned at
-medium, 96 % were right. Unlabelled values of dense charts are what medium
+**Values returned is not values right.** Both folders scored against a
+hand-made truth of the paper's six main figures (573 values, the
+chart-to-data mini bench, `docs/mini-bench/chart-to-data/`: its
+`scripts/compare_bundles.py` with round 5's truth, 2026-11-30):
+
+| | Six main figures: returned | right, within 5 % of the axis | share right | Five dense figures: sampled bars right, of 60 |
+|---|---|---|---|---|
+| cloud | 268 | **258** | 96 % | 30 |
+| local | 361 | **148** | 41 % | 9 |
+
+The local model returns more values, and far fewer of them are right: on
+the confusion matrix of the answer extraction (page 57, a printed count in
+every cell) it returned 27 values and none of the 63 printed ones. At effort
+high the cloud config got 378 of the 573 (round 5, on the r7 bundle), at
+half as much cost again; unlabelled values of dense charts are what medium
 leaves out. Both configs are in
 [`../configs/figure-to-data/`](../configs/figure-to-data/README.md).
 
@@ -133,7 +146,7 @@ Public-test-manuscript/
 ├── provenance.html         🧾 the steps this bundle went through, with their settings and models
 ├── methods.md              🧾 a methods paragraph for a paper that used this bundle
 ├── check.json              ✅ self-check of the bundle (see below)
-├── figure-to-data/         📈 figure-to-data folder only: one folder per chart, the run records
+├── figure-to-data/         📈 figure-to-data folders only: one folder per chart, the run records
 └── images/                 🖼️ page renders + crops
 ```
 
@@ -148,17 +161,19 @@ chunks, no degenerate table, no table whose cells miss printed words.
 
 ## 🧾 Versions
 
-All folders were made on 2026-11-29 from release
-`extrct_docling-v2.131.0-r9` (Docling v2.131.0, with BiomedCLIP figure
-typing), on a clean checkout of the tag (`git_dirty: false`), from the
-trimmed paper above. Each `run.json` has the engine release, the git commit
+All folders were made from release `extrct_docling-v2.131.0-r9` (Docling
+v2.131.0, with BiomedCLIP figure typing), on a clean checkout of the tag
+(`git_dirty: false`), from the trimmed paper above: the conversions and the
+cloud reading on 2026-11-29, the local reading on 2026-11-30. Each `run.json` has the engine release, the git commit
 and the exact package versions. Reproduce any folder with the command in the
 table above plus `-o <dir>`.
 
 Each folder also has its pipeline page,
 `pipeline_extrct_docling-2.131.0-r9.html`: the release's pipeline with the
-settings against its defaults, the checks and, in `figure-to-data/cloud/`,
-the figure reading per route ([RUN.md § The pipeline page of an output
+settings against its defaults, the checks and, in the two
+`figure-to-data/` folders, the figure reading per route ([RUN.md § The
+pipeline page of an output
 folder](../RUN.md#the-pipeline-page-of-an-output-folder)). r9 writes no such
-page; these are drawn by the code after r9 (commit 4a472d16), which reads
-the bundles and changes none of them.
+page; these are drawn by the code after r9 (commit 4a472d16; the
+`figure-to-data/ollama/` page by commit d3b09b7e, with the same `docling/`
+code), which reads the bundles and changes none of them.

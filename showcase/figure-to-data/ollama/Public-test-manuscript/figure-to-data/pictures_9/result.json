@@ -1,0 +1,52 @@
+{
+ "mode": "measured",
+ "method": "ollama",
+ "backend": "ollama",
+ "model": "gemma4:26b-a4b-it-qat",
+ "panel_split": "listed",
+ "seconds": 5.75,
+ "calls": [
+  {
+   "panel": null,
+   "prompt": "overview",
+   "wall_s": 2.682,
+   "total_s": 2.681,
+   "load_s": 0.4,
+   "prompt_eval_s": 0.871,
+   "eval_s": 1.219,
+   "prompt_tokens": 1332,
+   "eval_tokens": 78,
+   "cut": false,
+   "cost_usd": null,
+   "turns": null,
+   "tool_calls": null
+  },
+  {
+   "panel": "1",
+   "prompt": "grounded",
+   "wall_s": 2.892,
+   "total_s": 2.89,
+   "load_s": 0.324,
+   "prompt_eval_s": 0.976,
+   "eval_s": 1.404,
+   "prompt_tokens": 1676,
+   "eval_tokens": 87,
+   "cut": false,
+   "cost_usd": null,
+   "turns": null,
+   "tool_calls": null
+  }
+ ],
+ "ollama_ps": [
+  {
+   "name": "gemma4:26b-a4b-it-qat",
+   "size": 15648906280,
+   "size_vram": 15648906280,
+   "context_length": 16384,
+   "expires_at": "2026-11-30T10:35:22.92530407+01:00"
+  }
+ ],
+ "issues": [
+  "the rule splitter finds 5 chart(s), the model lists 1: read whole"
+ ]
+}

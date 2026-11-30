@@ -1,0 +1,242 @@
+Figure pictures_14 of Public-test-manuscript, page 65
+Image: figure.png, 853 x 1706 px
+Caption in the paper: Supplementary Figure S8. Performance stratified by the question length
+
+Charts found by layout analysis: 8 (box = [x0, y0, x1, y1] on a 0-1000 grid of the image, x from the left, y from the top). The analysis can be wrong: trust the image.
+- chart 1, box [1, 0, 110, 291], crop panel-1.png, x ticks GPT-3.5 Web | GPT-3.5 API (categorical)
+- chart 2, box [110, 4, 998, 329], crop panel-2.png, y ticks 54.5 | 62.6 | 71.7 | 76.8 (linear), x ticks GPT-4 Web | GPT-4 API | GPT 4-AP | GPT-4omini API | Claude3-Hiaku Web | Claude3-Haiku APi | Claude3-Sonnet Web | Claude3-Sonnet API | Claude3-Opus Web | Ca -Pl | Claude3.5-Sonnet API | Mistralv2-7b Poe | Mistralv2-7b-Q8 Local | Mistral-Large Poe | Mixtral-8x7b Poe | Liama2-7b Poe | Liama2-13b Poe | Liama2-13b-Q5 Local | Llama2-70b Poe | Llama3-8b Poe | Llama3-8b-Q8 Local | OpenBioLLM-8b-Q8 Local | Llama3-70b Poe | Llama3.1-8b Poe (categorical)
+- chart 3, box [7, 335, 120, 627], crop panel-3.png, y ticks 20 | 40 | 60 | 80 | 100 (linear), x ticks GPT-3.5 Web | GPT-3.5 API (categorical)
+- chart 4, box [1, 670, 120, 962], crop panel-4.png, y ticks 20 | 40 | 60 | 100 (linear), x ticks GPT-3.5 Web | GPT-3.5 AP1 (categorical)
+- chart 5, box [120, 339, 422, 988], crop panel-5.png, x ticks GPT-4 Web | GPT-4 API | GPT-40 API | GPT-4omini API | Claude3-Hiaku Web | Claude3-Sonnet Web | Claude3-Sonnet API | Ca s-wveb | Claude3-Opus API | Claude3.5-Sonnet API | Mistralv2-7b Poe | Mistralv2-7b-Q8 Local | Mistral-Large Poe (categorical)
+- chart 6, box [422, 339, 706, 999], crop panel-6.png, x ticks Mixtral-8x7b Poe | Llama2-7b Poe | medicineLLM-7b-Q8 Local | Llama2-13b Poe | Llama2-13b-Q5 Local | Lama2-70b Poe | OpenBioLLM-8b-Q8 Local | Liama3-70b Poe | Llama3.1-8b Poe | Llama3.1-70b Poe (categorical)
+- chart 7, box [706, 352, 886, 988], crop panel-7.png
+- chart 8, box [886, 352, 998, 965], crop panel-8.png, y ticks 42.4 | 43.1 (linear)
+
+Text printed in chart 1 (text @ x,y on a 0-1000 grid of that chart's crop):
+100 @ 376,93
+80 @ 435,246
+60 @ 430,397
+Percentage @ 156,456
+40 @ 430,550
+20 @ 430,702
+0 @ 468,852
+GPT-3.5 Web @ 763,935
+GPT-3.5 API @ 968,929
+
+Text printed in chart 2 (text @ x,y on a 0-1000 grid of that chart's crop):
+Question type: Long (N = 99) @ 476,14
+Correct @ 945,65
+20P @ 931,95
+EOP @ 931,126
+NOP @ 931,158
+Error @ 934,190
+Incorrect @ 950,222
+77.8% @ 305,294
+76.8% @ 96,301
+71.7% @ 76,334
+62.6% @ 54,397
+63.6% @ 736,392
+55.50.0% @ 223,438
+54.5% @ 120,449
+54.:54 5% @ 403,452
+55.6% 55.6% @ 692,444
+53.5% @ 873,458
+52.5% @ 937,467
+49.5% @ 807,487
+42.142.4% @ 19,532
+42.4% @ 351,534
+42.4% @ 921,534
+40.4% @ 577,549
+38.4% @ 371,558
+29.3% @ 624,624
+26.3% @ 464,644
+23.2% @ 645,665
+PE @ 508,678
+GPT-4 Web @ 20,816
+GPT-4 API @ 46,810
+GPT 4-AP @ 66,816
+Gemini Web @ 748,823
+GPT-4omini API @ 79,834
+Mistralv2-7b Poe @ 303,842
+Mistral-Large Poe @ 349,846
+Mixtral-8x7b Poe @ 372,842
+Liama2-7b Poe @ 423,834
+Liama2-13b Poe @ 487,839
+Llama2-70b Poe @ 534,840
+Llama3-8b Poe @ 559,834
+Llama3-70b Poe @ 625,839
+Llama3.1-8b Poe @ 646,841
+Germmpoe @ 783,842
+Claude3-Hiaku Web @ 116,854
+Claude3-Haiku APi @ 141,850
+Claude3-Sonnet Web @ 159,860
+Claude3-Sonnet API @ 184,855
+Claude3-Opus Web @ 207,852
+Ca -Pl @ 233,847
+Llama3-8b-Q8 Local @ 571,856
+Llama3.1-70b Poe @ 666,847
+Lama3.1-405b Poe @ 687,854
+Gemma2-27b Poe @ 826,847
+Phi3-3b-Q16 Local @ 871,847
+Phi3-14b-Q6 Local @ 894,851
+Claude3.5-Sonnet API @ 248,864
+Mistralv2-7b-Q8 Local @ 316,864
+Liama2-13b-Q5 Local @ 499,862
+GeminiAdvanced Web @ 749,866
+Gemma2-9b-Q8 Local @ 796,863
+OpenBioLLM-8b-Q8 Local @ 583,877
+
+Text printed in chart 3 (text @ x,y on a 0-1000 grid of that chart's crop):
+100 @ 323,97
+80 @ 365,247
+60 @ 365,399
+Percentage @ 99,455
+51.5g @ 974,539
+40 @ 370,550
+20 @ 359,700
+0 @ 401,851
+GPT-3.5 Web @ 688,933
+GPT-3.5 API @ 891,928
+
+Text printed in chart 4 (text @ x,y on a 0-1000 grid of that chart's crop):
+100 @ 351,97
+08 @ 396,247
+60 @ 396,400
+Percentage @ 144,456
+40 @ 396,548
+20 @ 391,701
+0 @ 431,851
+GPT-3.5 Web @ 698,935
+GPT-3.5 AP1 @ 881,930
+
+Text printed in chart 5 (text @ x,y on a 0-1000 grid of that chart's crop):
+75.8% @ 246,154
+0.72.7722.7% @ 797,166
+56.6% @ 591,220
+52.5% @ 529,234
+49.5% @ 657,243
+46.5% @ 58,254
+45.5% @ 461,257
+41.4% @ 1000,271
+GPT-4 Web @ 27,409
+GPT-40 API @ 165,408
+GPT-4omini API @ 202,418
+Claude3-Haiku API @ 382,426
+Cau -eb @ 578,426
+Claude3-Opus API @ 653,425
+Mistralv2-7b Poe @ 859,422
+Mistral-Large Poe @ 994,424
+Claude3-Hiaku Web @ 308,428
+Claude3-Sonnet Web @ 436,430
+Mistralv2-7b-Q8 Local @ 895,433
+71.6% @ 849,686
+08.0% @ 266,697
+64.7% @ 128,710
+60.1618% @ 758,720
+58.8% 58.8% @ 254,729
+52.0% @ 457,752
+51.0% @ 659,756
+491490% @ 25,762
+GPT-4 Web @ 27,926
+GPT-4 API @ 107,923
+GPT-40 API @ 167,925
+GPT-4omini API @ 205,935
+Mistralv2-7b Poe @ 859,939
+Mistral-Large Poe @ 994,940
+Claude3-Hiaku Web @ 308,945
+Claude3-Sonnet API @ 510,945
+Ca s-wveb @ 576,944
+Claude3-Opus API @ 653,942
+Claude3-Sonnet Web @ 432,948
+Claude3.5-Sonnet API @ 700,949
+Mistralv2-7b-Q8 Local @ 893,950
+
+Text printed in chart 6 (text @ x,y on a 0-1000 grid of that chart's crop):
+Question type: Medium (N = 99) @ 386,7
+62.6% @ 138,197
+59.6% @ 996,206
+55.5% @ 202,219
+48.5% @ 777,243
+41.4% @ 0,266
+39.4% @ 705,273
+35.4% @ 64,287
+33.3% @ 353,293
+28.3% @ 632,310
+Llama2-7b Poe @ 223,410
+Liama2-70b Poe @ 572,413
+Llama3-8b Poe @ 651,410
+Liama3-70b Poe @ 855,413
+Mixtral-8x7b Poe @ 66,415
+Llama2-13b Poe @ 430,414
+Llama3.1-8b Poe @ 924,414
+Liama3.1-70b Poe @ 986,417
+Llama2-13b-Q5 Local @ 461,424
+Question type: Short (N = 102) @ 384,516
+63.7% @ 138,700
+52.9% @ 205,736
+49.0% @ 990,750
+44.1% @ 781,766
+38.238.2% @ 33,786
+38.6% @ 636,784
+32.4% 32.432.4%32.1% @ 531,806
+28.4% @ 419,817
+Mixtral-8x7b Poe @ 66,922
+Llama2-7b Poe @ 221,919
+Llama2-13b Poe @ 424,923
+Lama2-70b Poe @ 568,922
+Liama3-70b Poe @ 857,921
+Llama3.1-8b Poe @ 921,923
+Llama3.1-70b Poe @ 983,926
+medicineLLM-7b-Q8 Local @ 289,937
+Llama2-13b-Q5 Local @ 461,933
+OpenBioLLM-8b-Q8 Local @ 723,937
+
+Text printed in chart 7 (text @ x,y on a 0-1000 grid of that chart's crop):
+46.5% @ 101,240
+37.4% @ 555,271
+Gemini Web @ 380,400
+Llama3.1-405b Poe @ 78,415
+Germ m-oe @ 558,410
+Gemma2-27b Poe @ 766,413
+Phi3-3b-Q16 Local @ 987,413
+GeminiAdvanced Web @ 383,422
+Gemma2-9b-Q8 Local @ 614,421
+59.8% @ 321,721
+62.05 @ 198,744
+5 @ 591,751
+45.1% @ 558,771
+4 @ 705,785
+1.2% @ 808,785
+38.2% @ 101,796
+Gemini Web @ 380,928
+Gempoe @ 552,937
+Liama3.1-405b Poe @ 75,943
+Gemma2-27b Poe @ 763,940
+Phi3-3b-Q16 Local @ 984,941
+GeminiAdvanced Web @ 380,949
+Gemma2-9b-Q8 Local @ 614,949
+
+Text printed in chart 8 (text @ x,y on a 0-1000 grid of that chart's crop):
+Correct @ 558,15
+20P @ 458,32
+EOP @ 453,46
+NOP @ 458,64
+Error @ 468,82
+Incorrect @ 600,98
+45.5% @ 526,252
+42.4% @ 368,263
+Phi3-14b-Q6 Local @ 158,430
+Correct @ 558,562
+20P @ 458,578
+EOP @ 458,594
+NOP @ 453,611
+Error @ 479,628
+Incorrect @ 605,645
+18.0% @ 511,789
+43.1% @ 374,807
+Phi3-14b-Q6 Local @ 158,978
+
+Text printed outside the charts (legend, titles; text @ x,y on a 0-1000 grid of the image):
+(none found)
+
+Part of this text was read by OCR and can hold misreads; the image decides.

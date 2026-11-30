@@ -1,0 +1,74 @@
+Figure pictures_9 of Public-test-manuscript, page 60
+Image: figure.png, 1409 x 1571 px
+Caption in the paper: Supplementary Figure S3. Granular performance of LLMs (Experiment 1) and question characteristics.
+
+Charts found by layout analysis: 5 (box = [x0, y0, x1, y1] on a 0-1000 grid of the image, x from the left, y from the top). The analysis can be wrong: trust the image.
+- chart 1, box [72, 2, 996, 108], crop panel-1.png, y ticks GPT-3.5 Web | GPT-3.5 API | GPT-4 Web | GPT-4 API | GPT-4o API | GPT-4omini API (categorical)
+- chart 2, box [29, 119, 996, 242], crop panel-2.png, y ticks Claude3-Hiaku Web | Claude3-Haiku API | Claude3-Sonnet Web | Claude3-Sonnet API | Claude3-Opus Web | Claude3-Opus API | Claude3.5-Sonnet API (categorical)
+- chart 3, box [2, 337, 996, 561], crop panel-3.png, y ticks Llama2-7b Poe | Llama2-7b-Q8 Local | medicineLLM-7b-Q8 Local | Llama2-13b Poe | Llama2-13b-Q5 Local | Llama2-70b Poe | Llama3-8b Poe | Llama3-8b-Q8 Local | OpenBioLLM-8b-Q8 Local | Llama3-70b Poe | Llama3.1-8b Poe | Llama3.1-70b Poe | Llama3.1-405b Poe (categorical)
+- chart 4, box [27, 572, 996, 813], crop panel-4.png, y ticks Gemini Web | GeminiAdvanced Web | Gemma2-9b Poe | Gemma2-9b-Q8 Local | Gemma2-27b Local | Phi3-3b-Q16 Local | Phi3-14b-Q6 Local | Difficulty Quartiles | Length Tertiles | Taxonomy: Integrated (categorical)
+- chart 5, box [50, 908, 996, 997], crop panel-5.png, y ticks Liver | Colon | Esophagus | IBD | Pancreatico-biliary (categorical)
+
+Text printed in chart 1 (text @ x,y on a 0-1000 grid of that chart's crop):
+GPT-3.5 Web @ 63,45
+GPT-3.5 API @ 68,193
+GPT-4 Web @ 70,355
+GPT-4 API @ 74,512
+GPT-4o API @ 70,672
+GPT-4omini API @ 55,834
+
+Text printed in chart 2 (text @ x,y on a 0-1000 grid of that chart's crop):
+Claude3-Hiaku Web @ 81,34
+Claude3-Haiku API @ 86,174
+Claude3-Sonnet Web @ 77,308
+Claude3-Sonnet API @ 81,446
+Claude3-Opus Web @ 83,583
+Claude3-Opus API @ 87,720
+Claude3.5-Sonnet API @ 75,858
+
+Text printed in chart 3 (text @ x,y on a 0-1000 grid of that chart's crop):
+Llama2-7b Poe @ 122,23
+Llama2-7b-Q8 Local @ 105,98
+medicineLLM-7b-Q8 Local @ 86,172
+Llama2-13b Poe @ 117,246
+Llama2-13b-Q5 Local @ 100,322
+Llama2-70b Poe @ 117,395
+Llama3-8b Poe @ 122,472
+Llama3-8b-Q8 Local @ 105,547
+OpenBioLLM-8b-Q8 Local @ 88,624
+Llama3-70b Poe @ 118,696
+Llama3.1-8b Poe @ 116,774
+Llama3.1-70b Poe @ 111,847
+Llama3.1-405b Poe @ 107,923
+
+Text printed in chart 4 (text @ x,y on a 0-1000 grid of that chart's crop):
+Gemini Web @ 108,20
+GeminiAdvanced Web @ 75,89
+Gemma2-9b Poe @ 94,160
+Gemma2-9b-Q8 Local @ 76,230
+Gemma2-27b Local @ 83,299
+Phi3-3b-Q16 Local @ 88,438
+Phi3-14b-Q6 Local @ 87,507
+Difficulty Quartiles @ 86,646
+Length Tertiles @ 100,788
+Taxonomy: Integrated @ 77,929
+
+Text printed in chart 5 (text @ x,y on a 0-1000 grid of that chart's crop):
+Liver @ 112,61
+II @ 988,154
+Colon @ 109,246
+Esophagus @ 91,439
+IBD @ 117,621
+Pancreatico-biliary @ 64,818
+
+Text printed outside the charts (legend, titles; text @ x,y on a 0-1000 grid of the image):
+Mistralv2-7b Poe @ 117,258
+Mistralv2-7b-Q8 Local @ 101,275
+Mistral-Large Poe @ 115,292
+Mixtral-8x7b Poe @ 117,308
+Diagnosis @ 141,829
+Treatment @ 139,846
+Investigation @ 129,863
+Complications @ 126,880
+
+Part of this text was read by OCR and can hold misreads; the image decides.

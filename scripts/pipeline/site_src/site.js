@@ -630,7 +630,8 @@
         fact("Figure reading", [reading.model ? h("code", { text: reading.model }) : "a model", " (" + reading.method + ")"]);
         fact("Values read", reading.values + ", from " + reading.figures_read + " of " + reading.figures + " figures");
         fact("Reading time", reading.minutes + " min (" + reading.seconds + " s)");
-        fact("Cost", reading.cost_usd === null ? "not reported" : reading.cost_usd.toFixed(2) + " USD, as the endpoint reported it");
+        fact("Cost", reading.cost_usd !== null ? reading.cost_usd.toFixed(2) + " USD, as the endpoint reported it"
+          : reading.method === "ollama" ? "none: the model ran on this machine" : "not reported");
       }
       var commands = card.commands.map(function (command) { return h("pre", { class: "cmd" }, h("code", { text: command })); });
       var actions = h("p", { class: "show-links" },

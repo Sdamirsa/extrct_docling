@@ -42,7 +42,7 @@ extrct_docling/
 ├── website/                          # the pipeline site, one offline index.html + pipelines/*.json, built locally by build_site.py; deployed by .github/workflows/extrct-pages.yml to https://sdamirsa.github.io/extrct_docling/ once GitHub Pages is on
 ├── tools/figure-labeler/             # local HTML labelling kit (pack.py → self-contained folder; validate.py); packs under data/figure-labeler-packs/ (git-ignored)
 ├── showcase/                         # demo bundles of the first author's paper — CC BY-NC-ND 4.0, NOT MIT (showcase/LICENSE)
-├── data/                             # was samples/ until 2026-11-27; git-ignored except README.md and test/ — sets `aca-papers/`, `nirct_validation22/`, `nirct_remaining127_pdfs/` with their bundles in `aca-papers_out/`, `nirct_validation22_out/`, `nirct_remaining127_out/`; `round-4-showcase/`, `figure-labeler-packs/`; earlier sets and outputs under `archived/`; `test/` (tracked) the truths per task and the release set; `amir-batch` writes to `data/out/` without `-o`
+├── data/                             # was samples/ until 2026-11-27; git-ignored except README.md and test/ — the set `aca-papers/` with its bundles in `aca-papers_out/` (the two nirct sets left on 2026-11-30); `private-test-set/`, `round-4-showcase/`, `figure-labeler-packs/`; earlier sets and outputs under `archived/`; `test/` (tracked) the truths per task and the release set; `amir-batch` writes to `data/out/` without `-o`
 ├── .claude/                          # project-local agent config
 │   ├── STATUS.md                     # current focus, next steps, watch-outs (rewritten by /project-memory)
 │   ├── REPO_CONTEXT.md               # architecture cheat-sheet

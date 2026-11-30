@@ -13,13 +13,11 @@ what each part is and how to use it.
 (conversion, `--check-only`, the figure-to-data step, the files of a bundle)
 see [RUN.md](../RUN.md).
 
-## Layout (2026-11-27)
+## Layout (2026-11-30)
 
 | Folder | What |
 |---|---|
 | `aca-papers/` → `aca-papers_out/` | 23 PDFs (18 papers, 5 supplements) → 23 bundles |
-| `nirct_validation22/` → `nirct_validation22_out/` | 61 PDFs, a Word file, a ZIP and `FILES.csv` → 67 bundles |
-| `nirct_remaining127_pdfs/nirct_remaining127/` → `nirct_remaining127_out/` | 316 PDFs, 5 Word files or ZIPs and `FILES.csv` → 326 bundles |
 | `archived/` | earlier sets (`14v1_for_aca`, `4new_for_aca`, `supp_for_aca`, `S_20pdfs`, the first test PDFs) and outputs of earlier releases, kept as they were |
 | `figure-labeler-packs/` | packs made by `tools/figure-labeler/pack.py` |
 | `round-4-showcase/` | the four figure-reading methods run on `showcase/Public-test-manuscript.pdf` (2026-11-19, the paper's 68-page version) |
@@ -31,10 +29,15 @@ A Word or ZIP input is turned into PDFs under `<set>_out/_converted/`. Each
 folder's `one-time-fixes.json` when changes were made to its bundles after
 their conversion; writing the page removes the folder's older ones
 ([RUN.md § The pipeline page of an output folder](../RUN.md#the-pipeline-page-of-an-output-folder)).
-On 2026-11-27 `nirct_validation22_out/` holds its one page (r8);
-`aca-papers_out/` and `nirct_remaining127_out/` still hold the four pages
-of the earlier scheme (r7, r8 and their `_postfix-<date>` copies with the
-fixes) until a command writes their page.
+`aca-papers_out/` holds its one page (r8, drawn 2026-11-29).
+
+The two trial sets left this checkout on 2026-11-30, each with its one
+page and its `one-time-fixes.json`: `nirct_validation22/` →
+`nirct_validation22_out/` (61 PDFs, a Word file, a ZIP and `FILES.csv` →
+67 bundles, page r8) and `nirct_remaining127_pdfs/nirct_remaining127/` →
+`nirct_remaining127_out/` (316 PDFs, 5 Word files or ZIPs and `FILES.csv`
+→ 326 bundles, page r9). Their earlier outputs stay in
+`archived/r7_before_r8/`.
 
 ## Paths recorded before 2026-11-27
 

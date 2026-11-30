@@ -13,12 +13,10 @@ syncs the environment to `uv.lock` and puts the PyPI torch back.
 ## TL;DR — the command you need right now
 
 The working set is `data/aca-papers/` (18 papers and 5 supplements); its
-bundles go to `data/aca-papers_out/`. The two trial sets are
-`data/nirct_validation22/` and
-`data/nirct_remaining127_pdfs/nirct_remaining127/` (bundles in
-`data/nirct_validation22_out/` and `data/nirct_remaining127_out/`);
-everything older (earlier sample sets and their outputs) is under
-`data/archived/`. Run `ls data` for what is there now.
+bundles go to `data/aca-papers_out/`. The two trial sets
+(`nirct_validation22`, `nirct_remaining127`) and their bundles left this
+checkout on 2026-11-30; everything older (earlier sample sets and their
+outputs) is under `data/archived/`. Run `ls data` for what is there now.
 
 ```bash
 uv run --no-sync amir-batch data/aca-papers -o data/aca-papers_out \
@@ -538,8 +536,8 @@ first.
 ]
 ```
 
-`data/nirct_validation22_out/one-time-fixes.json` (local, not tracked) holds
-five such fixes.
+`data/aca-papers_out/one-time-fixes.json` (local, not tracked) holds five
+such fixes.
 
 **Per bundle**, `provenance.html` has the same comparison in a collapsed
 **Configuration** section (`docling/engines/pipeline_template/overlay.py`):

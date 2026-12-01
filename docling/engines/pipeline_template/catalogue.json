@@ -1173,13 +1173,13 @@
         "peak_gib": 1.6,
         "peak_measured": "2026-10-02, before r1: Docling v2.131.0 with figure typing, GPU otherwise idle (1,637 MiB)",
         "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
-        "minutes": 0.92,
-        "minutes_release": "2.131.0-r7",
-        "minutes_note": "55 s, with another conversion on the same GPU: an upper bound; CPU-only is untimed",
-        "pages": 68,
+        "minutes": 0.88,
+        "minutes_release": "2.131.0-r9",
+        "minutes_note": "53 s, nothing else on the GPU (2026-11-29); CPU-only is untimed",
+        "pages": 67,
         "evidence": [
           {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
-          {"label": "the showcase's fast run.json (r7)", "path": "showcase/fast/Public-test-manuscript/run.json"},
+          {"label": "the showcase's fast run.json (r9)", "path": "showcase/fast/Public-test-manuscript/run.json"},
           {"label": "README: Pick a config for your GPU", "path": "README.md"}
         ]
       },
@@ -1196,13 +1196,13 @@
         "peak_gib": 11.5,
         "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (11,761 MiB)",
         "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
-        "minutes": 3.55,
-        "minutes_release": "2.131.0-r7",
-        "minutes_note": "213 s, with another conversion on the same GPU: an upper bound",
-        "pages": 68,
+        "minutes": 2.2,
+        "minutes_release": "2.131.0-r9",
+        "minutes_note": "132 s, nothing else on the GPU (2026-11-29)",
+        "pages": 67,
         "evidence": [
           {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
-          {"label": "the showcase's figures-vlm run.json (r7)", "path": "showcase/figures-vlm/Public-test-manuscript/run.json"},
+          {"label": "the showcase's figures-vlm run.json (r9)", "path": "showcase/figures-vlm/Public-test-manuscript/run.json"},
           {"label": "README: Pick a config for your GPU", "path": "README.md"}
         ]
       },
@@ -1219,18 +1219,18 @@
         "peak_gib": 18.8,
         "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (19,225 MiB)",
         "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
-        "minutes": 5.19,
-        "minutes_release": "2.131.0-r7",
-        "minutes_note": "311 s, with another conversion on the same GPU: an upper bound",
-        "pages": 68,
+        "minutes": 3.04,
+        "minutes_release": "2.131.0-r9",
+        "minutes_note": "183 s, nothing else on the GPU (2026-11-29)",
+        "pages": 67,
         "evidence": [
           {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
-          {"label": "the showcase's default run.json (r7)", "path": "showcase/default/Public-test-manuscript/run.json"},
+          {"label": "the showcase's default run.json (r9)", "path": "showcase/default/Public-test-manuscript/run.json"},
           {"label": "README: Pick a config for your GPU", "path": "README.md"}
         ]
       },
       "status": "measured",
-      "figure_data_note": "The defaults. To read the charts' numbers, use the cloud config (the figures go to OpenRouter: + 5.0 min and 0.69 USD on the showcase paper)."
+      "figure_data_note": "The defaults. To read the charts' numbers, use the cloud config (the figures go to OpenRouter: + 4.0 min and 0.72 USD on the showcase paper)."
     },
     {
       "id": "gpu-48gb-unified",
@@ -1242,18 +1242,18 @@
         "peak_gib": 18.8,
         "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (19,225 MiB), the conversion only",
         "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
-        "minutes": 5.19,
-        "minutes_release": "2.131.0-r7",
-        "minutes_note": "the conversion: 311 s, with another conversion on the same GPU; the figure reading after it took 52 min on the same paper (r7)",
-        "pages": 68,
+        "minutes": 3.04,
+        "minutes_release": "2.131.0-r9",
+        "minutes_note": "the conversion: 183 s, nothing else on the GPU (2026-11-29); the figure reading after it took 33.4 min on the same paper (2,002 s, 2026-11-30)",
+        "pages": 67,
         "evidence": [
           {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
-          {"label": "the showcase: conversions and figure-to-data runs (r7)", "path": "showcase/README.md"},
+          {"label": "the showcase: conversions and figure-to-data runs (r9)", "path": "showcase/README.md"},
           {"label": "README: Pick a config for your GPU", "path": "README.md"}
         ]
       },
       "status": "measured",
-      "figure_data_note": "The defaults, then the charts' numbers read on this machine by Gemma 4 26B (4-bit) in Ollama, which needs about 16 GB of its own and loads after the conversion has let go of its models (--figure-data-when end). Its memory was not measured with the conversion's."
+      "figure_data_note": "The defaults, then the charts' numbers read on this machine by Gemma 4 26B (4-bit) in Ollama, which takes 15 GB of its own (ollama ps, 2026-11-30) and loads after the conversion has let go of its models (--figure-data-when end). Its memory was not measured with the conversion's."
     }
   ],
   "recommended_configs": [
@@ -1267,7 +1267,7 @@
       "evidence": [
         {"label": "one whole paper, every method (round 4)", "path": "docs/mini-bench/chart-to-data/round-4/README.md"},
         {"label": "15 figures of 11 papers (round 3)", "path": "docs/mini-bench/chart-to-data/round-3/README.md"},
-        {"label": "the showcase: + 5.0 min, 0.69 USD", "path": "showcase/README.md"}
+        {"label": "the showcase: + 4.0 min, 0.72 USD", "path": "showcase/README.md"}
       ]
     },
     {
@@ -1276,10 +1276,10 @@
       "kind": "figure_data",
       "path": "configs/figure-to-data/recommended-local.toml",
       "flags": ["--figure-data-config", "configs/figure-to-data/recommended-local.toml"],
-      "needs": "Ollama running with gemma4:26b-a4b-it-qat pulled, and about 16 GB of GPU memory after the conversion. Nothing leaves the machine.",
+      "needs": "Ollama running with gemma4:26b-a4b-it-qat pulled, and 15 GB of GPU memory after the conversion. Nothing leaves the machine.",
       "evidence": [
         {"label": "one whole paper, every method (round 4)", "path": "docs/mini-bench/chart-to-data/round-4/README.md"},
-        {"label": "the showcase: + 52 min", "path": "showcase/README.md"}
+        {"label": "the showcase: + 33 min", "path": "showcase/README.md"}
       ]
     }
   ]

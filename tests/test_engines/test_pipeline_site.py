@@ -240,13 +240,37 @@ def test_showcase_cards_show_what_each_run_json_records(
         },
         viewer=b"<!doctype html>cloud",
     )
+    _showcase_bundle(
+        root,
+        "figure-to-data/ollama",
+        seconds=150.4,
+        pages=7,
+        pictures=3,
+        tables=2,
+        picture_description="granite_vision_4b",
+        granite_vision_tables=True,
+        figure_to_data={
+            "method": "ollama",
+            "model": "gemma4:26b-a4b-it-qat",
+            "seconds": 1200.0,
+            "figures": {"read": 3, "not_read": 1},
+            "values": 90,
+            "cost_usd": None,
+            "embedded": 4,
+        },
+    )
     (root / "figures-vlm").mkdir()
     templates, _ = site.load_all()
 
     showcase, copies = site.build_showcase(root, templates)
 
     cards = {card.folder: card for card in showcase.cards}
-    assert list(cards) == ["fast", "default", "figure-to-data/cloud"]
+    assert list(cards) == [
+        "fast",
+        "default",
+        "figure-to-data/cloud",
+        "figure-to-data/ollama",
+    ]
     card = cards["default"]
     assert (card.pages, card.pictures, card.tables) == (7, 3, 2)
     assert (card.seconds, card.minutes) == (150, 2.5)
@@ -257,6 +281,9 @@ def test_showcase_cards_show_what_each_run_json_records(
     assert cards["fast"].tier is not None and cards["fast"].tier.id == "no-gpu"
     assert cards["figure-to-data/cloud"].tier is not None
     assert cards["figure-to-data/cloud"].tier.id == "gpu-24gb"
+    # The same conversion read on this machine needs the tier that reads so.
+    assert cards["figure-to-data/ollama"].tier is not None
+    assert cards["figure-to-data/ollama"].tier.id == "gpu-48gb-unified"
     reading = cards["figure-to-data/cloud"].reading
     assert reading is not None
     assert (reading.method, reading.model) == ("cloud", "vendor/some-model")
@@ -278,7 +305,11 @@ def test_showcase_cards_show_what_each_run_json_records(
     del without["figure_to_data"]
     record.write_text(json.dumps(without), encoding="utf-8")
     showcase, copies = site.build_showcase(root, templates)
-    assert [c.folder for c in showcase.cards] == ["fast", "default"]
+    assert [c.folder for c in showcase.cards] == [
+        "fast",
+        "default",
+        "figure-to-data/ollama",
+    ]
     assert list(copies) == [card.viewer]
     assert "figure_to_data" in capsys.readouterr().err
 

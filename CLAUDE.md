@@ -26,6 +26,7 @@ See [.claude/REPO_CONTEXT.md](.claude/REPO_CONTEXT.md) for the condensed archite
 - `.claude/README.md` — full navigation map.
 - `.claude/REPO_CONTEXT.md` — Docling architecture cheat-sheet for this fork.
 - `.claude/STATUS.md` — read first: current focus, next steps, watch-outs (rewritten by `/project-memory`).
+- `BACKLOG.md` — features to add and bugs to fix, each open / fixed / left / closed with a dated reason; add a found bug or a wanted feature there, never delete one.
 - `.claude/Project-log.jsonl` / `LESSONS.jsonl` — append-only session log and mistakes-with-prevention, curated by `/project-memory`.
 - `/project-memory` — the session-end ritual; only the user types it (`.claude/skills/project-memory/`).
 - `.claude/AMIR_TODO.md` / `AMIR_STAGE.md` — Amir Engine plan + phase tables; log history up to 2026-11-04.

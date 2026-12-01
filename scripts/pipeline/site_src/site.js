@@ -757,11 +757,17 @@
       rows.forEach(function (r) { r.header.hidden = !headers.has(r.header); });
       count.textContent = visible + " of " + rows.length + " shown";
     }
-    search.addEventListener("input", filter);
-    node.appendChild(h("div", { class: "scroll" }, h("table", { class: "defaults" },
-      h("thead", null, h("tr", null, ["Path", "Value", "What it does"].map(function (t) {
-        return h("th", { scope: "col", text: t });
-      }))), body)));
+    // Folded: the table is longer than the rest of the page. A search opens it.
+    var fold = h("details", { class: "fold" }, h("summary", { text: "The table: " + total + " values" }),
+      h("div", { class: "scroll" }, h("table", { class: "defaults" },
+        h("thead", null, h("tr", null, ["Path", "Value", "What it does"].map(function (t) {
+          return h("th", { scope: "col", text: t });
+        }))), body)));
+    search.addEventListener("input", function () {
+      if (search.value.trim()) fold.open = true;
+      filter();
+    });
+    node.appendChild(fold);
     filter();
     return node;
   }

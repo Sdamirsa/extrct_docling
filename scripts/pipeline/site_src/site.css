@@ -243,6 +243,8 @@ td code { overflow-wrap: anywhere; }
 .defaults thead th:nth-child(2) { width: 22%; }
 .defaults .group th { padding-top: 14px; color: var(--ink); white-space: normal; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.fold > summary { padding-block: 6px; }
+.fold[open] > summary { margin-bottom: 8px; }
 
 /* the picker */
 .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-block: 10px 14px; }

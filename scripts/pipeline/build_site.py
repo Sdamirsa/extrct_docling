@@ -88,8 +88,6 @@ _PICKED_TYPES: dict[str, PickerKind] = {
 _NOT_PICKED = frozenset({"check_only"})
 # Preset knobs the figure-to-data choice stands for.
 _FIGURE_DATA_KNOBS = frozenset({"figure_data", "figure_data_config"})
-# Readings whose model runs on this machine's GPU, after the conversion.
-_LOCAL_READINGS = frozenset({"ollama"})
 NO_FIGURE_DATA = "none"
 # Provenance's card for old bundles whose run.json does not record Docling's
 # steps (provenance.py _docling_unrecorded), not a step of the pipeline: kept
@@ -761,15 +759,14 @@ def _recorded(knob: Knob, value: Any) -> Any:
 
 
 def fitting_tier(
-    template: PipelineTemplate,
-    config: _RunEngineConfig,
-    reading_method: str | None = None,
+    template: PipelineTemplate, config: _RunEngineConfig
 ) -> GpuPreset | None:
     """The smallest GPU tier of *template* whose conversion settings are the
-    ones *config* records. A reading on this machine (*reading_method*
-    ``ollama``) also takes a tier that reads that way, its model needing
-    the GPU too; a cloud or agent reading runs on its endpoint, so the
-    figure-to-data settings are left out for it."""
+    ones *config* records. The figure-to-data settings are left out: a cloud
+    reading runs on its endpoint, and a reading on this machine loads its
+    model after the conversion has let go of its own (``amir-batch
+    --figure-data-when end``, or ``amir-figdata step`` later), so the peak is
+    the larger of the two, not their sum."""
     recorded = config.model_dump()
     knob_ids = sorted(
         {k for p in template.presets for k in p.knob_values} - _FIGURE_DATA_KNOBS
@@ -782,14 +779,7 @@ def fitting_tier(
             raise ValueError(f"knob {knob_id}: the showcase does not read {path!r}")
         fields[knob_id] = field
 
-    figure_data = template.knob("figure_data")
-
     def fits(preset: GpuPreset) -> bool:
-        if reading_method in _LOCAL_READINGS and (
-            preset.knob_values.get(figure_data.id, figure_data.default)
-            != reading_method
-        ):
-            return False
         return all(
             recorded[fields[knob_id]]
             == _recorded(
@@ -848,15 +838,7 @@ def build_showcase(
         template = next(
             (t for t in templates.values() if t.tag == run.engine.release), latest
         )
-        tier = (
-            fitting_tier(
-                template,
-                run.engine_config,
-                run.figure_to_data.method if run.figure_to_data else None,
-            )
-            if template
-            else None
-        )
+        tier = fitting_tier(template, run.engine_config) if template else None
         viewer = viewer_mb = None
         if folder.viewer:
             source = bundle / SHOWCASE_VIEWER

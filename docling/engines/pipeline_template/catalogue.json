@@ -1233,9 +1233,9 @@
       "figure_data_note": "The defaults. To read the charts' numbers, use the cloud config (the figures go to OpenRouter: + 4.0 min and 0.72 USD on the showcase paper)."
     },
     {
-      "id": "gpu-48gb-unified",
-      "title": "48 GB and more, or unified memory",
-      "min_gpu_gb": 48,
+      "id": "gpu-24gb-local-figures",
+      "title": "24 GB, with the charts read on this machine",
+      "min_gpu_gb": 24,
       "knob_values": {"figure_data_config": "configs/figure-to-data/recommended-local.toml", "figure_data": "ollama"},
       "flags": ["--figure-data-config", "configs/figure-to-data/recommended-local.toml"],
       "measured": {
@@ -1253,7 +1253,7 @@
         ]
       },
       "status": "measured",
-      "figure_data_note": "The defaults, then the charts' numbers read on this machine by Gemma 4 26B (4-bit) in Ollama, which takes 15 GB of its own (ollama ps, 2026-11-30) and loads after the conversion has let go of its models (--figure-data-when end). Its memory was not measured with the conversion's."
+      "figure_data_note": "The defaults, then the charts' numbers read on this machine by Gemma 4 26B (4-bit) in Ollama, which takes 15 GB of its own (ollama ps, 2026-11-30) and loads after the conversion has let go of its models (--figure-data-when end, or amir-figdata step later). The two run one after the other, so the peak is the larger of the two, the conversion's, and 24 GB holds each; not measured on a 24 GB card."
     }
   ],
   "recommended_configs": [
@@ -1276,7 +1276,7 @@
       "kind": "figure_data",
       "path": "configs/figure-to-data/recommended-local.toml",
       "flags": ["--figure-data-config", "configs/figure-to-data/recommended-local.toml"],
-      "needs": "Ollama running with gemma4:26b-a4b-it-qat pulled, and 15 GB of GPU memory after the conversion. Nothing leaves the machine.",
+      "needs": "Ollama running with gemma4:26b-a4b-it-qat pulled, and 15 GB of GPU memory after the conversion, which lets go of its models first: a 24 GB GPU holds each in turn. Nothing leaves the machine.",
       "evidence": [
         {"label": "one whole paper, every method (round 4)", "path": "docs/mini-bench/chart-to-data/round-4/README.md"},
         {"label": "the showcase: + 33 min", "path": "showcase/README.md"}

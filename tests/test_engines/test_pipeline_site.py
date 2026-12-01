@@ -281,9 +281,10 @@ def test_showcase_cards_show_what_each_run_json_records(
     assert cards["fast"].tier is not None and cards["fast"].tier.id == "no-gpu"
     assert cards["figure-to-data/cloud"].tier is not None
     assert cards["figure-to-data/cloud"].tier.id == "gpu-24gb"
-    # The same conversion read on this machine needs the tier that reads so.
+    # Read on this machine after the conversion let go: the peak is the
+    # larger of the two, so the tier stays the conversion's.
     assert cards["figure-to-data/ollama"].tier is not None
-    assert cards["figure-to-data/ollama"].tier.id == "gpu-48gb-unified"
+    assert cards["figure-to-data/ollama"].tier.id == "gpu-24gb"
     reading = cards["figure-to-data/cloud"].reading
     assert reading is not None
     assert (reading.method, reading.model) == ("cloud", "vendor/some-model")

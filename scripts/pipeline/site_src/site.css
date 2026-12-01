@@ -310,9 +310,18 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
 /* the showcase */
 .cite { padding: 10px 14px; border-left: 4px solid var(--amir_engine); background: var(--amir_engine-bg); border-radius: 6px; }
 .cite cite { font-style: italic; }
-.shows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 14px; }
+.shows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 14px; }
 .show { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--bg); min-width: 0; }
-.show h3 { margin-bottom: 4px; }
+.show h3 { margin-bottom: 6px; }
+.tier-line {
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
 .show .meta { margin-bottom: 6px; }
 .show .small { margin-bottom: 4px; }
 .show pre.cmd { font-size: 0.82rem; padding: 8px 10px; margin: 4px 0; }

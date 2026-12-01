@@ -645,7 +645,8 @@
     var paper = data.paper;
     var node = section("showcase", "Showcase: one paper, each config");
     node.appendChild(h("p", null, "The maintainer's own paper, converted with each config. Every number on a card is read from " +
-      "that folder's ", h("code", { text: "run.json" }), " when this site is built; the times are of the machine and release it names."));
+      "that folder's ", h("code", { text: "run.json" }), " when this site is built; the times are of the machine and release it names. " +
+      "A card's GPU tier is the smallest tier of the picker whose conversion settings it ran with."));
     node.appendChild(h("p", { class: "cite" }, paper.authors + " ", h("cite", { text: paper.title }), ". " + paper.journal + ". ",
       link("doi:" + paper.doi, paper.doi_url), " · preprint ", link(paper.arxiv, paper.arxiv_url), " · ",
       link("this copy (PDF)", data.pdf_url), " · ", link("the showcase README", data.readme_url)));
@@ -663,8 +664,8 @@
       var facts = h("dl", { class: "facts" });
       function fact(term, value) { facts.appendChild(h("dt", { text: term })); facts.appendChild(h("dd", null, value)); }
       var tierPreset = card.tier ? presets.filter(function (p) { return p.id === card.tier.id; })[0] : null;
-      fact("GPU tier", card.tier ? [h("strong", { text: card.tier.title }),
-        card.tier.peak_gib !== null ? " (measured peak " + card.tier.peak_gib + " GiB)" : ""] : "no tier of this release");
+      var tierLine = h("p", { class: "tier-line" }, "GPU tier: ", card.tier ? [h("strong", { text: card.tier.title }),
+        card.tier.peak_gib !== null ? " · measured peak " + card.tier.peak_gib + " GiB" : ""] : "no tier of this release");
       fact("Pages", String(card.pages));
       fact("Pictures", String(card.pictures));
       fact("Tables", String(card.tables));
@@ -685,8 +686,9 @@
         link("The folder on GitHub", card.folder_url));
       return h("article", { class: "show", "aria-labelledby": "show-" + card.folder.replace(/\W/g, "-") },
         h("h3", { id: "show-" + card.folder.replace(/\W/g, "-"), text: card.title }),
+        tierLine,
         h("p", { class: "meta" }, h("code", { text: "showcase/" + card.folder + "/" }),
-          h("span", null, link(card.release, card.release_url),
+          h("span", null, "made by ", link(card.release, card.release_url),
             card.release !== view.tag ? h("span", { text: " (not the release above)" }) : null)),
         h("p", { class: "small" }, card.about),
         h("p", { class: "small muted", text: card.commands.length > 1 ? "Commands, in order" : "Command" }),

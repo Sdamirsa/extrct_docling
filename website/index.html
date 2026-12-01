@@ -157,6 +157,8 @@ button.ghost:hover, .jump button:hover, .copy:hover { border-color: var(--accent
 /* sections */
 main { padding-block: 8px 32px; }
 main:focus { outline: none; }
+/* --head: the sticky header's height, set by site.js. */
+main > section, .stepcard, .note { scroll-margin-top: calc(var(--head, 0px) + 12px); }
 .card {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -323,6 +325,14 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
 .links li { margin-block: 4px; }
 .foot { color: var(--muted); font-size: 0.85rem; padding-block: 8px 32px; }
 
+/* Two rows when the release menu does not fit beside the name: name and
+   theme, then the menu. */
+@media (max-width: 1000px) {
+  .brand { order: 1; }
+  #theme { order: 2; }
+  .switcher { order: 3; flex: 1 1 100%; }
+  .switcher select { flex: 1 1 auto; min-width: 0; }
+}
 @media (max-width: 640px) {
   .card { padding: 14px; border-radius: 10px; }
   h1 { font-size: 1.35rem; }
@@ -331,10 +341,6 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
   .show .facts { grid-template-columns: max-content minmax(0, 1fr); }
   .show .facts dd { margin-bottom: 0; }
   .top { position: static; }
-  .brand { order: 1; }
-  #theme { order: 2; }
-  .switcher { order: 3; flex: 1 1 100%; }
-  .switcher select { flex: 1 1 auto; min-width: 0; }
 }
 </style>
 </head>
@@ -457,6 +463,22 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
     return node;
   }
 
+  var reducedMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  function scrollToNode(node, block) {
+    node.scrollIntoView({ behavior: reducedMotion && reducedMotion.matches ? "auto" : "smooth", block: block || "start" });
+  }
+
+  // The sticky header's height, so a section scrolled to starts below it
+  // (scroll-margin-top in site.css); 0 where the header scrolls away.
+  var header = document.querySelector(".top");
+  function measureHeader() {
+    var sticky = window.getComputedStyle(header).position === "sticky";
+    document.documentElement.style.setProperty("--head", (sticky ? header.offsetHeight : 0) + "px");
+  }
+  window.addEventListener("resize", measureHeader);
+  measureHeader();
+
   // --- theme -----------------------------------------------------------------
 
   var THEME_KEY = "extrct-pipeline-theme";
@@ -529,8 +551,7 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
       jumps.forEach(function (jump) {
         if (!document.getElementById(jump[0])) return;
         nav.appendChild(h("button", { type: "button", text: jump[1], onclick: function () {
-          var target = document.getElementById(jump[0]);
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          scrollToNode(document.getElementById(jump[0]));
           var heading = document.getElementById(jump[0] + "-h");
           if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
         } }));
@@ -1015,7 +1036,7 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
         commands, facts,
         tierPreset ? h("p", null, h("button", { type: "button", class: "ghost small", onclick: function () {
           picker.choose(tierPreset);
-          document.getElementById("gpu").scrollIntoView({ behavior: "smooth", block: "start" });
+          scrollToNode(document.getElementById("gpu"));
         } }, "Set the picker to " + card.tier.title)) : null,
         actions);
     })));

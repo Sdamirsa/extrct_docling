@@ -89,6 +89,22 @@
     return node;
   }
 
+  var reducedMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  function scrollToNode(node, block) {
+    node.scrollIntoView({ behavior: reducedMotion && reducedMotion.matches ? "auto" : "smooth", block: block || "start" });
+  }
+
+  // The sticky header's height, so a section scrolled to starts below it
+  // (scroll-margin-top in site.css); 0 where the header scrolls away.
+  var header = document.querySelector(".top");
+  function measureHeader() {
+    var sticky = window.getComputedStyle(header).position === "sticky";
+    document.documentElement.style.setProperty("--head", (sticky ? header.offsetHeight : 0) + "px");
+  }
+  window.addEventListener("resize", measureHeader);
+  measureHeader();
+
   // --- theme -----------------------------------------------------------------
 
   var THEME_KEY = "extrct-pipeline-theme";
@@ -161,8 +177,7 @@
       jumps.forEach(function (jump) {
         if (!document.getElementById(jump[0])) return;
         nav.appendChild(h("button", { type: "button", text: jump[1], onclick: function () {
-          var target = document.getElementById(jump[0]);
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          scrollToNode(document.getElementById(jump[0]));
           var heading = document.getElementById(jump[0] + "-h");
           if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
         } }));
@@ -647,7 +662,7 @@
         commands, facts,
         tierPreset ? h("p", null, h("button", { type: "button", class: "ghost small", onclick: function () {
           picker.choose(tierPreset);
-          document.getElementById("gpu").scrollIntoView({ behavior: "smooth", block: "start" });
+          scrollToNode(document.getElementById("gpu"));
         } }, "Set the picker to " + card.tier.title)) : null,
         actions);
     })));

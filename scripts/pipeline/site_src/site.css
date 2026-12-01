@@ -147,6 +147,8 @@ button.ghost:hover, .jump button:hover, .copy:hover { border-color: var(--accent
 /* sections */
 main { padding-block: 8px 32px; }
 main:focus { outline: none; }
+/* --head: the sticky header's height, set by site.js. */
+main > section, .stepcard, .note { scroll-margin-top: calc(var(--head, 0px) + 12px); }
 .card {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -313,6 +315,14 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
 .links li { margin-block: 4px; }
 .foot { color: var(--muted); font-size: 0.85rem; padding-block: 8px 32px; }
 
+/* Two rows when the release menu does not fit beside the name: name and
+   theme, then the menu. */
+@media (max-width: 1000px) {
+  .brand { order: 1; }
+  #theme { order: 2; }
+  .switcher { order: 3; flex: 1 1 100%; }
+  .switcher select { flex: 1 1 auto; min-width: 0; }
+}
 @media (max-width: 640px) {
   .card { padding: 14px; border-radius: 10px; }
   h1 { font-size: 1.35rem; }
@@ -321,8 +331,4 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
   .show .facts { grid-template-columns: max-content minmax(0, 1fr); }
   .show .facts dd { margin-bottom: 0; }
   .top { position: static; }
-  .brand { order: 1; }
-  #theme { order: 2; }
-  .switcher { order: 3; flex: 1 1 100%; }
-  .switcher select { flex: 1 1 auto; min-width: 0; }
 }

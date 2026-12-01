@@ -179,13 +179,12 @@
       view.version === SITE.latest ? h("span", { text: "the latest release" }) : null));
     if (view.headline) node.appendChild(h("p", { class: "headline" }, rich(view.headline)));
     if (template) {
-      node.appendChild(h("p", { class: "small muted" },
-        "Template " + template.origin.replace(/_/g, " ") + ": " + template.origin_note));
       var rows = Object.keys(template.packages).map(function (name) {
         return h("tr", null, h("td", null, h("code", { text: name })),
           h("td", { text: template.packages[name] || "not installed" }));
       });
-      node.appendChild(h("details", null, h("summary", { text: "Package versions of this release" }),
+      node.appendChild(h("details", { class: "fold" }, h("summary", { text: "How this template was made, and the package versions" }),
+        h("p", { class: "small muted" }, "Template " + template.origin.replace(/_/g, " ") + ": " + template.origin_note),
         h("div", { class: "scroll" }, h("table", null,
           h("thead", null, h("tr", null, h("th", { text: "Package" }), h("th", { text: "Version" }))),
           h("tbody", null, rows)))));

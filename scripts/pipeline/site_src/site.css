@@ -173,6 +173,7 @@ button.linkish:hover { text-decoration-thickness: 2px; }
 .headline { font-size: 1.05rem; }
 .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .jump button { font-size: 0.88rem; padding: 4px 10px; min-height: 32px; }
+.jump + details { margin-top: 10px; }
 .notice {
   border-left: 4px solid var(--docling_patched);
   background: var(--docling_patched-bg);

@@ -260,6 +260,8 @@
             buttons.forEach(function (b) { b.button.setAttribute("aria-pressed", String(b.button === button)); });
             picker.openStep = step.key;
             card.replaceChildren(stepCard(view, template, step, picker));
+            // On a phone the card is below every phase, far off screen.
+            scrollToNode(card, "nearest");
           }
         }, h("span", { class: "t", text: step.title }), models ? h("span", { class: "m", text: models }) : null, owner);
         buttons.push({ button: button, step: step, owner: owner, off: off });

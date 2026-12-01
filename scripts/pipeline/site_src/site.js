@@ -435,7 +435,7 @@
     node.appendChild(h("p", null, "Four tiers, each measured on one machine",
       machines.length ? ": " + machines[0] : "", ". ",
       untested ? h("strong", { text: "Not tested on discrete cards." }) : null,
-      " Pick the tier of your GPU, change any setting, and copy the command."));
+      " Pick the tier of your GPU and copy the command; change any setting below it and the command follows."));
     var tiers = h("div", { class: "tiers", role: "group", "aria-label": "GPU tiers" });
     picker.choose = function (preset) {
       picker.setPreset(preset);
@@ -454,8 +454,6 @@
 
     var settings = h("fieldset", null, h("legend", { text: "Settings (amir-batch options)" }));
     var choices = h("fieldset", null, h("legend", { text: "Figure to data: the numbers behind the charts" }));
-    node.appendChild(settings);
-    node.appendChild(choices);
 
     var cmd = h("code");
     var status = h("p", { class: "status", "aria-live": "polite" });
@@ -492,6 +490,8 @@
       h("code", { text: "uv run --no-sync" }), ": a plain ", h("code", { text: "uv run" }),
       " syncs the environment and puts the PyPI torch back. Output goes to ", h("code", { text: "out/<PDF name>/" }), "."));
     node.appendChild(measure);
+    node.appendChild(settings);
+    node.appendChild(choices);
 
     function control(knob) {
       var id = "k-" + knob.id;

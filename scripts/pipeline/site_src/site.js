@@ -105,6 +105,13 @@
   window.addEventListener("resize", measureHeader);
   measureHeader();
 
+  // Scroll to a section of this release and move the focus to its heading.
+  function jumpTo(id) {
+    scrollToNode(document.getElementById(id));
+    var heading = document.getElementById(id + "-h");
+    if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
+  }
+
   // --- theme -----------------------------------------------------------------
 
   var THEME_KEY = "extrct-pipeline-theme";
@@ -133,11 +140,38 @@
   });
   applyTheme(storedTheme());
 
+  // --- what this is ------------------------------------------------------------
+
+  function about(hasPicker) {
+    var node = h("section", { class: "card about", "aria-labelledby": "about-h" });
+    var framed = SITE.versions.filter(function (v) { return v.template; });
+    var first = framed.length ? short(framed[framed.length - 1].version) : null;
+    function jump(id, label) {
+      return h("button", { type: "button", class: "linkish", text: label, onclick: function () { jumpTo(id); } });
+    }
+    node.appendChild(h("h1", { id: "about-h", text: "extrct_docling pipeline" }));
+    node.appendChild(h("p", null, "extrct_docling is a fork of ", link("Docling", "https://github.com/docling-project/docling"),
+      " that turns one PDF into one folder an AI agent (or a tired human) can use: the manuscript as one HTML file, " +
+      "JSONL for chunks, tables and figures, a page viewer, a self-check and a record of how it was made. " +
+      "This page shows each release: its steps, settings and defaults, and its release notes."));
+    var repoFile = SITE.repo + "/blob/" + SITE.branch + "/";
+    node.appendChild(h("ol", { class: "start" },
+      h("li", null, "Install it with the README's ", link("Quick start", repoFile + "README.md#quick-start"),
+        " (uv and Python 3.10+); Windows, macOS and the default models: ", link("RUN.md § Install", repoFile + "RUN.md#install"), "."),
+      h("li", null, hasPicker ? jump("gpu", "Pick a config for your GPU") : link("Pick a config for your GPU", "#/" + SITE.latest),
+        hasPicker ? " and copy its command." : " in the latest release and copy its command."),
+      SITE.showcase ? h("li", null, jump("showcase", "See the showcase"),
+        ": one paper converted with each config, with the numbers of each run.") : null,
+      h("li", null, "Other releases: the Release menu at the top. Each has its release notes" +
+        (first ? ", and from " + first + " on its pipeline and settings." : "."))));
+    return node;
+  }
+
   // --- the release ------------------------------------------------------------
 
   function intro(view, template) {
-    var node = h("section", { class: "card", "aria-labelledby": "release-h" });
-    node.appendChild(h("h1", { id: "release-h", text: "Release " + view.version }));
+    var node = h("section", { class: "card release", "aria-labelledby": "release-h" });
+    node.appendChild(h("h2", { id: "release-h", text: "Release " + view.version }));
     node.appendChild(h("p", { class: "meta" },
       h("span", { text: view.date }),
       h("span", { text: "Docling " + view.docling_base }),
@@ -176,11 +210,7 @@
     return { node: node, fillJumps: function () {
       jumps.forEach(function (jump) {
         if (!document.getElementById(jump[0])) return;
-        nav.appendChild(h("button", { type: "button", text: jump[1], onclick: function () {
-          scrollToNode(document.getElementById(jump[0]));
-          var heading = document.getElementById(jump[0] + "-h");
-          if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
-        } }));
+        nav.appendChild(h("button", { type: "button", text: jump[1], onclick: function () { jumpTo(jump[0]); } }));
       });
     } };
   }
@@ -869,9 +899,10 @@
     var template = view.template ? TEMPLATES[version] : null;
     select.value = version;
     var head = intro(view, template);
-    var parts = [head.node];
+    var hasPicker = Boolean(template && view.picker);
+    var parts = [about(hasPicker), head.node];
     var picker = null;
-    if (template && view.picker) {
+    if (hasPicker) {
       picker = makePicker(view, template);
       parts.push(pipeline(view, template, picker), gpu(view, template, picker));
     }

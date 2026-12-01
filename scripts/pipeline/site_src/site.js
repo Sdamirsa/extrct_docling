@@ -734,7 +734,7 @@
         var pathCell = item.constant
           ? h("td", null, link(item.path, (view.code_links[item.path] || [{ url: view.tag_url }])[0].url))
           : h("td", null, h("code", { text: item.path }));
-        var row = h("tr", null, pathCell, h("td", null, h("code", { text: json(item.value) })),
+        var row = h("tr", null, pathCell, h("td", { "data-label": "Value" }, h("code", { text: json(item.value) })),
           h("td", null, what || h("span", { class: "muted", text: "—" })));
         var haystack = (item.path + " " + json(item.value) + " " + (row.lastChild.textContent || "")).toLowerCase();
         rows.push({ row: row, header: header, haystack: haystack });

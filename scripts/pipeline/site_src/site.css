@@ -237,7 +237,8 @@ details > summary:focus-visible { outline-offset: 4px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
 th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; white-space: nowrap; }
-td code { overflow-wrap: anywhere; }
+td code, td a { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
 .defaults { table-layout: fixed; min-width: 640px; }
 .defaults thead th:nth-child(1) { width: 36%; }
 .defaults thead th:nth-child(2) { width: 22%; }
@@ -333,4 +334,11 @@ pre.cmd code { background: none; padding: 0; font-size: inherit; }
   .show .facts { grid-template-columns: max-content minmax(0, 1fr); }
   .show .facts dd { margin-bottom: 0; }
   .top { position: static; }
+  /* The defaults table as one block per row: path, value, what it does. */
+  .defaults, .defaults tbody, .defaults tr, .defaults td, .defaults th { display: block; min-width: 0; }
+  .defaults thead { display: none; }
+  .defaults tr { padding-block: 8px; border-bottom: 1px solid var(--line); }
+  .defaults td, .defaults th { padding: 2px 0; border: 0; }
+  .defaults .group th { padding-top: 14px; }
+  .defaults td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
 }

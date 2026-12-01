@@ -29,7 +29,10 @@ A Word or ZIP input is turned into PDFs under `<set>_out/_converted/`. Each
 folder's `one-time-fixes.json` when changes were made to its bundles after
 their conversion; writing the page removes the folder's older ones
 ([RUN.md § The pipeline page of an output folder](../RUN.md#the-pipeline-page-of-an-output-folder)).
-`aca-papers_out/` holds its one page (r8, drawn 2026-11-29).
+`aca-papers_out/` holds its one page (r9, drawn 2026-12-01). Its bundles were
+converted by r7 (21) and r8 (2); on 2026-12-01 r9's code wrote their exports
+again and checked them, without converting a page or reading a figure again
+(the sixth entry of its `one-time-fixes.json`).
 
 The two trial sets left this checkout on 2026-11-30, each with its one
 page and its `one-time-fixes.json`: `nirct_validation22/` →

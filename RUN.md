@@ -537,8 +537,15 @@ first.
 ]
 ```
 
-`data/aca-papers_out/one-time-fixes.json` (local, not tracked) holds five
-such fixes.
+`data/aca-papers_out/one-time-fixes.json` (local, not tracked) holds six
+such fixes. The sixth (2026-12-01) shows how to give bundles of an earlier
+release the newer release's files without a GPU: `amir-figdata embed
+data/aca-papers_out --pdf-dir data/aca-papers`, run with r9's code, wrote
+the readings each bundle held into its exports again and checked it with
+its PDF. The HTML, the two viewers and `check.json` became r9's and
+`provenance.html` and `methods.md` were added; `document.json`, the
+markdown, the chunks, `figures.jsonl` and `run.json` came out byte for
+byte the same. r9's text changes still need a new conversion.
 
 **Per bundle**, `provenance.html` has the same comparison in a collapsed
 **Configuration** section (`docling/engines/pipeline_template/overlay.py`):

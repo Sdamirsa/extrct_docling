@@ -1,28 +1,29 @@
 # STATUS
 
-_Rewritten from scratch by `/project-memory`. Read this first, every session. Last: 2026-11-27._
+_Rewritten from scratch by `/project-memory`. Read this first, every session. Last: 2026-12-02._
 
 ## Current focus
 
-- Release `extrct_docling-v2.131.0-r9` (Docling 2.131.0, docling-parse 7.28) is tagged and pushed: 7.28 reads r8's look-alikes right, the fused words it still joins are spaced by the gaps between glyphs (`docling/utils/parser_repair.py`, temporary), and every bundle draws its steps (`provenance.html`, `methods.md`). Results: `.claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md` §9.
+- Release `extrct_docling-v2.131.0-r9` is current. Since 2026-12-01 `dgx` and `main` (fast-forwarded to `dgx`) are pushed and the pipeline site is live at https://sdamirsa.github.io/extrct_docling/ (Pages from `main`, `extrct-pages.yml`). Public data is the maintainer's trimmed paper plus CC0 stand-ins (`showcase/`, `data/test/release-set/`); third-party papers stay in `data/private-test-set/` (git-ignored).
 
 ## Active work
 
-- None running. The maintainer is moving the sample sets (the nirct and aca inputs, outputs and `samples/archived/`) to a repo of their own. Their 416 bundles are r7 and r8 conversions; since 2026-11-27 every `check.json` is r8's; each set has `pipeline_extrct_docling-<version>[_postfix-<date>].html` (HANDOFF §9).
+- None running. `data/aca-papers` and `data/aca-papers_out` (r9's page, 6 one-time fixes) wait for the maintainer to move them; the two nirct sets left on 2026-11-30.
 
 ## Next steps
 
-1. Fonts whose codes are the embedded font's glyph numbers (`check.json` -> `text_quality.unmapped_pages`, one supplement page in the sets): decode them through the font's `cmap` in `docling/utils/text_layer.py`, measured on the pages the check names, before any OCR fallback (plan §1).
-2. When the disk allows (about 25 GB free) and the maintainer wants it: reconvert the sample sets with r9 from the repository root at the tag (about 14 h), the bundles the check flags first; put the figure readings back only where no picture moved.
-3. File the docling-parse fused-words report (draft: `.claude/issues-with-docling/docling-parse-fused-words-justified-text.md`); remove the repair when a release separates these words.
+1. `BACKLOG.md` entry 1, a table continued on the next page becomes two tables: find an example in `data/private-test-set/` or the aca set, add it to the entry, then design the join (Docling structures tables page by page).
+2. The plan's engine proposals (`.claude/plans/2026-11-27-docs-data-pipeline/PLAN.md` § Proposals): the heatmap noise veto (1), the table chunks' corner header (2), the long table's misaligned rows and en dashes (2b, 2c), measured on the synthetic truths with `data/test/release-set/tools/score_synthetic.py`.
+3. Fonts whose codes are glyph numbers (`check.json` -> `text_quality.unmapped_pages`): decode through the font's `cmap` in `docling/utils/text_layer.py`, before any OCR fallback.
+4. r10 when the maintainer names it (`release-tag` skill): 13 engine commits since r9; its freeze carries the 24 GB local tier and r9's showcase times into the site.
 
 ## Blockers / open decisions
 
-- Disk: 18 GB free. The maintainer's to clear: `.claude/worktrees/` (`r7-release`, `r8-release`, `agent-a75a01f2844443a5c` on `gpu-docker-explore`) and the scratch conversions of this session.
+- The maintainer's: move the aca folders, then delete the scratchpad's `aca-backup/`; the `agent-a75a01f2844443a5c` worktree (5.6 GB, `gpu-docker-explore`); moving `data/archived/r7_before_r8/` (444 MB). 216 GB free.
 
 ## Watch-outs
 
-- One-time fixes to sample bundles live in prose, not in the bundles: list them before describing or redoing a set's provenance (L-8).
-- A repair that replaces characters (the `cmap` decoding next): dry-run it over every set and print the (old -> new) pairs first; a Symbol font's Greek letters read as ASCII in pdfium (L-6).
-- Write-capable scripts run on scratch copies (hard links are fine) unless the user asked for that folder (L-3).
-- An older release's code: a script file from the repository root with `PYTHONPATH=<worktree>`; assert `docling.__file__` (`python -c` imports the checkout's).
+- A GPU tier or peak for a command with several model stages: cite the line that frees the GPU between them; sequential stages take the larger peak, not the sum (L-9).
+- A repair that replaces characters (the `cmap` decoding): dry-run it over every set and print the (old -> new) pairs first (L-6).
+- Write-capable scripts run on scratch copies or with a backup, unless the user asked for that folder (L-3). Frozen `pipeline_template/releases/*.json` are never edited; the next freeze corrects them.
+- Push `git push origin dgx && git push origin dgx:main` (fast-forward only); posting to GitHub (issues, upstream) needs the maintainer's OK on each text.

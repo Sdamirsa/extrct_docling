@@ -38,6 +38,10 @@ repos:
         files: '^(docling|tests|docs/examples|perfs).*\.(py|ipynb)$'
   - repo: local
     hooks:
+      - id: sensitive-changes
+        name: No machine paths or secrets in changed lines
+        entry: bash .claude/skills/release-tag/check_sensitive.sh --changes
+        language: system
       - id: ty
         name: ty
         entry: uv run --no-sync ty check

@@ -82,7 +82,11 @@ ride along.
      emails are fine, anything else is not), files over 5 MB, commit authors.
 
    Fix a FAIL by editing and committing again, or by dropping the file from
-   history only with the user's say-so. Rerun until it prints `OK`.
+   history only with the user's say-so. Rerun until it prints `OK`. The
+   never-push paths and the FAIL patterns also run before every commit, on
+   the changed lines of the files `prek run --files` / `make validate` get
+   (`check_sensitive.sh --changes`, hook `sensitive-changes`): a leak found
+   only here, once committed, costs a history rewrite (2026-12-01).
 
 7. **Tag and push** — only when the user asked for the push in this
    conversation; otherwise give them the commands.

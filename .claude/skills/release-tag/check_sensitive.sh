@@ -1,21 +1,57 @@
 #!/usr/bin/env bash
 # check_sensitive.sh [BASE_REF] [EXTRA_FILE ...]
+# check_sensitive.sh --changes FILE ...
 #
 # Scans what a push would publish: the commits in BASE_REF..HEAD (default:
 # the upstream of the current branch) plus any EXTRA_FILE (e.g. the tag
 # notes). Prints FAIL lines for things that must not be pushed and REVIEW
 # lines for things a person should look at. Exit 1 if anything FAILs.
+#
+# --changes scans only what each FILE adds against HEAD (staged or not; the
+# whole file when HEAD lacks it) for never-push paths (1) and secrets and
+# machine details (2). The `sensitive-changes` hook in .pre-commit-config.yaml
+# runs it, so `prek run --files` and `make validate` catch a leak before it
+# is committed: once committed, only a history rewrite takes it out.
 set -uo pipefail
 
 default_base='@{upstream}'
-base="${1:-$default_base}"
-shift || true
-extra_files=("$@")
+changes=0
+if [ "${1:-}" = "--changes" ]; then
+  changes=1
+  shift
+  changed_files=("$@")
+  extra_files=()
+else
+  base="${1:-$default_base}"
+  shift || true
+  extra_files=("$@")
+fi
 self_dir=".claude/skills/release-tag"
 fails=0
 
 fail() { echo "FAIL   $*"; fails=$((fails + 1)); }
 review() { echo "REVIEW $*"; }
+
+# 1. Files that must never be published.
+never='(^|/)\.env($|\.)|(^|/)\.mcp\.json$|settings\.local\.json$|^\.claude/private-hand-off/|^\.claude/worktrees/|^(samples|data)/(?!README\.md$|\.gitignore$|test/)|\.log$|\.(pem|key|p12|pfx)$|(^|/)id_(rsa|ed25519)|credentials'
+
+if [ "$changes" -eq 1 ]; then
+  added=""
+  for path in "${changed_files[@]}"; do
+    [ -f "$path" ] || continue
+    if git cat-file -e "HEAD:$path" 2>/dev/null; then
+      git diff --quiet HEAD -- "$path" && continue
+      diff="$(git diff HEAD -- "$path")"
+    else
+      diff="$(git diff --no-index -- /dev/null "$path")"
+    fi
+    if grep -qP "$never" <<<"$path" && [[ "$path" != ".env.example" && "$path" != */.env.example ]]; then
+      fail "file must not be committed: $path"
+    fi
+    [[ "$path" == "$self_dir"/* ]] && continue
+    added+=$'\n'"$(grep -E '^\+[^+]' <<<"$diff" || true)"
+  done
+else
 
 if ! git rev-parse --verify --quiet "$base" >/dev/null; then
   echo "unknown base ref: $base" >&2
@@ -24,8 +60,6 @@ fi
 range="$base..HEAD"
 echo "Scanning $range ($(git rev-list --count "$range") commits)${extra_files[*]:+ + ${extra_files[*]}}"
 
-# 1. Files that must never be published.
-never='(^|/)\.env($|\.)|(^|/)\.mcp\.json$|settings\.local\.json$|^\.claude/private-hand-off/|^\.claude/worktrees/|^(samples|data)/(?!README\.md$|\.gitignore$|test/)|\.log$|\.(pem|key|p12|pfx)$|(^|/)id_(rsa|ed25519)|credentials'
 while IFS= read -r path; do
   [ -z "$path" ] && continue
   [[ "$path" == ".env.example" || "$path" == */.env.example ]] && continue
@@ -65,6 +99,7 @@ added="$(git diff "$range" -- . ":(exclude)$self_dir" | grep -E '^\+[^+]' || tru
 for f in "${extra_files[@]}"; do
   added+=$'\n'"$(sed 's/^/+/' "$f")"
 done
+fi
 
 secret_patterns=(
   'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}'
@@ -96,6 +131,14 @@ for pat in "${machine_patterns[@]}"; do
   hits="$(grep -oE -- "$pat" <<<"$added" | sort -u | head -3)"
   [ -n "$hits" ] && fail "machine-specific detail ($pat): $(echo "$hits" | tr '\n' ' ')"
 done
+
+if [ "$changes" -eq 1 ]; then
+  if [ "$fails" -gt 0 ]; then
+    echo "$fails problem(s): remove them from these files before committing (rules: $self_dir/SKILL.md step 6)."
+    exit 1
+  fi
+  exit 0
+fi
 
 # 3. For a person to judge.
 emails="$(grep -oE '\b[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' <<<"$added" | sort -u | head -10)"

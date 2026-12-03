@@ -181,7 +181,8 @@ what it prints for r9, line for line: the same noise hidden, figure types
 (with the same confidences), table shapes and cells right (article Table 3
 373 of 405 exactly, 374 forgiving dashes), and OCR of the scan again holds
 506 of the truth's 530 words of 3+ letters (0.955). The misses listed under
-r9 stand.
+r9 stand. Every `check.json` equals r9's field for field but for the
+release's name and the paper's HTML items (2,045 for 2,047).
 
 Against r9's conversion (`diff -r -q`), 45 tracked files differ. That is
 two machines more than two releases: r9's code run on this machine writes

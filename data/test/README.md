@@ -25,7 +25,7 @@ A new truth is written into its task folder here.
 | [`tables/`](tables/README.md) | table structure and cell text | no cell-level hand truth; 4 showcase tables by eye; the PDF's own words per table box | |
 | [`text-layer/`](text-layer/README.md) | the text of the page | no hand truth: the PDF's own text layer, through `check.json` | every bundle |
 | [`structure/`](structure/README.md) | furniture, captions, headings, levels | rules + unit tests on built documents | 11 + 1 tests |
-| [`release-set/`](release-set/README.md) | the whole conversion, release to release | the maintainer's own paper + 3 synthetic inputs with exact truths (`release-set/truth/`); one conversion per release | 73 pages, converted by r9 |
+| [`release-set/`](release-set/README.md) | the whole conversion, release to release | the maintainer's own paper + 3 synthetic inputs with exact truths (`release-set/truth/`); one conversion per release | 73 pages, converted by r9 and r10 |
 
 ## Licences, in short
 

@@ -45,7 +45,9 @@ here).
 tables) and 23 aca papers (135 tables), 2026-11-20, in the report above; showcase grids, r9, in `showcase/README.md`.
 
 The r9 release set against the synthetic truths (2026-11-29; every
-`check.json` without a table issue):
+`check.json` without a table issue); the r10 release set (2026-12-03, on
+an RTX 5080, the default's two models from one copy of Granite-Vision)
+scores the same in every row:
 
 | Table | Model | Shape | Cells right | Forgiving dashes and marker spaces |
 |---|---|---|---|---|

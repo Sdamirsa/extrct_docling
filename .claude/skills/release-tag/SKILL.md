@@ -113,8 +113,10 @@ ride along.
    `data/test/release-set/README.md`, commit
    `data/test/release-set/conversions/<base>-r<n>/` in a follow-up commit
    (its bundles say `git_dirty: false`: the worktree is clean), and run
-   `release_check.py` again. Push that commit with the same rule as above,
-   after step 6's check on it.
+   `release_check.py` again (it needs the site built again first:
+   `release-pipeline` (e)). Push that commit with the same rule as above,
+   after step 6's check on it. Converting before the first push (the tag
+   is local) lets one push carry everything, as r10's did.
 
 8. **No GitHub Release page.** Actions are enabled on the fork, and
    upstream's `.github/workflows/pypi.yml` and `discord-release.yml` run on
@@ -131,8 +133,11 @@ ride along.
    on a push to `main` unless the user disabled them on the fork
    (`gh workflow disable ci-main.yml`, `gh workflow disable cd-docs.yml`);
    `gh workflow list --all` says which are active. The release set's
-   follow-up commit does not touch `website/`, so its push starts no site
-   run.
+   follow-up commit changes `website/index.html` (the link to the
+   conversion), so its push starts a site run too. A site run that fails at
+   "Deploy to GitHub Pages" with `No artifacts named "github-pages"` right
+   after a green upload step is GitHub's (r10, 2026-12-03):
+   `gh run rerun <id>` deployed it.
 
 9. **Outputs that should carry the release.** Bundles converted from a clean
    checkout of the tag get `run.json` → `engine.version`, `git_commit`,

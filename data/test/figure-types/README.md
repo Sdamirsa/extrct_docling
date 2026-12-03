@@ -52,4 +52,5 @@ synthetic pictures are CC0.
 paper's types are listed in `showcase/README.md` (13 of 15 right; the
 same in r9, 2026-11-29). The r9 release set's synthetic pictures,
 2026-11-29: 7 of 7 right on the article (the phantom as `ct`, an
-alternate) and 2 of 2 on the scan (ECG, ROC curves).
+alternate) and 2 of 2 on the scan (ECG, ROC curves). The r10 release set,
+2026-12-03, on an RTX 5080: the same types with the same confidences.

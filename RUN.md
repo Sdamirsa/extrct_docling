@@ -323,7 +323,9 @@ granite_vision_4b`) — expect first-run model downloads and a noticeably
 longer per-PDF time than a bare-bones run. If you're just checking that a new
 PDF parses, add `--picture-description off --no-granite-vision-tables` for a
 fast pass. (Granite-Vision 4.1-4B loads only through the fork's patches to
-Docling's `transformers` engine; history in `.claude/HANDOFF.md` §9.)
+Docling's `transformers` engine; history in `.claude/HANDOFF.md` §9. Since
+r10 the tables and the figure descriptions hold one copy of it in GPU
+memory, which is what lets the defaults run on 16 GB.)
 
 ## Exit codes
 

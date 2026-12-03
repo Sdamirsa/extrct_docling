@@ -161,11 +161,20 @@ PYTHONPATH=$WT uv run --no-sync python scripts/pipeline/convert_release_set.py \
   `check.json`), each check issue explained, and the scorer's result
   against the previous release's, as for r9.
 
+Then build the site again: once `conversions/$V/` exists, the release's
+links gain "The release set converted by $V", and `build_site.py --check`
+and `test_website_is_self_contained_and_a_fresh_build` (skipped until the
+tag exists locally) fail on the site built in (d):
+
+```bash
+uv run --no-sync python scripts/pipeline/build_site.py
+```
+
 Then, in a follow-up commit (the bundles keep `git_dirty: false`: they were
 made in the clean worktree, and this commit does not touch the tag's code):
 
 ```bash
-git add data/test/release-set/conversions/$V data/test/release-set/README.md
+git add data/test/release-set/conversions/$V data/test/release-set/README.md website/
 git commit -m "Convert the release set with $TAG"
 git worktree remove $WT
 ```

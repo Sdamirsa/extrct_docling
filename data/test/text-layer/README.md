@@ -56,6 +56,11 @@ blocks above); across releases, diff the release set's
   reference; against its truth's `page_text`, OCR (RapidOCR) holds 506 of
   the 530 words of 3+ letters (0.955), most of the misses in the running
   header; `text_quality` flags no fused words.
+- r10 release set, 2026-12-03, on the other machine
+  (`../release-set/conversions/2.131.0-r10/*/check.json`): each
+  `check.json` equal to r9's field for field but for the release's name and
+  the paper's HTML items (2,045 for 2,047: the machines differ by two text
+  items); the scan's OCR again 506 of 530 words.
 - The third-party release set of 2026-11-27, now private
   (`data/private-test-set/conversions/2.131.0-r9/`, git-ignored): document
   recall 0.9951 to 1.0, lowest page 0.9712 (PLOS ONE p11); the image-only

@@ -53,4 +53,6 @@ the synthetic ones' captions are in their truths
 `check.json` structure block has no issue
 (`../release-set/conversions/2.131.0-r9/*/check.json`); every caption of
 the synthetic article was found at its picture or table (10 pictures, 3
-tables, paired with the truth by page and caption).
+tables, paired with the truth by page and caption). The r10 release set,
+2026-12-03, on the other machine: the same, each `check.json` equal to
+r9's field for field but for the release's name.

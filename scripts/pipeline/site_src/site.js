@@ -459,10 +459,13 @@
     var data = picker.data;
     var state = picker.state;
     var node = section("gpu", "Pick a config for your GPU");
-    var machines = data.presets.filter(function (p) { return p.measured; }).map(function (p) { return p.measured.machine; });
+    var machines = data.presets.filter(function (p) { return p.measured; }).map(function (p) { return p.measured.machine; })
+      .filter(function (machine, i, all) { return all.indexOf(machine) === i; });
     var untested = data.presets.every(function (p) { return !p.tested_on_discrete_card; });
-    node.appendChild(h("p", null, "Four tiers, each measured on one machine",
-      machines.length ? ": " + machines[0] : "", ". ",
+    var count = ["No", "One", "Two", "Three", "Four", "Five", "Six"][data.presets.length] || String(data.presets.length);
+    node.appendChild(h("p", null, count + " tiers, ",
+      machines.length === 1 ? "each measured on one machine: " + machines[0]
+        : "each measured on the machine it names", ". ",
       untested ? h("strong", { text: "Not tested on discrete cards." }) : null,
       " Pick the tier of your GPU and copy the command; change any setting below it and the command follows."));
     var tiers = h("div", { class: "tiers", role: "group", "aria-label": "GPU tiers" });
@@ -515,7 +518,7 @@
     node.appendChild(h("div", { class: "cmdrow" }, copy));
     node.appendChild(status);
     node.appendChild(h("p", { class: "small muted" },
-      "On the DGX Spark (Linux aarch64, the tested machine) CUDA torch is installed by hand and every command runs as ",
+      "On the DGX Spark (Linux aarch64) CUDA torch is installed by hand and every command runs as ",
       h("code", { text: "uv run --no-sync" }), ": a plain ", h("code", { text: "uv run" }),
       " syncs the environment and puts the PyPI torch back. Output goes to ", h("code", { text: "out/<PDF name>/" }), "."));
     node.appendChild(measure);
@@ -628,7 +631,7 @@
       status.textContent = "";
       measure.replaceChildren.apply(measure, match ? measured(match) : [
         h("p", null, h("strong", { text: "Peak memory: not measured" }),
-          " for this combination. The four tiers above are the measured ones; choose one to see its numbers.")]);
+          " for this combination. The tiers above are the measured ones; choose one to see its numbers.")]);
       picker.refreshGraph();
     }
 
@@ -646,7 +649,7 @@
     var node = section("showcase", "Showcase: one paper, each config");
     node.appendChild(h("p", null, "The maintainer's own paper, converted with each config. Every number on a card is read from " +
       "that folder's ", h("code", { text: "run.json" }), " when this site is built; the times are of the machine and release it names. " +
-      "A card's GPU tier is the smallest tier of the picker whose conversion settings it ran with."));
+      "A card's GPU tier is the smallest tier of the release that made it whose conversion settings it ran with, so a card of an earlier release can name a tier the picker above no longer has."));
     node.appendChild(h("p", { class: "cite" }, paper.authors + " ", h("cite", { text: paper.title }), ". " + paper.journal + ". ",
       link("doi:" + paper.doi, paper.doi_url), " · preprint ", link(paper.arxiv, paper.arxiv_url), " · ",
       link("this copy (PDF)", data.pdf_url), " · ", link("the showcase README", data.readme_url)));

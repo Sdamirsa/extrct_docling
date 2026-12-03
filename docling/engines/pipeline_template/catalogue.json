@@ -1170,67 +1170,46 @@
       "knob_values": {"picture_description": "off", "granite_vision_tables": false},
       "flags": ["--picture-description", "off", "--no-granite-vision-tables"],
       "measured": {
-        "peak_gib": 1.6,
-        "peak_measured": "2026-10-02, before r1: Docling v2.131.0 with figure typing, GPU otherwise idle (1,637 MiB)",
-        "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
-        "minutes": 0.88,
-        "minutes_release": "2.131.0-r9",
-        "minutes_note": "53 s, nothing else on the GPU (2026-11-29); CPU-only is untimed",
+        "peak_gib": 1.7,
+        "peak_measured": "2026-12-03, the r10 working tree, the whole GPU sampled with nvidia-smi, nothing else on it (1,781 MiB)",
+        "machine": "NVIDIA GeForce RTX 5080 (16 GB), Ubuntu 26.04 x86_64",
+        "minutes": 0.9,
+        "minutes_release": "2.131.0-r10",
+        "minutes_note": "54 s, nothing else on the GPU (2026-12-03); 53 s with r9 on an NVIDIA GB10 (DGX Spark); CPU-only is untimed",
         "pages": 67,
         "evidence": [
-          {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
-          {"label": "the showcase's fast run.json (r9)", "path": "showcase/fast/Public-test-manuscript/run.json"},
+          {"label": "the two machines: times and peaks on the RTX 5080", "path": ".claude/reference/machines/MACHINES.md"},
+          {"label": "the showcase's fast run.json (r9, NVIDIA GB10)", "path": "showcase/fast/Public-test-manuscript/run.json"},
           {"label": "README: Pick a config for your GPU", "path": "README.md"}
         ]
       },
       "status": "measured",
+      "tested_on_discrete_card": true,
       "figure_data_note": "No VLM: printed captions, figure types and TableFormer tables. To read the charts' numbers here, use the cloud config (the figures go to OpenRouter)."
     },
     {
-      "id": "gpu-16gb",
+      "id": "gpu-16gb-defaults",
       "title": "16 GB",
       "min_gpu_gb": 16,
-      "knob_values": {"granite_vision_tables": false},
-      "flags": ["--no-granite-vision-tables"],
-      "measured": {
-        "peak_gib": 11.5,
-        "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (11,761 MiB)",
-        "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
-        "minutes": 2.2,
-        "minutes_release": "2.131.0-r9",
-        "minutes_note": "132 s, nothing else on the GPU (2026-11-29)",
-        "pages": 67,
-        "evidence": [
-          {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
-          {"label": "the showcase's figures-vlm run.json (r9)", "path": "showcase/figures-vlm/Public-test-manuscript/run.json"},
-          {"label": "README: Pick a config for your GPU", "path": "README.md"}
-        ]
-      },
-      "status": "measured",
-      "figure_data_note": "VLM figure descriptions, TableFormer tables. To read the charts' numbers, use the cloud config (the figures go to OpenRouter)."
-    },
-    {
-      "id": "gpu-24gb",
-      "title": "24 GB",
-      "min_gpu_gb": 24,
       "knob_values": {},
       "flags": [],
       "measured": {
-        "peak_gib": 18.8,
-        "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (19,225 MiB)",
-        "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
-        "minutes": 3.04,
-        "minutes_release": "2.131.0-r9",
-        "minutes_note": "183 s, nothing else on the GPU (2026-11-29)",
+        "peak_gib": 11.6,
+        "peak_measured": "2026-12-03, the r10 working tree, the whole GPU sampled with nvidia-smi, nothing else on it (11,923 MiB); r9 and before load Granite-Vision twice and peak at 18.8 GiB",
+        "machine": "NVIDIA GeForce RTX 5080 (16 GB), Ubuntu 26.04 x86_64",
+        "minutes": 1.09,
+        "minutes_release": "2.131.0-r10",
+        "minutes_note": "65 s, nothing else on the GPU (2026-12-03); r9 took 183 s on an NVIDIA GB10 (DGX Spark)",
         "pages": 67,
         "evidence": [
-          {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
-          {"label": "the showcase's default run.json (r9)", "path": "showcase/default/Public-test-manuscript/run.json"},
+          {"label": "the two machines: times and peaks on the RTX 5080", "path": ".claude/reference/machines/MACHINES.md"},
+          {"label": "backlog entry 3: Granite-Vision loaded once", "path": "BACKLOG.md"},
           {"label": "README: Pick a config for your GPU", "path": "README.md"}
         ]
       },
       "status": "measured",
-      "figure_data_note": "The defaults. To read the charts' numbers, use the cloud config (the figures go to OpenRouter: + 4.0 min and 0.72 USD on the showcase paper)."
+      "tested_on_discrete_card": true,
+      "figure_data_note": "The defaults: VLM figure descriptions, each table by the model that has its text. To read the charts' numbers, use the cloud config (the figures go to OpenRouter: + 4.0 min and 0.72 USD on the showcase paper)."
     },
     {
       "id": "gpu-24gb-local-figures",
@@ -1239,21 +1218,21 @@
       "knob_values": {"figure_data_config": "configs/figure-to-data/recommended-local.toml", "figure_data": "ollama"},
       "flags": ["--figure-data-config", "configs/figure-to-data/recommended-local.toml"],
       "measured": {
-        "peak_gib": 18.8,
-        "peak_measured": "2026-10-01/02, before r1: Docling v2.131.0, GPU otherwise idle (19,225 MiB), the conversion only",
-        "machine": "NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
+        "peak_gib": 11.6,
+        "peak_measured": "the conversion only, as the 16 GB tier: 2026-12-03, the r10 working tree on an RTX 5080 (11,923 MiB); the reading model then takes 15 GB (ollama ps, DGX Spark, 2026-11-30), the larger of the two. r9 and before: 18.8 GiB for the conversion",
+        "machine": "the conversion's peak: NVIDIA GeForce RTX 5080 (16 GB); the times and the reading: NVIDIA GB10 (DGX Spark, 128 GB unified memory)",
         "minutes": 3.04,
         "minutes_release": "2.131.0-r9",
-        "minutes_note": "the conversion: 183 s, nothing else on the GPU (2026-11-29); the figure reading after it took 33.4 min on the same paper (2,002 s, 2026-11-30)",
+        "minutes_note": "the conversion: 183 s with r9, nothing else on the GPU (2026-11-29), not timed on this machine with r10; the figure reading after it took 33.4 min on the same paper (2,002 s, 2026-11-30)",
         "pages": 67,
         "evidence": [
-          {"label": "clean GPU benchmark, 2026-10-01/02", "path": ".claude/AMIR_STAGE.md"},
+          {"label": "the two machines: times and peaks on the RTX 5080", "path": ".claude/reference/machines/MACHINES.md"},
           {"label": "the showcase: conversions and figure-to-data runs (r9)", "path": "showcase/README.md"},
           {"label": "README: Pick a config for your GPU", "path": "README.md"}
         ]
       },
       "status": "measured",
-      "figure_data_note": "The defaults, then the charts' numbers read on this machine by Gemma 4 26B (4-bit) in Ollama, which takes 15 GB of its own (ollama ps, 2026-11-30) and loads after the conversion has let go of its models (--figure-data-when end, or amir-figdata step later). The two run one after the other, so the peak is the larger of the two, the conversion's, and 24 GB holds each; not measured on a 24 GB card."
+      "figure_data_note": "The defaults, then the charts' numbers read on this machine by Gemma 4 26B (4-bit) in Ollama, which takes 15 GB of its own (ollama ps, 2026-11-30) and loads after the conversion has let go of its models (--figure-data-when end, or amir-figdata step later). The two run one after the other, so the peak is the larger of the two: since r10 the reading model's 15 GB. 24 GB holds each; the reading is not tried on a 16 GB or a 24 GB card."
     }
   ],
   "recommended_configs": [
@@ -1276,7 +1255,7 @@
       "kind": "figure_data",
       "path": "configs/figure-to-data/recommended-local.toml",
       "flags": ["--figure-data-config", "configs/figure-to-data/recommended-local.toml"],
-      "needs": "Ollama running with gemma4:26b-a4b-it-qat pulled, and 15 GB of GPU memory after the conversion, which lets go of its models first: a 24 GB GPU holds each in turn. Nothing leaves the machine.",
+      "needs": "Ollama running with gemma4:26b-a4b-it-qat pulled, and 15 GB of GPU memory after the conversion, which lets go of its models first: a 24 GB GPU holds each in turn (not tried on a 16 GB card). Nothing leaves the machine.",
       "evidence": [
         {"label": "one whole paper, every method (round 4)", "path": "docs/mini-bench/chart-to-data/round-4/README.md"},
         {"label": "the showcase: + 33 min", "path": "showcase/README.md"}

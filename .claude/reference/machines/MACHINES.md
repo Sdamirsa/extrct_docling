@@ -1,4 +1,4 @@
-<!-- last-reviewed: 2026-12-02 -->
+<!-- last-reviewed: 2026-12-03 -->
 
 # Machines this repo is developed and run on
 
@@ -15,7 +15,7 @@ labels, not hostnames: real hostnames and machine paths stay out of the repo
 | Python / torch | 3.13 / 2.14.0+cu130, installed by hand | 3.13 / 2.14.0+cu130, from `uv.lock` |
 | Install | HANDOFF §6, then CUDA torch by hand | HANDOFF §6, the `uv sync` line with `--python 3.13`; nothing by hand |
 | Run prefix | `uv run --no-sync` only | `uv run --no-sync`; plain `uv run`, `make check`, `make test` are safe too |
-| Conversion configs that fit | all | all; the default only from the commit after r9 that loads Granite-Vision once (see below) |
+| Conversion configs that fit | all | all; the default from r10 on, which loads Granite-Vision once (see below) |
 | Set up | | 2026-12-02 |
 
 On both, `uv sync` without the §6 extras removes them (it syncs exactly), and
@@ -50,14 +50,20 @@ models. Peak is the whole GPU's `memory.used` sampled twice a second with
 | `fast` | `--picture-description off --no-granite-vision-tables` | 53.6 s | 1,781 MiB | 53 s | 1.6 GiB |
 | tables by Granite-Vision, no descriptions | `--picture-description off` | 54.0 s | 9,419 MiB | not measured | not measured |
 | `figures-vlm` | `--no-granite-vision-tables` | 66.4 s | 11,905 MiB | 132 s | 11.5 GiB |
-| `default`, Granite-Vision loaded once | none | 63.9 s | 11,923 MiB | not measured | not measured |
+| `default`, Granite-Vision loaded once (`1914cd7c`) | none | 63.9 s | 11,923 MiB | not measured | not measured |
 | `default` at `2dbd4c7e` and in r9 | none | fails after 8 s | 15,833 MiB at the failure | 183 s | 18.8 GiB |
+
+In GiB: 1.7, 9.2, 11.6, 11.6 and 15.5.
+
+The r10 release's working tree on 2026-12-03 (the numbers its template's
+tiers and the README carry): `fast` 54.0 s at 1,781 MiB (1.7 GiB); the
+default 65.5 s and 65.4 s in two runs, both at 11,923 MiB (11.6 GiB).
 
 All four that ran: `SUCCESS`, complete, 67 pages, 15 figures, 16 tables, 0
 errors. With `--picture-description off` alone, 15 tables are TableFormer's
 and 1 Granite-Vision's, as in the DGX `default`.
 
-- **The default ran here only after a fix** (`BACKLOG.md` entry 3). Up to
+- **The default runs here from r10 on** (`BACKLOG.md` entry 3). Up to
   `2dbd4c7e`, r9 included, it stops while loading models with CUDA out of
   memory, exit code 1, no bundle: it loaded Granite-Vision twice, once for
   tables and once for picture descriptions. Both stages now hold one copy
@@ -67,6 +73,12 @@ and 1 Granite-Vision's, as in the DGX `default`.
 - **Without picture descriptions** (figures read afterwards by the
   figure-to-data step, cloud or agent): `--picture-description off` keeps
   the default's table routing and costs the time of `fast`.
+- **Same release, two machines, not the same bundle.** r9's code run here
+  gives 2,014 text items for the showcase paper (`fast`), the DGX's r9
+  showcase 2,016. Release to release on this machine nothing moves: r9 and
+  r10 write the same `document.json`, tables, figures, chunks, nodes and
+  markdown, byte for byte (`fast`, 2026-12-03). Compare releases on one
+  machine.
 - `fast` is no quicker than on the DGX: it is bound by the CPU (mean GPU use
   5 %). The GPU shows in `figures-vlm`: the 15 descriptions add 13 s to
   `fast` here and 79 s on the DGX.

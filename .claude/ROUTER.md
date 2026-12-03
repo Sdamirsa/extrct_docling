@@ -4,7 +4,7 @@ The user's intent dictates which artifact handles a request. Consult this first.
 
 ## Local stack
 - Language: python  •  Build: `uv build`  •  Test: `uv run --no-sync pytest`  •  Lint: `uv run --no-sync ruff check .`
-- Two machines, told apart by `uname -m` (`.claude/reference/machines/MACHINES.md`). `aarch64` = the DGX Spark, CUDA torch installed by hand: every command is `uv run --no-sync`; a plain `uv run`, `uv sync`, `make check` or `make test` puts the PyPI torch back (`.claude/HANDOFF.md` §6). `x86_64` = `amir-ubuntu26` (RTX 5080, 16 GB): the locked torch is the CUDA build, so the plain forms are safe and `--no-sync` works too; the default conversion fits in 16 GB only since Granite-Vision is loaded once (after r9, `BACKLOG.md` entry 3); r9 and before need `--picture-description off` or `--no-granite-vision-tables` there.
+- Two machines, told apart by `uname -m` (`.claude/reference/machines/MACHINES.md`). `aarch64` = the DGX Spark, CUDA torch installed by hand: every command is `uv run --no-sync`; a plain `uv run`, `uv sync`, `make check` or `make test` puts the PyPI torch back (`.claude/HANDOFF.md` §6). `x86_64` = `amir-ubuntu26` (RTX 5080, 16 GB): the locked torch is the CUDA build, so the plain forms are safe and `--no-sync` works too; the default conversion fits in 16 GB from r10 on, which loads Granite-Vision once (`BACKLOG.md` entry 3); r9 and before need `--picture-description off` or `--no-granite-vision-tables` there.
 - Both machines commit on `dgx`: `git pull --ff-only` before starting, never commit on `main` (it moves only by `git push origin dgx:main`).
 - See `.claude/rules/*` for path-scoped conventions.
 

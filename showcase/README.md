@@ -25,7 +25,7 @@ pages 1 and 34 (now 33) are removed from the text. Nothing else changed.
 |---|---|---|---|---|---|
 | [`fast/`](fast/Public-test-manuscript/) | `amir-batch paper.pdf --picture-description off --no-granite-vision-tables` | caption + figure type | TableFormer | not required (peak 1.6 GiB) | **53 s** |
 | [`figures-vlm/`](figures-vlm/Public-test-manuscript/) | `amir-batch paper.pdf --no-granite-vision-tables` | + VLM description | TableFormer | ≥ 16 GB (peak 11.5 GiB) | **2.2 min** |
-| [`default/`](default/Public-test-manuscript/) | `amir-batch paper.pdf` | + VLM description | each table by the model that has its text | ≥ 24 GB (peak 18.8 GiB) | **3.1 min** |
+| [`default/`](default/Public-test-manuscript/) | `amir-batch paper.pdf` | + VLM description | each table by the model that has its text | ≥ 24 GB with r9 (peak 18.8 GiB); ≥ 16 GB since r10 | **3.1 min** |
 | [`figure-to-data/cloud/`](figure-to-data/cloud/Public-test-manuscript/) | `default/` + `amir-figdata step <bundle> --config configs/figure-to-data/recommended-cloud.toml` | + the numbers behind the charts, read by Claude Sonnet 5.5 | as `default/` | as `default/` | + **4.0 min**, 0.72 USD |
 | [`figure-to-data/ollama/`](figure-to-data/ollama/Public-test-manuscript/) | `default/` + `amir-figdata step <bundle> --config configs/figure-to-data/recommended-local.toml` | + the numbers behind the charts, read on this machine by Gemma 4 26B (4-bit) in Ollama | as `default/` | as `default/`; the model takes 15 GB while it reads, after the conversion | + **33.4 min**, no cost |
 
@@ -38,8 +38,11 @@ it (`timing.duration_seconds`: 53, 132 and 183 s), or the duration of the
 figure-to-data step from prepare to embed (`run.json` →
 `figure_to_data.seconds`: 243 and 2,002 s). The peaks are the GPU memory of the
 conversion process, measured on 2026-10-01/02 on Docling v2.131.0 before
-the fork's first release (`.claude/AMIR_STAGE.md`), and not measured again
-since.
+the fork's first release (`.claude/AMIR_STAGE.md`). Since r10 the default
+loads Granite-Vision once instead of twice: on an RTX 5080 (16 GB) it
+converts this paper in 65 s at a peak of 11.6 GiB
+([the two machines](../.claude/reference/machines/MACHINES.md)); these
+folders are still r9's.
 
 The conversion calls no external API: it runs locally. Its only VLM is
 [Granite-Vision 4.1-4B](https://huggingface.co/ibm-granite/granite-vision-4.1-4b)

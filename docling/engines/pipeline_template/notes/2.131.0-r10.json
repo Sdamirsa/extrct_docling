@@ -1,0 +1,618 @@
+{
+  "schema_version": "extrct.release-notes/1",
+  "version": "2.131.0-r10",
+  "tag": "extrct_docling-v2.131.0-r10",
+  "date": "2026-12-03",
+  "docling_base": "2.131.0",
+  "written": "at release 2026-12-03",
+  "headline": "The default conversion loads Granite-Vision once and runs on a 16 GB GPU, figures can be read through another Claude login, and every bundle shows its settings.",
+  "faced": [
+    {
+      "id": "default-oom-16gb",
+      "text": "With no flags, `amir-batch` stopped on a 16 GB GPU (RTX 5080) while it loaded its models: CUDA out of memory after 8 s with 15.5 GiB in use, exit code 1, no bundle. The table stage and the picture descriptions each loaded Granite-Vision 4.1-4B, the same pinned checkpoint; either alone fits (peaks 9.2 and 11.6 GiB).",
+      "steps": [
+        "table_structure",
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Backlog entry 3",
+          "path": "BACKLOG.md#3-the-default-conversion-does-not-fit-a-16-gb-gpu"
+        },
+        {
+          "label": "The two machines, what fits in 16 GB",
+          "path": ".claude/reference/machines/MACHINES.md#amir-ubuntu26-what-fits-in-16-gb"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "frozen-r9-tiers-wrong",
+      "text": "r9's frozen template gives its GPU tiers r7's times (5.19 min for 68 pages) and puts the figure reading on this machine in a 48 GB tier, the sum of Ollama's 15 GB and the conversion's 18.8 GiB; the two never hold the GPU together, since the batch drops its engine before the reading model loads.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Lessons, L-9",
+          "path": ".claude/LESSONS.jsonl"
+        },
+        {
+          "label": "Project log",
+          "path": ".claude/Project-log.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "failed-step-exited-zero",
+      "text": "A figure-to-data run in which every bundle failed (a wrapper script that ran again in each worker process) still exited 0, and a usage limit of the reading login ended a run with nothing saying where to continue.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Project log",
+          "path": ".claude/Project-log.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "settings-not-shown",
+      "text": "A bundle recorded its options in `run.json` but showed nowhere which of them differ from its release's defaults, and the sample sets carried one-time fixes (readings put back, paths corrected, checks run again) that no page of theirs showed.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Project log",
+          "path": ".claude/Project-log.jsonl"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "truths-find-table-errors",
+      "text": "Scored against exact truths, the r9 release set has table errors the check passes: article Table 3 has 374 of 405 cells right (two rows merged, a third pushed into the pooled row), a header spanning two rows is kept in the second only, and en dashes come out as hyphens.",
+      "steps": [
+        "table_structure",
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "Release set, conversions",
+          "path": "data/test/release-set/README.md#conversions"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "font-stand-in-moves-a-value",
+      "text": "A bar drawn at 0.55 in a test PDF whose label font is not embedded is read as 0.5503 on one machine and 0.5498 on another: the axis is scaled from the label boxes, which pdfium measures with the system's stand-in font.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "The step's test",
+          "path": "tests/test_engines/test_figure_data.py"
+        },
+        {
+          "label": "The two machines",
+          "path": ".claude/reference/machines/MACHINES.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "solved": [
+    {
+      "id": "granite-vision-loaded-once",
+      "text": "The table stage and the picture descriptions take Granite-Vision from one weakly held registry (`shared_granite_vision_4_model`). The default converts the 67-page showcase paper in 65 s at a peak of 11.6 GiB on an RTX 5080 (16 GB), with the 15 captions and 16 tables of the two stages run apart, and the GPU is still freed when the engine is dropped (7.45 GiB with two holders, 0 after both are released).",
+      "steps": [
+        "table_structure",
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Backlog entry 3",
+          "path": "BACKLOG.md#3-the-default-conversion-does-not-fit-a-16-gb-gpu"
+        },
+        {
+          "label": "The two machines, what fits in 16 GB",
+          "path": ".claude/reference/machines/MACHINES.md#amir-ubuntu26-what-fits-in-16-gb"
+        },
+        {
+          "label": "The test that both stages hold one model",
+          "path": "tests/test_table_structure_granite_vision.py"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "three-gpu-tiers",
+      "text": "The GPU tiers are three: none or 8 GB (no VLM; 1.7 GiB, 54 s), 16 GB (the defaults; 11.6 GiB, 65 s), both measured with r10 on a discrete 16 GB card, and 24 GB with the charts read on this machine, which replaces r9's 48 GB tier. `--no-granite-vision-tables` is no longer a tier: it saves no memory now.",
+      "steps": [
+        "table_structure",
+        "picture_description",
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "README, pick a config for your GPU",
+          "path": "README.md#pick-a-config-for-your-gpu"
+        },
+        {
+          "label": "The two machines, what fits in 16 GB",
+          "path": ".claude/reference/machines/MACHINES.md#amir-ubuntu26-what-fits-in-16-gb"
+        },
+        {
+          "label": "Lessons, L-9",
+          "path": ".claude/LESSONS.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figures-through-another-login",
+      "text": "`--claude-config-dir` (TOML `claude_config_dir`) reads figures with the agent method through another Claude login: each session runs without the parent's keys and variables after a login check, a usage limit stops the run with exit code 75, and a rerun continues it. On a 326-bundle set: 1,020 figures, 832 read, 188 not a chart, 0 failed, 26,355 values in 3 h 02 min.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Project log",
+          "path": ".claude/Project-log.jsonl"
+        },
+        {
+          "label": "The figure-to-data step as built",
+          "path": ".claude/reference/figure-data/STANDALONE-STEP.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "failed-step-exits-1",
+      "text": "`amir-figdata step` exits 1 when a bundle failed, and `amir-batch` passes the login to the figure step and stops after its usage limit with exit code 75.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Project log",
+          "path": ".claude/Project-log.jsonl"
+        },
+        {
+          "label": "Hand-off, CLI",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "settings-and-set-page",
+      "text": "Each bundle's `provenance.html` has a Configuration section: every setting with its value, its release's default and whether it changed, and the command that reproduces the run. Each output folder gets one `pipeline_extrct_docling-<version>.html` with its bundles per release, one-time fixes as a dated phase (`one-time-fixes.json`), checks and figure readings.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Project log",
+          "path": ".claude/Project-log.jsonl"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "release-record",
+      "text": "Each release is described by one pipeline template built from one step catalogue (20 steps, 64 knobs, 28 constants in r10), frozen at its tag beside notes like these; the README diagram and the site are drawn from them, and the release set (the maintainer's paper and three CC0 synthetic stand-ins with exact truths) is converted from every tag.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "Release set",
+          "path": "data/test/release-set/README.md"
+        },
+        {
+          "label": "Project log",
+          "path": ".claude/Project-log.jsonl"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "data-out-default",
+      "text": "Without `-o`, `amir-batch` writes to `data/out`, the working folder's new name; records written earlier keep the paths they have.",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "unsolved": [
+    {
+      "id": "glyph-number-fonts",
+      "text": "Fonts whose codes are the embedded font's glyph numbers (34449183_supplement1 p374, named by `check.json` → `text_quality.unmapped_pages`) stay garbled in both readers. Next fix: decode them through the font's `cmap` in `docling/utils/text_layer.py`, measured on the pages the check names, before any OCR fallback.",
+      "steps": [
+        "text_layer"
+      ],
+      "evidence": [
+        {
+          "label": "Status, next steps",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/cb7d176f/.claude/STATUS.md"
+        },
+        {
+          "label": "Parser report, what was found",
+          "path": ".claude/reference/quality/2026-11-25-parser-faults-and-upgrade-plan.md#1-what-was-found"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "sample-sets-not-reconverted",
+      "text": "The maintainer's sample sets (416 bundles: 392 r7 conversions, 24 r8 reconversions; the aca set's exports rewritten by r9's `amir-figdata embed` on 2026-12-01) are converted neither with r9 nor with r10. The two trial sets left the checkout on 2026-11-30 for a repository of their own; a reconversion takes about 14 h on the DGX Spark.",
+      "steps": [],
+      "evidence": [
+        {
+          "label": "Status at the last pushed session",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/2dbd4c7e/.claude/STATUS.md"
+        },
+        {
+          "label": "Hand-off, the sample sets",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "fused-words",
+      "text": "docling-parse 7.28 still joins some words of tightly justified text, so r9's glyph-gap repair stays, temporary: it goes when a docling-parse release separates these words (`test_docling_parse_runs_the_words_of_tight_text_together` then fails). The upstream report is drafted, not filed.",
+      "steps": [
+        "parse_pages",
+        "parser_repair"
+      ],
+      "evidence": [
+        {
+          "label": "Status, next steps",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/cb7d176f/.claude/STATUS.md"
+        },
+        {
+          "label": "Upstream issue draft: fused words",
+          "path": ".claude/issues-with-docling/docling-parse-fused-words-justified-text.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-typer-mislabels",
+      "text": "BiomedCLIP types 13 of the 15 figures of the showcase paper right; the two misses are line charts typed `kaplan_meier` (confidence 0.49) and `box_plot` (0.66), so a low confidence is the hint to check.",
+      "steps": [
+        "figure_types"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure types",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "vlm-descriptions-misstate-numbers",
+      "text": "Granite-Vision's figure descriptions read well but can misstate numbers: on the showcase paper one calls GPT-4's 73.7 % \"near-perfect\".",
+      "steps": [
+        "picture_description"
+      ],
+      "evidence": [
+        {
+          "label": "Showcase README at r1, figure descriptions",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/showcase/README.md"
+        },
+        {
+          "label": "Showcase README, figures",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-data-needs-review",
+      "text": "Figure readings are a model's and need review: the local method made 6 of 10 bench charts usable with 2 that would mislead and had 148 of 573 values of the showcase paper's six main figures right, the cloud call at medium effort 258 (it leaves the unlabelled values of dense charts out). Values inside one dense chart and grids of 14 to 18 small charts stay open for every method.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "Chart-to-data bench, round 3",
+          "path": "docs/mini-bench/chart-to-data/round-3/README.md"
+        },
+        {
+          "label": "Chart-to-data bench, round 5",
+          "path": "docs/mini-bench/chart-to-data/round-5/README.md"
+        },
+        {
+          "label": "Showcase README, figure-to-data",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "captions-not-detected",
+      "text": "Some supplementary figures and tables have no detected caption, although caption-like headings such as \"Table S11\" or \"Algorithm 1\" now become captions.",
+      "steps": [
+        "layout",
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "README at r1, known rough edges",
+          "url": "https://github.com/Sdamirsa/extrct_docling/blob/extrct_docling-v2.131.0-r1/README.md"
+        },
+        {
+          "label": "README, known rough edges",
+          "path": "README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "reading-order-column-flip",
+      "text": "On a page with a full-width region above a two-column body, Docling's reading order puts the right column before the left; not filed upstream.",
+      "steps": [
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: reading order",
+          "path": ".claude/issues-with-docling/reading-order-mixed-layout-page.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upstream-reports-not-filed",
+      "text": "Fork patches of bugs in upstream Docling's code are not reported upstream: Granite-Vision's unbounded table generation, the box of a cross-page continuation, the diagonal watermark and the OTSL parser's \"<\"; nor is the one copy of Granite-Vision for tables and picture descriptions offered there.",
+      "steps": [
+        "table_structure",
+        "layout_cleanup",
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue drafts",
+          "path": ".claude/issues-with-docling/README.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "figure-text-leaks",
+      "text": "Text printed inside a figure (axis labels, panel text) leaks into the body text of the markdown and the chunks when the layout model misses the figure.",
+      "steps": [
+        "layout"
+      ],
+      "evidence": [
+        {
+          "label": "Stage log, open items",
+          "path": ".claude/AMIR_STAGE.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "markdown-lacks-html-content",
+      "text": "Text printed inside 156 data figures (16,813 words; 30 to 38 % of their distinctive numbers appear nowhere in the markdown) is in the HTML only, 136 formulas are a placeholder in the markdown, and the chunker drops 10 lines of content the layout took for headings (137 words).",
+      "steps": [
+        "exports"
+      ],
+      "evidence": [
+        {
+          "label": "Quality report on the r5 bundles, text",
+          "path": ".claude/reference/quality/2026-11-20-r5-bundles-tables-and-text.md#2-text"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "image-only-tables",
+      "text": "Tables without PDF text still go to Granite-Vision, which retypes their cells: 79 image tables of the r5 sets were never measured, the showcase's image table 15 comes out 12 × 8 against about 10 × 8, and the check, counting words, cannot see a wrong number.",
+      "steps": [
+        "table_structure",
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "Quality report on the r5 bundles, what the check cannot see",
+          "path": ".claude/reference/quality/2026-11-20-r5-bundles-tables-and-text.md#what-the-check-cannot-see-measured"
+        },
+        {
+          "label": "Showcase README, tables",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "tableformer-weak-spots",
+      "text": "TableFormer, now the model of most tables, splits a spanning header, adds a footnote line inside the box as a row, splits a word where the font changes (\"S afety\") and can drop a PDF cell in its matching (logged). On the showcase paper table 14 comes out 7 × 3 against 8 × 3, and on AMIE-Mx p37 20 cells hold two or more rows' URLs.",
+      "steps": [
+        "table_structure"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, table routing",
+          "path": ".claude/HANDOFF.md"
+        },
+        {
+          "label": "Showcase README, tables",
+          "path": "showcase/README.md"
+        },
+        {
+          "label": "Quality report on the r5 bundles, TableFormer",
+          "path": ".claude/reference/quality/2026-11-20-r5-bundles-tables-and-text.md#tableformer-on-the-same-pages-measured"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "text-layer-limits",
+      "text": "Not covered by the font reading: a glyph-order font whose characters on a page hold no space, digit or punctuation (a one-word heading) is left as it is, single unmapped symbols of a readable font are counted and not repaired, and glyph numbers past 182 come out as U+FFFD.",
+      "steps": [
+        "text_layer"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "heading-levels-without-pdf",
+      "text": "Levels of unnumbered, unnamed headings are ranked by the type read from the PDF; a URL source or a rebuilt old bundle falls back to box sizes, which vary ±10 % between headings set alike.",
+      "steps": [
+        "structure"
+      ],
+      "evidence": [
+        {
+          "label": "Structure rules",
+          "path": ".claude/reference/structure/RULES.md"
+        },
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "upright-watermark",
+      "text": "An upright watermark in large type across the text (\"DRAFT\") is still assigned to the paragraph it overlaps; no sample at hand, and `few_text_blocks` flags the collapse it would cause.",
+      "steps": [
+        "layout_cleanup"
+      ],
+      "evidence": [
+        {
+          "label": "Upstream issue draft: watermark",
+          "path": ".claude/issues-with-docling/watermark-cell-swallows-page.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "batch-segfault",
+      "text": "A long `amir-batch` run can die with a segmentation fault (exit 139, no Python trace; the one traced was in RapidOCR's `cv2.resize`): 2026-11-19 at the 38th document after 6.2 h, and twice on 2026-11-24, at 179 of 326 PDFs and on a 246-page supplement. Each PDF converted on the next pass, which skips the bundles already complete.",
+      "steps": [
+        "ocr"
+      ],
+      "evidence": [
+        {
+          "label": "Hand-off, known issues",
+          "path": ".claude/HANDOFF.md"
+        },
+        {
+          "label": "Upstream issue draft: OpenCV segfault",
+          "path": ".claude/issues-with-docling/opencv5-resize-segfault-aarch64.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "table-split-across-pages",
+      "text": "A table printed across a page break comes out as two tables, the second usually without its header row: Docling structures tables page by page. No example is recorded yet.",
+      "steps": [
+        "table_structure",
+        "assemble"
+      ],
+      "evidence": [
+        {
+          "label": "Backlog entry 1",
+          "path": "BACKLOG.md#1-a-table-that-continues-on-the-next-page-becomes-two-tables"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "table-errors-the-check-passes",
+      "text": "Against the release set's exact truths, article Table 3 has 374 of 405 cells right (two rows merged, a third shifted), a header spanning two rows is kept in its second row only and en dashes are read as hyphens. The check counts the PDF's words, so it passes all three.",
+      "steps": [
+        "table_structure",
+        "self_check"
+      ],
+      "evidence": [
+        {
+          "label": "Release set, conversions",
+          "path": "data/test/release-set/README.md#conversions"
+        },
+        {
+          "label": "The tables card",
+          "path": "data/test/tables/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "tiers-measured-on-one-card",
+      "text": "r10's two conversion tiers are measured on one RTX 5080: the default's peak and time are not measured again on the DGX Spark, an 8 GB card is untried, the figure reading on this machine (Gemma 4 26B in Ollama, 15 GB) is untried on a 16 GB or 24 GB card, and the showcase folders are still r9's.",
+      "steps": [
+        "table_structure",
+        "picture_description",
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "The two machines, what fits in 16 GB",
+          "path": ".claude/reference/machines/MACHINES.md#amir-ubuntu26-what-fits-in-16-gb"
+        },
+        {
+          "label": "Showcase README",
+          "path": "showcase/README.md"
+        }
+      ],
+      "resolves": []
+    },
+    {
+      "id": "value-follows-system-font",
+      "text": "A value measured from a vector chart whose label font is not embedded follows the system's stand-in font in its fourth digit (0.5503 against 0.5498 for 0.55); the step does not say which font measured it.",
+      "steps": [
+        "figure_to_data"
+      ],
+      "evidence": [
+        {
+          "label": "The step's test",
+          "path": "tests/test_engines/test_figure_data.py"
+        }
+      ],
+      "resolves": []
+    }
+  ],
+  "reconvert": "Nothing has to be converted again: r10 changes no text, table or figure of a bundle. `amir-batch --check-only` writes the new Configuration section of `provenance.html` on an existing bundle."
+}

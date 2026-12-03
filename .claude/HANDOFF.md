@@ -6,7 +6,7 @@
 
 This is a fork of [`docling-project/docling`](https://github.com/docling-project/docling) (package name in this fork: `docling-slim`) that adds a small **Amir Engine** subpackage at `docling/engines/`. The engine wraps Docling's `DocumentConverter` and produces a fully-inspectable, agent-readable bundle for every PDF: linked + standalone markdown, full `DoclingDocument` JSON, per-node JSONL, chunked text JSONL, structured tables + figures JSONL, run metadata, page + figure + table images, and a clickable HTML preview. It also bundles a `amir-batch` CLI, a `run_comparison()` runner that A/Bs against a full-page VLM, and a noise filter that drops journal logos / repeated banners from the output. Phases 1+2+3 of the plan are done; phase 4 (LLM context enrichment) was deliberately dropped — downstream consumers run their own LLM over the chunks if they want.
 
-Branch `dgx` is current, on both machines the repo is developed on (the DGX Spark and `amir-ubuntu26`, an x86_64 box with a 16 GB RTX 5080: `.claude/reference/machines/MACHINES.md`; `git pull --ff-only` before starting on either). Current release: **`extrct_docling-v2.131.0-r9`** (https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r9); releases are `extrct_docling-v<docling version>-r<n>` tags, `ENGINE_VERSION` in `docling/engines/run_snapshot.py` must equal the part after `-v`; cut releases with the `release-tag` skill (`.claude/skills/release-tag/`, includes a sensitive-content scan), and every `run.json` records it under `engine` (README § Releases). Push protocol: only on the maintainer's ask, to `origin` (never `upstream`): `git push origin dgx`, then `git push origin dgx:main` (fast-forward only; since 2026-11-29 `main` is kept equal to `dgx` and stays the default branch, and Pages deploys the site from it).
+Branch `dgx` is current, on both machines the repo is developed on (the DGX Spark and `amir-ubuntu26`, an x86_64 box with a 16 GB RTX 5080: `.claude/reference/machines/MACHINES.md`; `git pull --ff-only` before starting on either). Current release: **`extrct_docling-v2.131.0-r10`** (https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r10), cut on `amir-ubuntu26`; releases are `extrct_docling-v<docling version>-r<n>` tags, `ENGINE_VERSION` in `docling/engines/run_snapshot.py` must equal the part after `-v`; cut releases with the `release-tag` skill (`.claude/skills/release-tag/`, includes a sensitive-content scan), and every `run.json` records it under `engine` (README § Releases). Push protocol: only on the maintainer's ask, to `origin` (never `upstream`): `git push origin dgx`, then `git push origin dgx:main` (fast-forward only; since 2026-11-29 `main` is kept equal to `dgx` and stays the default branch, and Pages deploys the site from it).
 
 ## 2 · What's in the repo
 
@@ -144,7 +144,7 @@ passes `claude_config_dir` (no option of its own) to the step and checks
 that login before converting; a key it cannot take is refused, not
 dropped. Runs of the two sets and the showcase use the cloud one.
 
-On the DGX Spark (CUDA torch installed by hand) every command is `uv run --no-sync ...` (§6); on Linux x86_64 (`amir-ubuntu26`) plain `uv run` works too. Up to r9 a 16 GB GPU does not hold the default conversion (Granite-Vision was loaded twice, `BACKLOG.md` entry 3): add `--picture-description off` or `--no-granite-vision-tables` there. After r9 the table stage and the picture descriptions share one copy (`shared_granite_vision_4_model`, `docling/utils/granite_vision_utils.py`) and the default peaks at 11.9 GiB on the showcase paper.
+On the DGX Spark (CUDA torch installed by hand) every command is `uv run --no-sync ...` (§6); on Linux x86_64 (`amir-ubuntu26`) plain `uv run` works too. Up to r9 a 16 GB GPU does not hold the default conversion (Granite-Vision was loaded twice, `BACKLOG.md` entry 3): add `--picture-description off` or `--no-granite-vision-tables` there. From r10 the table stage and the picture descriptions share one copy (`shared_granite_vision_4_model`, `docling/utils/granite_vision_utils.py`) and the default peaks at 11.6 GiB (11,923 MiB) on the showcase paper.
 
 ```bash
 uv run --no-sync amir-figdata step <output folder> --config configs/figure-to-data/recommended-cloud.toml   # the recommended step
@@ -261,8 +261,8 @@ python -c "from docling.engines import PdfEngine; print(PdfEngine)"
 To pin a release (so the consumer doesn't drift when `dgx` advances):
 
 ```bash
-cd vendor/extrct_docling && git checkout extrct_docling-v2.131.0-r9 && cd ../..
-git add vendor/extrct_docling && git commit -m "pin extrct_docling@extrct_docling-v2.131.0-r9"
+cd vendor/extrct_docling && git checkout extrct_docling-v2.131.0-r10 && cd ../..
+git add vendor/extrct_docling && git commit -m "pin extrct_docling@extrct_docling-v2.131.0-r10"
 ```
 
 What the pinned release runs is in the checkout: `docling/engines/pipeline_template/releases/<version>.json` (every step, knob, default, hidden default, constant and package version, frozen at the release; `docling.engines.pipeline_template.load_template`), what it faced, solved and left open in `notes/<version>.json` (r1 to r9; templates from r9 on), and both in `website/index.html` (one offline file; https://sdamirsa.github.io/extrct_docling/ once GitHub Pages is switched on for the repository, source "GitHub Actions"). A bundle's `provenance.html` → Configuration compares its settings with the template of its release; the output folder's `pipeline_extrct_docling-<version>.html` does the same across bundles.

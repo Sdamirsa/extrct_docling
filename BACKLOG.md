@@ -76,11 +76,11 @@ the r9 showcase readings were.
 
 ## 3. The default conversion does not fit a 16 GB GPU
 
-**Bug · fixed** 2026-12-02, in the release after r9 · found 2026-12-02
+**Bug · fixed** in r10 (2026-12-03) · found 2026-12-02
 
 `amir-batch <pdf>` with no flags stopped on a 16 GB GPU while it loaded its
 models: CUDA out of memory, exit code 1, no bundle (RTX 5080, 8 s in,
-15.8 GiB in use). The default loaded Granite-Vision 4.1-4B twice, once for
+15.5 GiB in use). The default loaded Granite-Vision 4.1-4B twice, once for
 the tables the PDF has no text for
 (`docling/models/stages/table_structure/table_structure_model_granite_vision.py`)
 and once for picture descriptions
@@ -93,12 +93,11 @@ Fixed: both stages take the model from
 `shared_granite_vision_4_model` (`docling/utils/granite_vision_utils.py`),
 which loads it once per setting and holds it weakly, so the batch still
 frees the GPU before the figure-to-data step. On the showcase paper the
-default now peaks at 11.9 GiB and takes 64 s on the RTX 5080, with the same
+default now peaks at 11.6 GiB and takes 64 to 65 s on the RTX 5080, with the same
 captions and tables as the two stages run apart
 (`.claude/reference/machines/MACHINES.md`).
 
-Left for the release: the README's GPU tiers, the live template
-(`docling/engines/pipeline_template/catalogue.json`, `gpu-24gb`) and the
-showcase cards still give the default 24 GB and a peak of 18.8 GiB. Measure
-the peak on the DGX Spark as well, then move the default into the 16 GB
-tier with the release's freeze.
+With r10 the GPU tiers are three (README, the template, the site): none or
+8 GB, 16 GB with the defaults (11.6 GiB, 65 s on the RTX 5080) and 24 GB
+with the charts read on this machine. Left: the default's peak and time on
+the DGX Spark with r10, and the showcase folders, which are still r9's.

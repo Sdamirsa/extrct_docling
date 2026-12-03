@@ -71,8 +71,8 @@ The same install command everywhere; only the PyTorch step differs. Needs
 
 | Platform | After the install command | Run with |
 |---|---|---|
-| **Linux x86_64** + NVIDIA | nothing: CUDA torch comes from PyPI | `uv run ...` |
-| **DGX Spark / Jetson (Linux aarch64)**, the tested machine | CUDA torch by hand: `uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu130` (the DGX Spark runs torch 2.14.0+cu130). Do **not** use `--all-extras` / `make setup`: there is no `onnxruntime-gpu` wheel for aarch64 | **`uv run --no-sync ...`**; a plain `uv run`, `uv sync` or `make check` puts the locked PyPI torch back. Package upgrades go in with `uv pip install <name>==<version>` |
+| **Linux x86_64** + NVIDIA, a tested machine (Ubuntu 26.04, RTX 5080, torch 2.14.0+cu130 from `uv.lock`) | nothing: CUDA torch comes from PyPI | `uv run ...` |
+| **DGX Spark / Jetson (Linux aarch64)**, a tested machine (the DGX Spark) | CUDA torch by hand: `uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu130` (the DGX Spark runs torch 2.14.0+cu130). Do **not** use `--all-extras` / `make setup`: there is no `onnxruntime-gpu` wheel for aarch64 | **`uv run --no-sync ...`**; a plain `uv run`, `uv sync` or `make check` puts the locked PyPI torch back. Package upgrades go in with `uv pip install <name>==<version>` |
 | **Windows 10/11** + NVIDIA | `uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu128` (PyPI torch on Windows is CPU-only) | **`uv run --no-sync ...`**, which stops uv from swapping the CUDA build back to the CPU one |
 | macOS (Apple Silicon) | nothing | `uv run ...`; runs on MPS/CPU, the default VLM config is slow, prefer the fast config |
 
@@ -85,21 +85,25 @@ Linux opens on Windows and vice versa.
 
 | Config | Command | GPU | 67-page paper |
 |---|---|---|---|
-| **Default**: VLM figure descriptions; each table by the model that has its text (TableFormer, Granite-Vision VLM for tables without PDF text) | `amir-batch paper.pdf` | **≥ 24 GB** (measured peak **18.8 GiB**) | 183 s |
-| Middle: VLM figure descriptions, TableFormer tables | `amir-batch paper.pdf --no-granite-vision-tables` | **≥ 16 GB** (measured peak 11.5 GiB) | 132 s |
-| Fast: no VLM | `amir-batch paper.pdf --picture-description off --no-granite-vision-tables` | not required (peak 1.6 GiB when a GPU is present; CPU-only is slower, untimed) | 53 s |
+| **Default**: VLM figure descriptions; each table by the model that has its text (TableFormer, Granite-Vision VLM for tables without PDF text) | `amir-batch paper.pdf` | **≥ 16 GB** (measured peak **11.6 GiB**) | 65 s |
+| TableFormer for every table: VLM figure descriptions, no Granite-Vision tables | `amir-batch paper.pdf --no-granite-vision-tables` | **≥ 16 GB** (measured peak 11.6 GiB) | 66 s |
+| Fast: no VLM | `amir-batch paper.pdf --picture-description off --no-granite-vision-tables` | not required (peak 1.7 GiB when a GPU is present; CPU-only is slower, untimed) | 54 s |
 
-Times: `run.json` → `timing.duration_seconds` of the three `showcase/`
-bundles (release r9 from its tag, 2026-11-29, NVIDIA GB10 / DGX Spark with
-128 GB unified memory, HF `transformers` backend, BiomedCLIP figure typing
-on, nothing else on the GPU). Peaks: GPU memory of
-the conversion process, measured 2026-10-01/02 on Docling v2.131.0 before
-the fork's first release, nothing else on the GPU (`.claude/AMIR_STAGE.md`);
-the minimums leave about 4 to 5 GiB headroom but have not been tested on
-discrete 24 GB / 16 GB cards. The first run downloads the Granite-Vision
+Times: `run.json` → `timing.duration_seconds` of the showcase paper on an
+NVIDIA GeForce RTX 5080 (16 GB, Ubuntu 26.04 x86_64), HF `transformers`
+backend, BiomedCLIP figure typing on, nothing else on the GPU: release r10
+on 2026-12-03 (the TableFormer row on 2026-12-02, on the commit before the
+one that loads Granite-Vision once). Peaks: the whole GPU's memory sampled
+with `nvidia-smi` during the same runs
+([the two machines](.claude/reference/machines/MACHINES.md)). On an NVIDIA
+GB10 (DGX Spark) release r9 took 183, 132 and 53 s for the three rows
+([showcase](showcase/README.md)). Up to r9 the default loaded Granite-Vision
+twice, peaked at 18.8 GiB and needed 24 GB; since r10 tables and picture
+descriptions share one copy. The first run downloads the Granite-Vision
 4.1-4B weights (about 13 GB on disk). The figure-to-data step with the local
 config needs a GPU with 16 GB for Gemma 4 26B in Ollama, loaded after the
-conversion models are released. The four tiers with their exact commands:
+conversion models are released (so far run on the DGX Spark only). The three tiers
+with their exact commands:
 [README § Pick a config for your GPU](README.md#pick-a-config-for-your-gpu).
 
 ### The default config (what `amir-batch` does without flags)

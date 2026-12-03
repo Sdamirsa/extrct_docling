@@ -50,7 +50,7 @@
 
 <section>
   <h2>1 · Setup &amp; environment</h2>
-  <p class="note">aarch64 / Jetson / DGX Spark: <code>--all-extras</code> is broken (no <code>onnxruntime-gpu</code> wheel). Use the targeted set below. Linux x86_64 (<code>amir-ubuntu26</code>, RTX 5080 16 GB): the line from HANDOFF §6 with <code>--python 3.13</code>; r9 and before do not fit the default conversion in 16 GB, add <code>--picture-description off</code> or <code>--no-granite-vision-tables</code>; later commits load Granite-Vision once and fit (<a href="reference/machines/MACHINES.md">MACHINES.md</a>).</p>
+  <p class="note">aarch64 / Jetson / DGX Spark: <code>--all-extras</code> is broken (no <code>onnxruntime-gpu</code> wheel). Use the targeted set below. Linux x86_64 (<code>amir-ubuntu26</code>, RTX 5080 16 GB): the line from HANDOFF §6 with <code>--python 3.13</code>; r9 and before do not fit the default conversion in 16 GB, add <code>--picture-description off</code> or <code>--no-granite-vision-tables</code>; r10 loads Granite-Vision once and fits (<a href="reference/machines/MACHINES.md">MACHINES.md</a>).</p>
 <pre><code>uv sync --frozen --group dev --no-group docs --no-group examples --extra standard --extra models-vlm-inline
 uv pip install -e .          # reinstall after editing pyproject scripts/entries</code></pre>
 </section>

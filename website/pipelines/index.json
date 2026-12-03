@@ -1,8 +1,16 @@
 {
   "schema_version": "extrct.pipeline-site/1",
   "repo": "https://github.com/Sdamirsa/extrct_docling",
-  "latest": "2.131.0-r9",
+  "latest": "2.131.0-r10",
   "versions": [
+    {
+      "version": "2.131.0-r10",
+      "tag": "extrct_docling-v2.131.0-r10",
+      "date": "2026-12-03",
+      "headline": "The default conversion loads Granite-Vision once and runs on a 16 GB GPU, figures can be read through another Claude login, and every bundle shows its settings.",
+      "template": "2.131.0-r10.json",
+      "notes": "2.131.0-r10.notes.json"
+    },
     {
       "version": "2.131.0-r9",
       "tag": "extrct_docling-v2.131.0-r9",

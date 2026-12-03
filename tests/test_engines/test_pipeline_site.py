@@ -194,8 +194,9 @@ def test_showcase_cards_show_what_each_run_json_records(
 ) -> None:
     """Each card's numbers are its bundle's ``run.json``; its GPU tier is the
     smallest one whose settings that run.json records (a default-folder
-    bundle converted without Granite-Vision tables lands on that tier, not
-    on the defaults'); its viewer is a file the site copies. A folder with
+    bundle converted without Granite-Vision tables is not on the defaults'
+    tier: since r10 no tier converts so); its viewer is a file the site
+    copies. A folder with
     no run.json, or a reading folder whose run.json has no reading, is left
     out with a warning."""
     root = tmp_path / "showcase"
@@ -276,15 +277,16 @@ def test_showcase_cards_show_what_each_run_json_records(
     assert (card.seconds, card.minutes) == (150, 2.5)
     assert card.picture_description == "granite_vision_4b"
     assert card.granite_vision_tables is False
-    assert card.tier is not None and card.tier.id == "gpu-16gb"
+    assert card.tier is None
     assert cards["fast"].picture_description == "off"
     assert cards["fast"].tier is not None and cards["fast"].tier.id == "no-gpu"
     assert cards["figure-to-data/cloud"].tier is not None
-    assert cards["figure-to-data/cloud"].tier.id == "gpu-24gb"
-    # Read on this machine after the conversion let go: the peak is the
-    # larger of the two, so the tier stays the conversion's.
+    assert cards["figure-to-data/cloud"].tier.id == "gpu-16gb-defaults"
+    # Read on this machine after the conversion let go of its models: the
+    # card's tier stays the conversion's, and the picker's own tier for a
+    # reading on this machine says what the reading model needs.
     assert cards["figure-to-data/ollama"].tier is not None
-    assert cards["figure-to-data/ollama"].tier.id == "gpu-24gb"
+    assert cards["figure-to-data/ollama"].tier.id == "gpu-16gb-defaults"
     reading = cards["figure-to-data/cloud"].reading
     assert reading is not None
     assert (reading.method, reading.model) == ("cloud", "vendor/some-model")

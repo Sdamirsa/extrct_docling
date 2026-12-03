@@ -38,6 +38,28 @@ ride along.
      `website/`.
    - `.claude/HANDOFF.md`: "Current release" line and the submodule pin in §11.
    - `.claude/AMIR_STAGE.md`: a Log row for the release.
+   - **Sweep for the previous release's name.** The docs that name
+     `r<n-1>` and nowhere `r<n>` (r10's sweep lists the five `data/test`
+     cards and the plan's log that were found only when the maintainer
+     asked, 2026-12-03):
+
+     ```bash
+     export LC_ALL=C; PREV='\br<n-1>\b'; NEW='\br<n>\b'
+     comm -23 \
+       <(git grep -I -l -E "$PREV" -- '*.md' '*.html' \
+           ':!docling/engines/pipeline_template' \
+           ':!data/test/release-set/conversions' ':!website' \
+           ':!showcase/*/*' ':!docs/mini-bench' ':!tests/data' | sort) \
+       <(git grep -I -l -E "$NEW" -- '*.md' '*.html' | sort)
+     ```
+
+     Open each file it prints: a sentence about what the current release
+     does or measures gets the new release (its result beside the old one
+     in a test card); a dated record of what `r<n-1>` did stays. Then, in
+     the docs that already name both, read every `git grep -n -E "$PREV"` line
+     of `README.md`, `RUN.md`, `showcase/README.md` and `.claude/HANDOFF.md`
+     the same way. The test cards' results come from the release set, so
+     they are filled in with step 7's follow-up commit.
 
 4. **Gates.** `uv run --no-sync python scripts/pipeline/release_check.py`
    (every line PASS: frozen template, notes, README diagram, site and their

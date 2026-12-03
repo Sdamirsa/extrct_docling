@@ -48,7 +48,9 @@ them with `figures.jsonl[*].is_noise`.
 **What the release set shows (r9, 2026-11-29).** The synthetic article: the
 3 noise pictures hidden (the generic classifier calls all three `logo`), the
 7 content pictures shown; the scan: both shown; the maintainer's paper: no
-picture hidden, none to hide (15 figures).
+picture hidden, none to hide (15 figures). The r10 release set
+(2026-12-03, converted on another machine) hides and shows the same
+pictures, each for the same reason.
 
 **Seen on the third-party set, now private (r9, looked at 2026-11-27,
 `data/private-test-set/`).** Logos and badges of BMC and PLOS ONE hidden,

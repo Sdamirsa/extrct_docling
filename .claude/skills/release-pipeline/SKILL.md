@@ -18,8 +18,11 @@ TAG=extrct_docling-v$V
 PREV_TAG=extrct_docling-v$PREV
 ```
 
-Every command runs from the repository root as `uv run --no-sync ...`
-(a plain `uv run` or `uv sync` puts the PyPI torch back, HANDOFF §6).
+Every command runs from the repository root as `uv run --no-sync ...`. On
+the DGX Spark (`uname -m` = `aarch64`) nothing else: a plain `uv run` or
+`uv sync` puts the PyPI torch back (HANDOFF §6). On `amir-ubuntu26`
+(`x86_64`) a plain `uv run` is safe too
+(`.claude/reference/machines/MACHINES.md`).
 
 ## What is frozen, what can be corrected
 

@@ -44,8 +44,11 @@ Then check what no script can: does `.claude/STATUS.md` still describe
 reality, does `.claude/HANDOFF.md` §9 (known issues) and §12 (next steps)?
 Where they disagree, reality wins.
 
-Never `uv sync`, plain `uv run` or `make check` here: they re-sync the env and
-can replace the manually installed CUDA torch.
+On the DGX Spark (`uname -m` = `aarch64`) never `uv sync`, plain `uv run` or
+`make check`: they re-sync the env and can replace the manually installed
+CUDA torch. On `amir-ubuntu26` (`x86_64`) the env is `uv.lock`'s and they are
+safe, except a `uv sync` without the HANDOFF §6 extras, which removes them
+(`.claude/reference/machines/MACHINES.md`).
 
 ## Phase 2 - POLISH
 

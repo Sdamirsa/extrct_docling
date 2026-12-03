@@ -6,7 +6,7 @@
 
 This is a fork of [`docling-project/docling`](https://github.com/docling-project/docling) (package name in this fork: `docling-slim`) that adds a small **Amir Engine** subpackage at `docling/engines/`. The engine wraps Docling's `DocumentConverter` and produces a fully-inspectable, agent-readable bundle for every PDF: linked + standalone markdown, full `DoclingDocument` JSON, per-node JSONL, chunked text JSONL, structured tables + figures JSONL, run metadata, page + figure + table images, and a clickable HTML preview. It also bundles a `amir-batch` CLI, a `run_comparison()` runner that A/Bs against a full-page VLM, and a noise filter that drops journal logos / repeated banners from the output. Phases 1+2+3 of the plan are done; phase 4 (LLM context enrichment) was deliberately dropped — downstream consumers run their own LLM over the chunks if they want.
 
-Branch `dgx` is current. Current release: **`extrct_docling-v2.131.0-r9`** (https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r9); releases are `extrct_docling-v<docling version>-r<n>` tags, `ENGINE_VERSION` in `docling/engines/run_snapshot.py` must equal the part after `-v`; cut releases with the `release-tag` skill (`.claude/skills/release-tag/`, includes a sensitive-content scan), and every `run.json` records it under `engine` (README § Releases). Push protocol: only on the maintainer's ask, to `origin` (never `upstream`): `git push origin dgx`, then `git push origin dgx:main` (fast-forward only; since 2026-11-29 `main` is kept equal to `dgx` and stays the default branch, and Pages deploys the site from it).
+Branch `dgx` is current, on both machines the repo is developed on (the DGX Spark and `amir-ubuntu26`, an x86_64 box with a 16 GB RTX 5080: `.claude/reference/machines/MACHINES.md`; `git pull --ff-only` before starting on either). Current release: **`extrct_docling-v2.131.0-r9`** (https://github.com/Sdamirsa/extrct_docling/tree/extrct_docling-v2.131.0-r9); releases are `extrct_docling-v<docling version>-r<n>` tags, `ENGINE_VERSION` in `docling/engines/run_snapshot.py` must equal the part after `-v`; cut releases with the `release-tag` skill (`.claude/skills/release-tag/`, includes a sensitive-content scan), and every `run.json` records it under `engine` (README § Releases). Push protocol: only on the maintainer's ask, to `origin` (never `upstream`): `git push origin dgx`, then `git push origin dgx:main` (fast-forward only; since 2026-11-29 `main` is kept equal to `dgx` and stays the default branch, and Pages deploys the site from it).
 
 ## 2 · What's in the repo
 
@@ -144,7 +144,7 @@ passes `claude_config_dir` (no option of its own) to the step and checks
 that login before converting; a key it cannot take is refused, not
 dropped. Runs of the two sets and the showcase use the cloud one.
 
-On this machine (DGX Spark, CUDA torch installed by hand) every command is `uv run --no-sync ...` (§6); on Linux x86_64 plain `uv run` works too.
+On the DGX Spark (CUDA torch installed by hand) every command is `uv run --no-sync ...` (§6); on Linux x86_64 (`amir-ubuntu26`) plain `uv run` works too. Up to r9 a 16 GB GPU does not hold the default conversion (Granite-Vision was loaded twice, `BACKLOG.md` entry 3): add `--picture-description off` or `--no-granite-vision-tables` there. After r9 the table stage and the picture descriptions share one copy (`shared_granite_vision_4_model`, `docling/utils/granite_vision_utils.py`) and the default peaks at 11.9 GiB on the showcase paper.
 
 ```bash
 uv run --no-sync amir-figdata step <output folder> --config configs/figure-to-data/recommended-cloud.toml   # the recommended step
@@ -169,10 +169,14 @@ The CLI is `docling/engines/cli.py` (typer + rich), wired via `pyproject.toml` `
 # (no onnxruntime-gpu wheel). Use this targeted install instead, once:
 uv sync --frozen --no-group docs --extra standard --extra feat-ocr-rapidocr-onnx --extra models-vlm-inline   # onnx extra keeps RapidOCR working; models-vlm-inline brings open-clip-torch for figure types
 
-# Then CUDA torch by hand (this machine runs torch 2.14.0+cu130, torchvision 0.29.0+cu130):
+# Linux x86_64 (amir-ubuntu26, set up 2026-12-02): the same line with `--python 3.13` is the whole
+# install. The locked torch 2.14.0 is the cu130 build there and runs the RTX 5080; skip the next step,
+# and plain `uv run` is safe (`.claude/reference/machines/MACHINES.md`).
+
+# aarch64 only: then CUDA torch by hand (the DGX Spark runs torch 2.14.0+cu130, torchvision 0.29.0+cu130):
 uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu130
 
-# From then on: `uv run --no-sync ...` only. A plain `uv run`, `uv sync`, `make check` or
+# From then on, on aarch64: `uv run --no-sync ...` only. A plain `uv run`, `uv sync`, `make check` or
 # `make test` syncs the env to uv.lock and puts the PyPI torch back. Upgrade one package
 # with `uv pip install <name>==<version>` (as for docling-parse 7.28 in r9, §9).
 
@@ -186,8 +190,8 @@ The `standard` extra includes `format-pdf`, `models-local` (torch), `feat-ocr-ra
 
 ```bash
 make validate                              # full pre-commit gate (ruff, ty, tach, etc.)
-make check                                 # read-only checks (plain `uv run` inside: not on this machine, §6)
-make test                                  # full pytest (plain `uv run` inside: not on this machine, §6)
+make check                                 # read-only checks (plain `uv run` inside: not on the DGX Spark, §6)
+make test                                  # full pytest (plain `uv run` inside: not on the DGX Spark, §6)
 uv run --no-sync pytest tests/test_engines/ -q   # engine tests (about 5 min — 174 pass, 1 skip on 2026-12-02, docling-parse 7.28)
 ```
 
@@ -248,7 +252,7 @@ git submodule add -b dgx https://github.com/Sdamirsa/extrct_docling.git vendor/e
 git submodule update --init --recursive
 cd vendor/extrct_docling
 uv sync --frozen --no-group docs --extra standard --extra feat-ocr-rapidocr-onnx --extra models-vlm-inline   # onnx extra keeps RapidOCR working; models-vlm-inline brings open-clip-torch for figure types
-# aarch64 / Windows: then CUDA torch by hand and `uv run --no-sync` from then on (§6)
+# aarch64 / Windows: then CUDA torch by hand and `uv run --no-sync` from then on (§6); Linux x86_64 needs neither
 
 # Then use the package the same way as in this repo:
 python -c "from docling.engines import PdfEngine; print(PdfEngine)"

@@ -6,6 +6,8 @@ _Rewritten from scratch by `/project-memory`. Read this first, every session. La
 
 - Release `extrct_docling-v2.131.0-r9` is current. Since 2026-12-01 `dgx` and `main` (fast-forwarded to `dgx`) are pushed and the pipeline site is live at https://sdamirsa.github.io/extrct_docling/ (Pages from `main`, `extrct-pages.yml`). Public data is the maintainer's trimmed paper plus CC0 stand-ins (`showcase/`, `data/test/release-set/`); third-party papers stay in `data/private-test-set/` (git-ignored).
 
+- Since 2026-12-02 a second machine, `amir-ubuntu26` (x86_64, RTX 5080 16 GB), has a clone on `dgx` with the env from `uv.lock`; what differs there, and the showcase paper's times on it, in `.claude/reference/machines/MACHINES.md`. Tell the machines apart with `uname -m`.
+
 ## Active work
 
 - None running. `data/aca-papers` and `data/aca-papers_out` (r9's page, 6 one-time fixes) wait for the maintainer to move them; the two nirct sets left on 2026-11-30.
@@ -26,4 +28,5 @@ _Rewritten from scratch by `/project-memory`. Read this first, every session. La
 - A GPU tier or peak for a command with several model stages: cite the line that frees the GPU between them; sequential stages take the larger peak, not the sum (L-9).
 - A repair that replaces characters (the `cmap` decoding): dry-run it over every set and print the (old -> new) pairs first (L-6).
 - Write-capable scripts run on scratch copies or with a backup, unless the user asked for that folder (L-3). Frozen `pipeline_template/releases/*.json` are never edited; the next freeze corrects them.
+- Two machines commit on `dgx`: `git fetch origin && git pull --ff-only` before starting; the default conversion fits `amir-ubuntu26`'s 16 GB since Granite-Vision is loaded once (`BACKLOG.md` entry 3, after r9); the README tiers, the live template and the showcase cards still say 24 GB, to be moved at r10 with a peak measured on the DGX Spark.
 - Push `git push origin dgx && git push origin dgx:main` (fast-forward only); posting to GitHub (issues, upstream) needs the maintainer's OK on each text.

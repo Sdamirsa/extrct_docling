@@ -43,8 +43,10 @@ ride along.
    (every line PASS: frozen template, notes, README diagram, site and their
    tests), `uv run --no-sync pytest tests/test_engines -q` and
    `make validate` (rerun until clean). Never `uv sync` / plain `uv run` /
-   `make check` here: they re-sync the env and can replace the manually
-   installed CUDA torch.
+   `make check` on the DGX Spark (`uname -m` = `aarch64`): they re-sync the
+   env and replace the manually installed CUDA torch. On `amir-ubuntu26`
+   (16 GB) the smoke conversion below is also the check that the default
+   still fits: about 12 GiB at its peak (`.claude/reference/machines/MACHINES.md`).
 
    **Smoke conversion** (LESSONS L-1: 1.0.0 was tagged untested and its
    build hung 75+ min). Convert the slowest / most table-dense PDF of the

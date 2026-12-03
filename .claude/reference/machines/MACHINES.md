@@ -91,6 +91,11 @@ and 1 Granite-Vision's, as in the DGX `default`.
   passed, 1 skipped in 2 min 10 s (as on the DGX); `make validate` clean.
   `make check` stops at its max-lines step, on the untouched commit too (18
   files over 1,000 lines), after ruff, ty and tach pass.
-- The figure-to-data step has not been run here. The plan for this machine
-  is the cloud or the agent method; the local config (Gemma 4 26B in Ollama,
-  15 GB while it reads) is untried on 16 GB.
+- The figure-to-data step ran here with the `agent` method on 2026-12-03
+  (five bundles of another project, r10, this shell's Claude Code login,
+  `--workers 4`): 48 candidates, 38 read, 10 without data, none failed,
+  2,005 values. The sessions of one paper took 33 to 775 s (1 to 22
+  candidates), the run of the four papers 14 minutes (`BACKLOG.md` entry 6).
+  Their conversions with the defaults: 13 to 108 s each (15 to 52 pages),
+  peak 12,345 MiB (12.1 GiB). The local config (Gemma 4 26B in Ollama, 15 GB
+  while it reads) is untried on 16 GB.

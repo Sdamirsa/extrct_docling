@@ -121,7 +121,9 @@ none of them; the page's header says which code drew it.
   `conversions/<version>/`.
 - GPU: full defaults peaked at 19,225 MiB on the showcase paper (GB10,
   2026-10-01, `.claude/AMIR_STAGE.md`); not measured on this set. r9 took
-  4.3 minutes of wall clock for the 4 inputs, model loading included.
+  4.3 minutes of wall clock for the 4 inputs, model loading included. From r10 the
+  defaults load Granite-Vision once: 12,083 MiB at the peak on this set and
+  1.8 minutes on an RTX 5080 (16 GB).
 
 ## Tracked and rebuilt
 
@@ -157,6 +159,49 @@ diff -r -q data/test/release-set/conversions/<v1> data/test/release-set/conversi
 the scorer's output says what changed against the truth.
 
 ## Conversions
+
+### 2.131.0-r10 (2026-12-03)
+
+Converted from `extrct_docling-v2.131.0-r10` (`b862ff0a`), sparse worktree,
+`git_dirty: false` in every `run.json`, on the second machine (NVIDIA
+GeForce RTX 5080, 16 GB, x86_64; r9's conversion below is the DGX Spark's).
+`amir-batch` exit code 0, 1.8 minutes of wall clock for the 4 inputs with
+model loading; the whole GPU peaked at 12,083 MiB (11.8 GiB, `nvidia-smi`
+twice a second), where r9's defaults did not fit 16 GB.
+
+| Bundle | Pages | Pictures | Tables | Minutes | Status | `check.json` |
+|---|---:|---:|---:|---:|---|---|
+| `Public-test-manuscript` | 67 | 15 | 16 | 1.1 | SUCCESS | ok |
+| `synthetic-table` | 1 | 0 | 1 | 0.0 | SUCCESS | ok |
+| `synthetic-two-column` | 4 | 10 | 3 | 0.3 | SUCCESS | ok |
+| `synthetic-two-column-p2-scan` | 1 | 2 | 2 | 0.2 | SUCCESS | ok |
+
+Against the synthetic truths, `tools/score_synthetic.py` prints for r10
+what it prints for r9, line for line: the same noise hidden, figure types
+(with the same confidences), table shapes and cells right (article Table 3
+373 of 405 exactly, 374 forgiving dashes), and OCR of the scan again holds
+506 of the truth's 530 words of 3+ letters (0.955). The misses listed under
+r9 stand.
+
+Against r9's conversion (`diff -r -q`), 45 tracked files differ. That is
+two machines more than two releases: r9's code run on this machine writes
+the same `document.json`, tables, figures, chunks and markdown as r10's,
+byte for byte, on the maintainer's paper without the VLM
+(`.claude/reference/machines/MACHINES.md`). What differs here:
+
+- `run.json`, `check.json`, `methods.md`, `LICENSE.md` and the HTML header
+  name the release, commit, machine and times; `provenance.html` gains
+  r10's Configuration section.
+- Granite-Vision words its figure descriptions differently on the other
+  GPU, with the same model, revision and prompt: 13 of the paper's 15, 5 of
+  the article's 10 and 1 of the scan's 2. They carry into the markdown, the
+  chunks and the HTML. Figure types and printed captions are the same.
+- Tables: every table's markdown and HTML is the same in all four bundles;
+  the cell boxes of 7 tables differ by at most 0.1 pt, no cell's text.
+- The scan's OCR text differs in two places: a garbled header line has one
+  letter less, another line one space more.
+- `_converted/synthetic-table.pdf` is made by this machine's LibreOffice
+  (26.2.7.3); the bundle's markdown and chunks are the same as r9's.
 
 ### 2.131.0-r9 (2026-11-29)
 

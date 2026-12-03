@@ -454,7 +454,12 @@ def test_step_prepares_reads_and_embeds_a_finished_bundle(tmp_path: Path) -> Non
     assert json.loads(record.read_text())["options"]["method"] == "ollama"
     reading = (step / "pictures_0" / "figure-to-data.md").read_text(encoding="utf-8")
     assert "Machine-read from the figure" in reading
-    assert "| B |  | #1f77b4 | 0.5503 |  |  |  | vector | 0.9 |" in reading
+    (row,) = (line for line in reading.splitlines() if line.startswith("| B |"))
+    cells = [cell.strip() for cell in row.split("|")]
+    # The axis is scaled from the boxes of its labels, set in a font the PDF
+    # does not embed: the value's last digits follow the system's stand-in.
+    assert float(cells.pop(4)) == pytest.approx(0.55, abs=0.002)
+    assert cells == ["", "B", "", "#1f77b4", "", "", "", "vector", "0.9", ""]
 
     doc = DoclingDocument.load_from_json(bundle / "document.json")
     assert get_chart_data(doc.pictures[0])["panels"][0]["kind"] == "bar"

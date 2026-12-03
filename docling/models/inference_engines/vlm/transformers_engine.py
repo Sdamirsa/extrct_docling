@@ -54,6 +54,7 @@ from docling.utils.accelerator_utils import decide_device
 from docling.utils.granite_vision_utils import (
     GRANITE_VISION_4_REPO_ID,
     granite_vision_4_needs_remote_code,
+    shared_granite_vision_4_model,
 )
 from docling.utils.vlm_utils import strip_stop_strings, strip_trailing_token
 
@@ -287,15 +288,31 @@ class TransformersVlmEngine(BaseVlmEngine, HuggingFaceModelDownloadMixin):
 
         _log.info(f"Loading model {repo_id} into memory (device: {self.device})...")
         load_start_time = time.monotonic()
-        self.vlm_model = model_cls.from_pretrained(
-            artifacts_path,
-            device_map=self.device,
-            **{dtype_arg_name: torch_dtype},
-            _attn_implementation=attn_implementation,
-            trust_remote_code=trust_remote_code,
-            revision=revision,
-            quantization_config=quantization_config,
-        )
+
+        def load_model() -> PreTrainedModel:
+            return model_cls.from_pretrained(
+                artifacts_path,
+                device_map=self.device,
+                **{dtype_arg_name: torch_dtype},
+                _attn_implementation=attn_implementation,
+                trust_remote_code=trust_remote_code,
+                revision=revision,
+                quantization_config=quantization_config,
+            )
+
+        if is_granite_vision_4 and quantization_config is None:
+            # The table-structure stage loads the same checkpoint.
+            self.vlm_model = shared_granite_vision_4_model(
+                Path(artifacts_path),
+                model_class=model_cls,
+                device=str(self.device),
+                dtype=torch_dtype,
+                attn_implementation=attn_implementation,
+                trust_remote_code=trust_remote_code,
+                load=load_model,
+            )
+        else:
+            self.vlm_model = load_model()
 
         self.vlm_model.eval()
 

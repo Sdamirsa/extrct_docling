@@ -21,6 +21,7 @@ notes and this file say so.
 |---|---|---|---|
 | [1](#1-a-table-that-continues-on-the-next-page-becomes-two-tables) | bug | open | A table that continues on the next page becomes two tables |
 | [2](#2-read-figure-data-with-open-source-models) | feature | closed | Read figure data with open-source models |
+| [3](#3-the-default-conversion-does-not-fit-a-16-gb-gpu) | bug | fixed | The default conversion does not fit a 16 GB GPU |
 
 ## 1. A table that continues on the next page becomes two tables
 
@@ -72,3 +73,32 @@ built around an open model, or a model trained for chart data. To compare,
 run the new reading on the showcase bundle and score it against round 5's
 truth with `docs/mini-bench/chart-to-data/scripts/compare_bundles.py`, as
 the r9 showcase readings were.
+
+## 3. The default conversion does not fit a 16 GB GPU
+
+**Bug · fixed** 2026-12-02, in the release after r9 · found 2026-12-02
+
+`amir-batch <pdf>` with no flags stopped on a 16 GB GPU while it loaded its
+models: CUDA out of memory, exit code 1, no bundle (RTX 5080, 8 s in,
+15.8 GiB in use). The default loaded Granite-Vision 4.1-4B twice, once for
+the tables the PDF has no text for
+(`docling/models/stages/table_structure/table_structure_model_granite_vision.py`)
+and once for picture descriptions
+(`docling/models/inference_engines/vlm/transformers_engine.py`): the same
+pinned checkpoint with the same settings. Both loaders are upstream
+Docling's, which holds one model per stage and does not turn the two on
+together; this fork's default does.
+
+Fixed: both stages take the model from
+`shared_granite_vision_4_model` (`docling/utils/granite_vision_utils.py`),
+which loads it once per setting and holds it weakly, so the batch still
+frees the GPU before the figure-to-data step. On the showcase paper the
+default now peaks at 11.9 GiB and takes 64 s on the RTX 5080, with the same
+captions and tables as the two stages run apart
+(`.claude/reference/machines/MACHINES.md`).
+
+Left for the release: the README's GPU tiers, the live template
+(`docling/engines/pipeline_template/catalogue.json`, `gpu-24gb`) and the
+showcase cards still give the default 24 GB and a peak of 18.8 GiB. Measure
+the peak on the DGX Spark as well, then move the default into the 16 GB
+tier with the release's freeze.

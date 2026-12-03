@@ -559,3 +559,84 @@ def test_a_table_with_pdf_text_is_made_by_tableformer_without_granite(
         assert table.data.num_rows > 1
         filled = [cell for cell in table.data.table_cells if cell.text.strip()]
         assert filled and all(cell.bbox is not None for cell in filled)
+
+
+def test_tables_and_picture_descriptions_hold_one_copy_of_the_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The default pipeline reads tables and describes pictures with the same
+    checkpoint: both stages hold the one loaded model, and it is let go when
+    both are, as the batch does before the figure-to-data step loads its own."""
+    import gc
+
+    from docling.datamodel.vlm_engine_options import TransformersVlmEngineOptions
+    from docling.engines.vlm_specs import GRANITE_VISION_4B_PICTURE_DESC_SPEC
+    from docling.models.inference_engines.vlm import (
+        VlmEngineType,
+        transformers_engine,
+    )
+
+    loads: list[dict] = []
+
+    class Model:
+        @classmethod
+        def from_pretrained(cls, path: Path, **kwargs: object) -> "Model":
+            loads.append(kwargs)
+            return cls()
+
+        def eval(self) -> None:
+            return None
+
+    class Processor:
+        class tokenizer:
+            model_max_length = 4096
+            padding_side = "right"
+
+    for module in (table_structure_model_granite_vision, transformers_engine):
+        monkeypatch.setattr(module, "AutoModelForImageTextToText", Model)
+        monkeypatch.setattr(
+            module.AutoProcessor, "from_pretrained", lambda *a, **k: Processor()
+        )
+    monkeypatch.setattr(
+        transformers_engine.GenerationConfig,
+        "from_pretrained",
+        lambda *a, **k: object(),
+    )
+    accelerator = AcceleratorOptions(device="cpu")
+    spec = GRANITE_VISION_4B_PICTURE_DESC_SPEC
+    folder = tmp_path / GraniteVisionTableStructureModel._model_repo_folder
+    folder.mkdir()
+
+    def stages() -> tuple[object, object]:
+        tables = GraniteVisionTableStructureModel(
+            enabled=True,
+            artifacts_path=tmp_path,
+            options=GraniteVisionTableStructureOptions(),
+            accelerator_options=accelerator,
+        )
+        config = spec.engine_overrides[VlmEngineType.TRANSFORMERS]
+        describer = transformers_engine.TransformersVlmEngine(
+            options=TransformersVlmEngineOptions(
+                torch_dtype=config.torch_dtype,
+                compile_model=False,
+                trust_remote_code=spec.trust_remote_code,
+            ),
+            accelerator_options=accelerator,
+            artifacts_path=tmp_path,
+        )
+        describer.device = "cpu"
+        describer._load_model_for_repo(
+            spec.default_repo_id,
+            revision=spec.revision,
+            model_type=config.extra_config["transformers_model_type"],
+        )
+        return tables._model, describer.vlm_model
+
+    table_model, description_model = stages()
+    assert table_model is description_model
+    assert len(loads) == 1
+
+    del table_model, description_model
+    gc.collect()
+    stages()
+    assert len(loads) == 2

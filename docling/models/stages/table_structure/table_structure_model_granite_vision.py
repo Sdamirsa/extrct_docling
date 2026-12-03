@@ -36,7 +36,10 @@ from docling.models.stages.table_structure.table_structure_model import (
 )
 from docling.models.utils.hf_model_download import download_hf_model
 from docling.utils.accelerator_utils import decide_device
-from docling.utils.granite_vision_utils import granite_vision_4_needs_remote_code
+from docling.utils.granite_vision_utils import (
+    granite_vision_4_needs_remote_code,
+    shared_granite_vision_4_model,
+)
 from docling.utils.otsl import parse_otsl_output
 from docling.utils.profiling import TimeRecorder
 
@@ -165,20 +168,29 @@ class GraniteVisionTableStructureModel(BaseTableStructureModel):
                 trust_remote_code=trust_remote_code,
             )
             self._model_max_length = self._processor.tokenizer.model_max_length
-            self._model = AutoModelForImageTextToText.from_pretrained(
+            # The native granite4_vision Q-Former rejects an explicit sdpa
+            # request before transformers 5.13; the transformers default
+            # selects sdpa where the model supports it.
+            attn_implementation = (
+                "flash_attention_2"
+                if self.device.startswith("cuda")
+                and self.accelerator_options.cuda_use_flash_attention2
+                else None
+            )
+            self._model = shared_granite_vision_4_model(
                 artifacts_path,
-                device_map=self.device,
+                model_class=AutoModelForImageTextToText,
+                device=self.device,
                 dtype=torch.bfloat16,
-                # The native granite4_vision Q-Former rejects an explicit sdpa
-                # request before transformers 5.13; the transformers default
-                # selects sdpa where the model supports it.
-                _attn_implementation=(
-                    "flash_attention_2"
-                    if self.device.startswith("cuda")
-                    and self.accelerator_options.cuda_use_flash_attention2
-                    else None
-                ),
+                attn_implementation=attn_implementation,
                 trust_remote_code=trust_remote_code,
+                load=lambda: AutoModelForImageTextToText.from_pretrained(
+                    artifacts_path,
+                    device_map=self.device,
+                    dtype=torch.bfloat16,
+                    _attn_implementation=attn_implementation,
+                    trust_remote_code=trust_remote_code,
+                ),
             )
         self._model.eval()
 
